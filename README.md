@@ -8,7 +8,7 @@ Portafolio estático y blog técnico desarrollado con Astro para el perfil profe
 
 ## Descripción
 
-Sitio estático de alto rendimiento con una home de 12 secciones (hero, impacto, servicios, casos de éxito, sobre mí, experiencia, proyectos, stack tecnológico, toolkit, FAQ, certificaciones y contacto), versión EN de portada, blog editorial con colección de contenido, feed RSS, sitemap y tarjetas OpenGraph generadas en build.
+Sitio estático de alto rendimiento con una home de 12 secciones (hero, impacto, servicios, casos de éxito, sobre mí, experiencia, proyectos, stack tecnológico, toolkit, FAQ, certificaciones y contacto), versión EN de portada, blog editorial con colección de contenido, feed RSS, sitemap y tarjetas OpenGraph 1200×630 generadas en build con retrato, eslogan de calidad y títulos con wrapping dinámico.
 
 El contenido vive en TypeScript tipado (`src/data`) y en una colección Markdown (`src/content/blog`), editable desde Pages CMS a través de `.pages.yml`. No hay backend, base de datos ni usuarios autenticados: todo se resuelve en compilación y se publica en GitHub Pages.
 
@@ -55,13 +55,14 @@ Gestor de paquetes: **pnpm 12.18.0** (`packageManager`). CI usa Node.js 22.
 │   ├── _headers             # CSP, HSTS, Permissions-Policy y caché (hosts compatibles)
 │   ├── apple-touch-icon.png # 180×180
 │   ├── favicon.ico          # 256×256
-│   ├── og-image.png         # Imagen social 1200×630 (se rediseña en Fase 2)
 │   ├── robots.txt           # Crawlers + bloqueo de bots de IA + sitemap
 │   ├── security.txt         # RFC 9116 en raíz
 │   └── site.webmanifest     # Único manifest PWA, enlazado por el Layout
 ├── scripts/
-│   └── generate-og.mjs      # Prebuild: genera public/og/<slug>.png (ignorado en git)
+│   └── generate-og.mjs      # Prebuild: genera og-image*.png y og/<slug>.png (salidas ignoradas)
 ├── src/
+│   ├── assets/
+│   │   └── og/portrait.jpg  # Retrato cacheado 560×560 para las tarjetas OG
 │   ├── components/          # 13 componentes: 12 secciones + modal de certificaciones
 │   ├── content/
 │   │   └── blog/            # 2 artículos Markdown publicados
@@ -75,7 +76,6 @@ Gestor de paquetes: **pnpm 12.18.0** (`packageManager`). CI usa Node.js 22.
 │   │   ├── blog/[slug].astro # Artículo ES
 │   │   ├── en/blog/index.astro # Índice del blog EN
 │   │   ├── en/blog/[slug].astro # Artículo EN
-│   │   ├── og/[slug].png.ts # Endpoint OG por artículo (legado; el prebuild genera public/og)
 │   │   ├── toolkit/sql.astro # SQL Validation Playground (5 ejemplos)
 │   │   ├── thanks.astro     # Confirmación del formulario
 │   │   ├── 404.astro        # Página de error
@@ -86,7 +86,7 @@ Gestor de paquetes: **pnpm 12.18.0** (`packageManager`). CI usa Node.js 22.
 │   ├── utils/cloudinary.ts  # Inserción de transformaciones f_auto,q_auto
 │   ├── content.config.ts    # Esquema de la colección `blog`
 │   └── env.d.ts
-├── tests/                   # 47 E2E + 6 pruebas Node de referencias + 6 de artefactos dist/client
+├── tests/                   # 47 E2E + 6 pruebas Node de referencias + 8 de artefactos dist/client
 ├── tools/check-local-references.mjs # Verifica referencias locales del HTML en dist/client
 ├── .pages.yml               # Configuración de Pages CMS para el blog
 ├── AGENTS.md                # Punto de entrada documental + Regla de Oro
@@ -114,20 +114,22 @@ Gestor de paquetes: **pnpm 12.18.0** (`packageManager`). CI usa Node.js 22.
 | `/404.html` | `src/pages/404.astro` | No (`noindex, follow`) | `WebPage` |
 | `/sitemap.xml` | `src/pages/sitemap.xml.ts` | Endpoint | — |
 | `/rss.xml` | `src/pages/rss.xml.ts` | Endpoint | — |
-| `/og/<slug>.png` | `scripts/generate-og.mjs` → `public/og/` | Asset generado | — |
+| `/og-image.png` | `scripts/generate-og.mjs` (prebuild) | Asset generado ES | — |
+| `/og-image-en.png` | `scripts/generate-og.mjs` (prebuild) | Asset generado EN | — |
+| `/og/<slug>.png` | `scripts/generate-og.mjs` → `public/og/` | Asset generado por artículo | — |
 
 El sitemap se genera desde la colección `blog`: home ES/EN, índices del blog ES/EN y una URL ES/EN por artículo publicado (8 URLs con 2 artículos). El feed respeta el mismo filtro de borradores y declara `<language>es-gt</language>`.
 
 ## Características
 
 - **Rendimiento:** SSG sin hidratación, CSS y JS con hash, fuentes cargadas sin bloquear el render (`media="print"` + activación al `load`), `preconnect` a Google Fonts y Cloudinary, imágenes optimizadas con `f_auto,q_auto` y dimensiones declaradas.
-- **SEO:** metadatos por ruta, canónicas absolutas, Open Graph, Twitter Cards, JSON-LD (`Person`, `Blog`, `Article`, `WebPage`), sitemap dinámico, RSS con autodiscovery y `robots.txt` con bloqueo de crawlers de IA.
+- **SEO:** metadatos por ruta, canónicas absolutas, Open Graph, Twitter Cards, JSON-LD (`Person`, `Blog`, `Article`, `WebPage`), sitemap dinámico, RSS con autodiscovery y `robots.txt` con bloqueo de crawlers de IA. Todas las rutas usan tarjetas OG propias en el dominio: general ES/EN con retrato y eslogan de calidad, y una por artículo con avatar, badge de tag y título ajustado con wrapping y tamaño dinámico.
 - **Seguridad:** CSP en `<meta>` y en `_headers` restringida a `self`, Cloudinary y FormSubmit; HSTS, `frame-ancestors 'none'`, `Permissions-Policy`, COEP `credentialless`, `security.checkOrigin` y honeypot en el formulario.
 - **PWA:** solo `site.webmanifest` (sin service worker ni caché offline); icono `apple-touch-icon.png` declarado 180×180.
 - **Accesibilidad:** landmarks, skip-link bilingüe, menú móvil con `aria-expanded`, `<dialog>` con trampa de foco, `<details>` nativos, contraste AA, `prefers-reduced-motion` y contenido visible sin JavaScript.
 - **Responsive:** mobile-first con breakpoints en 940 px, 640 px, 380 px y 360 px.
 - **Contenido:** blog en Markdown con portada opcional, tags y borradores; edición desde Pages CMS sin tocar código.
-- **Calidad:** `pnpm ai:check` ejecuta auditoría, `astro check`, `tsc --noEmit`, build, comprobador de referencias, pruebas de artefactos y 47 pruebas E2E como barrera bloqueante del workflow.
+- **Calidad:** `pnpm ai:check` ejecuta auditoría, `astro check`, `tsc --noEmit`, prebuild OG, build, comprobador de referencias, 6 pruebas de referencias, 8 pruebas de artefactos (incluye dimensiones OG y wrapping de títulos) y 47 pruebas E2E como barrera bloqueante del workflow.
 
 ## Despliegue
 

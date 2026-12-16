@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Documentar la estrategia SEO real del sitio: metadatos por ruta, datos estructurados, sitemap, feed, robots, canónicas, hreflang y tarjetas Open Graph, para que cada página nueva se publique con metadatos completos y sin regresiones.
+Documentar la estrategia SEO real del sitio: metadatos por ruta, datos estructurados, sitemap, feed, robots, canónicas, hreflang y tarjetas OpenGraph, para que cada página nueva se publique con metadatos completos y sin regresiones.
 
 ## Alcance
 
@@ -14,25 +14,25 @@ Las 11 páginas HTML (ES/EN), el blog, los endpoints dinámicos, `robots.txt`, `
 - `pnpm check:links`: referencias locales del HTML de `dist/client` sin roturas.
 - `sitemap.xml`: 8 `<url>` (home ES/EN, índices de blog ES/EN y 2 artículos × 2 idiomas).
 - `rss.xml`: 2 `<item>` (artículos publicados, sin borradores).
-- `pnpm test:artifacts`: 6 pruebas Node que validan XML, sitemap, RSS, rutas críticas, canónicas, hreflang, metadatos sociales, JSON-LD y archivos públicos.
+- `pnpm test:artifacts`: 8 pruebas Node que validan XML, sitemap, RSS, rutas críticas, canónicas, hreflang, metadatos sociales, JSON-LD, archivos públicos, existencia/dimensiones de las imágenes OG (1200×630) y wrapping de títulos largos.
 - Sin analítica ni Search Console verificada.
 - Sin páginas de categoría o archivo del blog.
 
 ## Rutas y metadatos
 
-| Ruta | `robots` | JSON-LD | Notas |
+| Ruta | `robots` | JSON-LD | `og:image` / `twitter:image` |
 |---|---|---|---|
-| `/` | `index, follow, max-image-preview:large` | `Person` | Home ES con 12 secciones |
-| `/en/` | `index, follow, max-image-preview:large` | `Person` | Home EN (portada) |
-| `/blog/` | `index, follow` | `Blog` | Índice del blog ES |
-| `/en/blog/` | `index, follow` | `Blog` | Índice del blog EN |
-| `/blog/<slug>/` | `index, follow, max-image-preview:large` | `Article` | Artículo ES |
-| `/en/blog/<slug>/` | `index, follow, max-image-preview:large` | `Article` | Artículo EN |
-| `/toolkit/sql/` | `noindex, follow` | `WebPage` | Herramienta interna |
-| `/thanks/` | `noindex, follow` | `WebPage` | Confirmación de formulario |
-| `/404.html` | `noindex, follow` | `WebPage` | Página de error |
+| `/` | `index, follow, max-image-preview:large` | `Person` | `https://juan-samayoa.is-a.dev/og-image.png` |
+| `/en/` | `index, follow, max-image-preview:large` | `Person` | `https://juan-samayoa.is-a.dev/og-image-en.png` |
+| `/blog/` | `index, follow` | `Blog` | `https://juan-samayoa.is-a.dev/og-image.png` |
+| `/en/blog/` | `index, follow` | `Blog` | `https://juan-samayoa.is-a.dev/og-image-en.png` |
+| `/blog/<slug>/` | `index, follow, max-image-preview:large` | `Article` | `https://juan-samayoa.is-a.dev/og/<slug>.png` |
+| `/en/blog/<slug>/` | `index, follow, max-image-preview:large` | `Article` | `https://juan-samayoa.is-a.dev/og/<slug>.png` |
+| `/toolkit/sql/` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
+| `/thanks/` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
+| `/404.html` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
 
-Todas las rutas pasan `title`, `description`, `canonicalUrl`, `previewImage` y `schemaOrg` al Layout; `ogImage`, `ogImageType`, `ogImageWidth` y `ogImageHeight` son opcionales con valores por defecto (`image/png`, `1200×630`).
+Todas las rutas pasan `title`, `description`, `canonicalUrl`, `previewImage` y `schemaOrg` al Layout; `ogImage`, `ogImageType`, `ogImageWidth` y `ogImageHeight` son opcionales con valores por defecto (`image/png`, `1200×630`). Todas las imágenes sociales son URLs absolutas del dominio propio.
 
 ## Layout (`src/layouts/Layout.astro`)
 
@@ -50,10 +50,13 @@ El Layout genera automáticamente:
 
 ## Open Graph y Twitter
 
-- **General ES:** `https://juan-samayoa.is-a.dev/og-image.png` (1200×630). En Fase 1 sigue siendo el PNG estático de `public/`; la Fase 2 lo rediseña y versiona su generación.
-- **General EN:** en Fase 1 apunta a una imagen histórica de Cloudinary; la Fase 2 la sustituye por una tarjeta propia en el dominio.
-- **Por artículo:** `scripts/generate-og.mjs` genera `public/og/<slug>.png` (1200×630) antes del build; el HTML de los artículos sin portada usa la tarjeta del artículo. La Fase 2 corrige el desbordamiento de títulos y unifica la referencia por slug.
-- **Imágenes locales y CSP:** las tarjetas se sirven desde el propio dominio (`img-src 'self'`), por lo que no necesitan ampliar la CSP.
+- **Generación:** `node scripts/generate-og.mjs` (prebuild, antes de `astro build`) crea PNG 1200×630 con `sharp` usando el retrato cacheado en `src/assets/og/portrait.jpg`. Si la caché no existe, descarga una vez la foto de `src/data/personal.ts` con recorte `c_fill,g_face,w_560,h_560` y la guarda; los builds siguientes funcionan offline.
+- **Tarjeta general ES (`/og-image.png`):** fondo oscuro con retícula y acento esmeralda/cian, retrato circular con marco sutil alineado al avatar del Hero, nombre `Juan Samayoa`, rol `QA Automation Engineer`, dominio `juan-samayoa.is-a.dev` y eslogan «Calidad automatizada, entregas sin regresiones».
+- **Tarjeta general EN (`/og-image-en.png`):** misma identidad y retrato, con badge en inglés y eslogan «Automated quality, zero-regression releases». La usa `/en/` y `/en/blog/`.
+- **Tarjetas por artículo (`/og/<slug>.png`):** avatar, nombre y rol, badge con el primer tag del artículo, dominio, etiqueta `QA AUTOMATION` y título con wrapping por palabras y tamaño de fuente dinámico (72→34 px, hasta 4 líneas con elipsis si es extremo). Se generan solo para artículos con `draft !== true`; los PNG obsoletos de `public/og/` se eliminan en cada build. Los artículos ES y EN comparten la tarjeta del slug.
+- **Metadatos:** las páginas de blog usan su tarjeta `/og/<slug>.png` como `og:image` y `twitter:image` (aunque el artículo tenga portada propia para el cuerpo); home, índice de blog, `/thanks`, `/404` y `/toolkit/sql` usan las tarjetas generales.
+- **CSP:** al servirse desde el propio dominio, las tarjetas solo requieren `img-src 'self'` y no amplían la CSP.
+- **Salidas ignoradas:** `public/og/`, `public/og-image.png` y `public/og-image-en.png` se generan en build y no se versionan.
 
 ## Datos estructurados
 
@@ -75,7 +78,7 @@ El Layout genera automáticamente:
 ## Feed RSS (`src/pages/rss.xml.ts`)
 
 - Endpoint dinámico; genera `/rss.xml` con `@astrojs/rss`.
-- Incluye artículos con `draft !== true`, ordenados por `pubDate` descendente; en Fase 1 solo enlaza la versión ES (2 items).
+- Incluye artículos con `draft !== true`, ordenados por `pubDate` descendente; enlaza la versión ES (2 items).
 - `title`, `description`, `pubDate`, `link` por artículo; `customData` con `<language>es-gt</language>`.
 - Autodiscovery en el `<head>` del Layout.
 
@@ -105,25 +108,26 @@ El Layout genera automáticamente:
 - Un artículo con `draft: true` no aparece en índice, sitemap, RSS ni generación OG, pero se genera HTML. No lo uses para contenido que no deba publicarse en absoluto.
 - No cambiar el slug de un artículo publicado sin redirección.
 - Mantener canónicas absolutas y coherentes con el dominio.
-- Las tarjetas OG deben ser PNG 1200×630, accesibles en `dist/client` y servidas desde el dominio propio.
+- Las tarjetas OG deben ser PNG 1200×630, accesibles en `dist/client` y referenciadas con URL absoluta del dominio propio.
+- Los cambios en `scripts/generate-og.mjs` exigen actualizar/validar `tests/artifacts.test.mjs` y ejecutar `pnpm ai:check`.
 - No añadir `noindex` accidental a la home ni al blog.
-- Ejecutar `pnpm ai:check` tras cualquier cambio de metadatos o generación OG.
 
 ## Ejemplos reales
 
-- Home: `canonicalUrl` construida con `Astro.site` + `Astro.url.pathname`; `schemaOrg` con `Person` y `sameAs`.
+- Home: `canonicalUrl` construida con `Astro.site` + `Astro.url.pathname`; `schemaOrg` con `Person` y `sameAs`; `og:image = https://juan-samayoa.is-a.dev/og-image.png`.
+- `/en/`: `og:image = https://juan-samayoa.is-a.dev/og-image-en.png`; canónica `/en/`; `hreflang` es/en/x-default.
 - Blog: `getCollection("blog", ({ data }) => data.draft !== true)` ordenado por `pubDate` descendente; el mismo filtro se repite en sitemap, RSS y generador OG.
+- Artículo: `ogImage = new URL(\`/og/${post.id}.png\`, siteUrl).href`; `twitter:image` usa la misma URL.
 - `/thanks` y `/404`: `robots="noindex, follow"` y `previewImage="https://juan-samayoa.is-a.dev/og-image.png"`.
 - `/toolkit/sql`: `robots="noindex, follow"` porque es una herramienta interna.
-- Artículo sin portada: su `og:image` apunta a `https://juan-samayoa.is-a.dev/og/<slug>.png`.
 
 ## Riesgos conocidos
 
 - **Sin medición:** no hay Search Console ni analítica; no se puede validar indexación ni CTR.
 - **Duplicación de lógica:** índice, sitemap, RSS y OG repiten el filtro de borradores.
 - **RSS solo ES:** el feed no publica los artículos EN.
-- **Slug inmutable:** cambiar el nombre del archivo del artículo rompe la URL y el feed sin redirección.
-- **Tarjetas OG con texto dinámico:** títulos largos exigen wrapping y tamaño de fuente dinámico (se corrige en Fase 2).
+- **Tarjeta compartida ES/EN por artículo:** ambos idiomas usan el mismo PNG del slug; si en el futuro se traduce el título, conviene una tarjeta por idioma.
+- **Slug inmutable:** cambiar el nombre del archivo del artículo rompe la URL, el feed y la tarjeta OG sin redirección.
 
 ## Recomendaciones futuras
 
@@ -131,3 +135,4 @@ El Layout genera automáticamente:
 - Definir una estrategia de categorías/tags del blog (ya existen tags, pero no hay páginas de archivo).
 - Añadir `lastmod` real al sitemap cuando se actualice un artículo.
 - Publicar también el feed RSS en inglés o añadir `<link rel="alternate" hreflang="en">` al feed.
+- Evaluar tarjetas OG bilingües por artículo si se traducen los títulos del blog.

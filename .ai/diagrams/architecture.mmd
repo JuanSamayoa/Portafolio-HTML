@@ -1,7 +1,7 @@
 flowchart TD
     subgraph BUILD["Build — pnpm build"]
         CFG["astro.config.mjs<br/>site · base · output static · adapter Cloudflare static"]
-        OG["scripts/generate-og.mjs<br/>public/og/&lt;slug&gt;.png (sharp)"]
+        OG["scripts/generate-og.mjs<br/>og-image*.png · og/&lt;slug&gt;.png (sharp)"]
         PAGES["src/pages<br/>index · en/index · blog · en/blog · [slug] · thanks · 404 · toolkit/sql · sitemap.xml · rss.xml"]
         LAYOUT["src/layouts/Layout.astro<br/>SEO · CSP · hreflang · nav · footer · scripts"]
         COMP["src/components<br/>13 componentes de sección"]
@@ -11,7 +11,8 @@ flowchart TD
         UTILS["src/utils/cloudinary.ts<br/>f_auto,q_auto"]
         TYPES["src/types/portfolio.ts<br/>contratos"]
         CSS["src/styles/global.css<br/>tokens y reglas"]
-        DIST["dist/client<br/>11 HTML · 2 endpoints · OG PNG · CSS y JS con hash"]
+        DIST["dist/client<br/>11 HTML · sitemap.xml · rss.xml · 2 OG generales + 1 por artículo · CSS y JS con hash"]
+        PORTRAIT["src/assets/og/portrait.jpg<br/>retrato cacheado 560×560"]
     end
 
     subgraph RUNTIME["Runtime — navegador"]
@@ -31,6 +32,7 @@ flowchart TD
 
     CFG --> PAGES
     OG --> DIST
+    PORTRAIT --> OG
     PAGES --> LAYOUT
     LAYOUT --> DIST
     PAGES --> COMP --> DIST
@@ -55,6 +57,6 @@ flowchart TD
     classDef build fill:#e1f5ee,stroke:#0f6e56,color:#04342c
     classDef runtime fill:#f0efe9,stroke:#5a5955,color:#1a1a18
     classDef third fill:#ffffff,stroke:#a3a199,color:#1a1a18
-    class CFG,OG,PAGES,LAYOUT,COMP,DATA,TYPES,CSS,DIST,CONTENT,CONFIG,UTILS build
+    class CFG,OG,PAGES,LAYOUT,COMP,DATA,TYPES,CSS,DIST,CONTENT,CONFIG,UTILS,PORTRAIT build
     class NAV,MODAL,SQLUI,FORM,COPY runtime
     class CLD,GF,FS,GHP third

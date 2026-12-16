@@ -37,6 +37,7 @@ flowchart TD
         PROJECTSD["projectsData"]
         CERTD["allCertificationsData<br/>featured · additional"]
         TYPES["portfolio.ts"]
+        PORTRAIT["assets/og/portrait.jpg"]
     end
 
     STYLES["global.css"]
@@ -60,6 +61,7 @@ flowchart TD
     RSS --> CONTENT
     OG --> CONTENT
     OG --> PERSONAL
+    OG --> PORTRAIT
 
     INDEX --> HERO
     INDEX --> IMPACT
@@ -97,4 +99,4 @@ flowchart TD
     class INDEX,ENINDEX,BLOGIDX,BLOGSLUG,ENBLOGIDX,ENBLOGSLUG,THANKS,NF,SQLP,SITEMAP,RSS,OG page
     class LAYOUT layout
     class HERO,IMPACT,SERVICES,CASES,ABOUT,EXPERIENCE,PROJECTS,SKILLS,TOOLKIT,FAQ,CERTS,CONTACT,MODAL comp
-    class PERSONAL,PROJECTSD,CERTD,TYPES,STYLES,CONTENT data
+    class PERSONAL,PROJECTSD,CERTD,TYPES,STYLES,CONTENT,PORTRAIT data

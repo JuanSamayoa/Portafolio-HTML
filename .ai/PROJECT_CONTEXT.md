@@ -27,17 +27,17 @@ Contexto de negocio, autor, estado de versión, contenidos, dependencias externa
 ## Estado actual verificable
 
 - `pnpm check`: 0 errores, 0 warnings, 0 hints.
-- `pnpm build`: 11 páginas HTML (ES/EN), `sitemap.xml` con 8 URLs, `rss.xml` con 2 items e imágenes OG por artículo en `dist/client/og/`.
-- `pnpm check:links`: referencias locales del HTML en `dist/client` sin roturas (208 en la última ejecución).
+- `pnpm build`: 11 páginas HTML (ES/EN), `sitemap.xml` con 8 URLs, `rss.xml` con 2 items y tarjetas OG 1200×630 en `dist/client/` (`og-image.png`, `og-image-en.png` y `og/<slug>.png`).
+- `pnpm check:links`: referencias locales del HTML en `dist/client` sin roturas (204 en la última ejecución).
 - `pnpm test:links`: 6/6 pruebas Node.
-- `pnpm test:artifacts`: 6/6 pruebas Node de XML, rutas, metadatos y OG (Fase 2 amplía la validación de dimensiones).
+- `pnpm test:artifacts`: 8/8 pruebas Node de XML, rutas, metadatos, dimensiones OG 1200×630, referencias exactas de `og:image`/`twitter:image` y wrapping de títulos largos.
 - `pnpm test:e2e`: 47/47 pruebas de Playwright (Chrome local o Chromium en CI).
 - `pnpm audit --audit-level=moderate`: 0 vulnerabilidades conocidas.
 - `pnpm ai:check`: ejecuta todas las barreras anteriores en secuencia; es gate obligatorio para cualquier cambio, commit o push.
 - Sin analítica ni cookies de seguimiento.
 - El blog tiene 2 artículos publicados (`2026-11-12-mi-primer-blog` y `arquitectura-portafolio-astro`) y admite borradores (`draft: true`).
 - Service worker y manifest duplicado eliminados: solo queda `public/site.webmanifest` (icono 180×180). No hay caché offline.
-- `scripts/generate-og.mjs` está versionado y se ejecuta antes del build; `public/og/` es salida generada ignorada.
+- `scripts/generate-og.mjs` está versionado y se ejecuta antes del build; genera las tarjetas generales ES/EN y una por artículo con el retrato cacheado en `src/assets/og/portrait.jpg`. `public/og/` y `public/og-image*.png` son salidas generadas ignoradas. El retrato se descarga solo si falta la caché, permitiendo builds offline.
 - `.wrangler/`, `.freebuff/`, `test-results/`, `dist/` y `.astro/` están ignorados en `.gitignore`.
 
 ## Contenido publicado (conteo real)
@@ -62,7 +62,7 @@ Contexto de negocio, autor, estado de versión, contenidos, dependencias externa
 
 | Servicio | Función | Riesgo asociado |
 |---|---|---|
-| Cloudinary (`res.cloudinary.com/df3b2ec0h`) | Imágenes de perfil, proyectos, certificaciones y portadas, con `f_auto,q_auto` | Tercero único para el contenido visual; sin fallback local |
+| Cloudinary (`res.cloudinary.com/df3b2ec0h`) | Imágenes de perfil, proyectos, certificaciones y portadas, con `f_auto,q_auto`; el retrato OG se cachea localmente | Tercero único para el contenido visual en runtime; sin fallback local para imágenes de contenido |
 | FormSubmit.co | Entrega del formulario por email | Endpoint público; destino gestionado fuera del repo |
 | Google Fonts | DM Mono, Syne, Inter | Dependencia de terceros; la carga no bloquea el render |
 | GitHub Pages | Hosting + CDN | Ignora `_headers`; límites de GitHub Pages |

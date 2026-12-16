@@ -34,14 +34,17 @@ Portafolio-HTML/
 │   ├── _headers                      # CSP, HSTS y caché para hosts compatibles
 │   ├── apple-touch-icon.png          # 180×180
 │   ├── favicon.ico                   # 256×256
-│   ├── og-image.png                  # 1200×630 (imagen social general)
 │   ├── og/                           # Generado por prebuild (ignorado en git)
+│   ├── og-image.png                  # Generado por prebuild: tarjeta general ES (ignorado)
+│   ├── og-image-en.png               # Generado por prebuild: tarjeta general EN (ignorado)
 │   ├── robots.txt                    # Reglas + bloqueo de crawlers de IA + sitemap
 │   ├── security.txt                  # RFC 9116 en raíz
 │   └── site.webmanifest              # Único manifest PWA enlazado por el Layout
 ├── scripts/
-│   └── generate-og.mjs               # Prebuild: genera public/og/<slug>.png con sharp
+│   └── generate-og.mjs               # Prebuild: genera og-image*.png y og/<slug>.png con sharp
 ├── src/
+│   ├── assets/
+│   │   └── og/portrait.jpg           # Retrato cacheado 560×560 para tarjetas OG
 │   ├── components/                   # 13 componentes Astro
 │   │   ├── About.astro               # Sobre mí + proceso QA
 │   │   ├── Cases.astro               # 2 casos de éxito
@@ -75,7 +78,6 @@ Portafolio-HTML/
 │   │   │   └── blog/
 │   │   │       ├── index.astro       # Índice del blog EN
 │   │   │       └── [slug].astro      # Artículo EN
-│   │   ├── og/[slug].png.ts          # Endpoint OG legado (prerender = false; no se emite)
 │   │   ├── rss.xml.ts                # Feed RSS desde la colección
 │   │   ├── sitemap.xml.ts            # Sitemap ES/EN desde la colección
 │   │   ├── thanks.astro              # Confirmación de formulario
@@ -90,7 +92,7 @@ Portafolio-HTML/
 │   ├── content.config.ts             # Esquema de la colección `blog`
 │   └── env.d.ts                      # Referencias de tipos de Astro
 ├── tests/
-│   ├── artifacts.test.mjs            # 6 pruebas Node de RSS, sitemap, rutas, metadatos y OG
+│   ├── artifacts.test.mjs            # 8 pruebas Node de RSS, sitemap, rutas, metadatos, OG y wrapping
 │   ├── local-references.test.mjs     # 6 pruebas Node del comprobador de referencias
 │   ├── phase1.spec.ts                # Navegación, modal, contraste, viewports
 │   ├── phase2.spec.ts                # Foco, no-JS, movimiento reducido
@@ -121,7 +123,8 @@ Portafolio-HTML/
 | `.ai/` | Fuente de verdad documental para agentes | Sí | No |
 | `.github/` | Workflows (+ Dependabot) y configuración de CI | Sí | No |
 | `public/` | Assets estáticos y archivos de control del hosting | Sí | Sí, copiados a la raíz |
-| `public/og/` | PNG OG por artículo generados en prebuild | No (`.gitignore`) | Sí, vía build |
+| `public/og/`, `public/og-image*.png` | PNG OG generados en prebuild (por artículo y generales ES/EN) | No (`.gitignore`) | Sí, vía build |
+| `src/assets/og/portrait.jpg` | Retrato cacheado para las tarjetas OG; permite builds offline | Sí | No |
 | `scripts/` | Generador OG ejecutado antes de `astro build` | Sí | No |
 | `src/components/` | Presentación por sección, sin lógica de negocio | Sí | Compilado |
 | `src/content/blog/` | Artículos Markdown de la colección | Sí | Genera HTML |
@@ -131,7 +134,7 @@ Portafolio-HTML/
 | `src/styles/` | Sistema visual único | Sí | CSS con hash |
 | `src/types/` | Contratos TypeScript | Sí | No |
 | `src/utils/` | Utilidades puras compartidas | Sí | Compilado |
-| `tests/` | Suite E2E (47) y pruebas Node (6 + 6) | Sí | No |
+| `tests/` | Suite E2E (47) y pruebas Node (6 + 8) | Sí | No |
 | `tools/` | Scripts de verificación sin dependencias | Sí | No |
 | `docs/` | Borradores locales | **No** (`.gitignore`) | No |
 | `dist/` | Artefacto de build (`dist/client` es lo publicado) | No | Es lo que se publica |
@@ -156,6 +159,7 @@ flowchart TD
     RSS["pages/rss.xml.ts"] --> COL
     OG["scripts/generate-og.mjs"] --> COL
     OG --> PER
+    OG --> PORT["assets/og/portrait.jpg"]
 
     IDX --> HERO & IMP & SRV & CAS & ABT & EXP & PRJ & SKL & TKL & FAQ & CERT & CON
     BIDX --> COL
@@ -189,7 +193,7 @@ flowchart TD
 | Runtime npm | `astro`, `@astrojs/rss` | Producción |
 | Dev npm | `@astrojs/check`, `@astrojs/cloudflare`, `@playwright/test`, `@tailwindcss/postcss`, `@tailwindcss/vite`, `@types/node`, `gray-matter`, `postcss`, `sharp`, `tailwindcss`, `typescript` | Compilación, tipos, OG, CSS y pruebas |
 | Runtime navegador | APIs nativas | `IntersectionObserver`, `requestAnimationFrame`, `navigator.clipboard`, `Blob`, `<dialog>`, `<details>` |
-| Externas | Cloudinary, Google Fonts, FormSubmit, GitHub Pages, Pages CMS | Sin fallback local para imágenes de contenido |
+| Externas | Cloudinary, Google Fonts, FormSubmit, GitHub Pages, Pages CMS | Sin fallback local para imágenes de contenido; el retrato OG está cacheado en el repo |
 
 ## Componentes críticos
 
@@ -202,7 +206,7 @@ flowchart TD
 | `src/components/Contact.astro` | Alta | Único formulario y canal principal de conversión |
 | `src/content.config.ts` + `.pages.yml` | Alta | Contrato del blog: un campo desalineado rompe la publicación |
 | `src/pages/blog/[slug].astro` + `en/blog/[slug].astro` | Alta | Render de artículos, `Article`, portada y metadatos |
-| `scripts/generate-og.mjs` | Media-alta | Genera las tarjetas OG por artículo antes del build |
+| `scripts/generate-og.mjs` | Media-alta | Genera 2 tarjetas generales ES/EN y una por artículo con retrato cacheado y wrapping dinámico antes del build |
 | `src/components/Certifications.astro` + `CertModal.astro` | Media-alta | Acoplamiento por `CustomEvent("open-cert-modal")`; accesibilidad por teclado |
 | `astro.config.mjs` | Media | `site`, `base`, hashes de assets y adapter estático |
 | `public/_headers`, `public/site.webmanifest`, `public/robots.txt` | Media | Seguridad, manifest y rastreo; fáciles de desincronizar |
@@ -212,19 +216,20 @@ flowchart TD
 
 | Referencia | Origen | Estado |
 |---|---|---|
-| `/og-image.png` | `index.astro`, `en/index.astro` (Fase 2), `thanks.astro`, `404.astro`, `toolkit/sql.astro`, pruebas | Existe en `public/` (se sustituye en Fase 2 por generación) |
-| `/og/<slug>.png` | `scripts/generate-og.mjs`, páginas de blog | Generado en `public/og/` (ignorado) |
+| `/og-image.png` | `index.astro`, `blog/index.astro`, `thanks.astro`, `404.astro`, `toolkit/sql.astro`, pruebas | Generado en prebuild en `public/og-image.png` (ignorado) |
+| `/og-image-en.png` | `en/index.astro`, `en/blog/index.astro`, pruebas | Generado en prebuild en `public/og-image-en.png` (ignorado) |
+| `/og/<slug>.png` | `scripts/generate-og.mjs`, páginas de blog ES/EN | Generado en `public/og/` (ignorado) |
 | `/rss.xml` | autodiscovery en `Layout.astro` | Generado por `rss.xml.ts` |
 | `/sitemap.xml` | `public/robots.txt` | Generado por `sitemap.xml.ts` |
-| `public/og/` | `scripts/generate-og.mjs` | Generado y copiado a `dist/client/og/` |
+| `public/og/`, `public/og-image*.png` | `scripts/generate-og.mjs` | Generados y copiados a la raíz de `dist/client/` |
 | `public/sw.js`, `public/manifest.json` | — | Eliminados en la limpieza de Fase 1 |
 | `.github/dependabot.yml` | configuración de Dependabot | Grupos semanales github-actions + npm |
 
 ## Reglas
 
 - Un archivo nuevo debe tener un propósito claro y ubicarse en el directorio que corresponde a su capa.
-- No se versionan artefactos (`dist/`, `.astro/`, `public/og/`) ni dependencias.
-- Los cambios en `public/` se publican tal cual salvo la carpeta generada `public/og/`.
+- No se versionan artefactos (`dist/`, `.astro/`, `public/og/`, `public/og-image*.png`) ni dependencias.
+- Los cambios en `public/` se publican tal cual salvo las salidas generadas de OG.
 - Toda referencia a un asset debe poder resolverse dentro de `public/` o ser un endpoint/generación del build.
 - Los artículos nuevos van a `src/content/blog`, nunca a `src/pages`.
 
@@ -233,14 +238,14 @@ flowchart TD
 - Cadena de import típica: `pages/index.astro` → `components/Projects.astro` → `data/projects.ts` → `types/portfolio.ts`.
 - Un proyecto nuevo se añade solo en `src/data/projects.ts`; `Projects.astro` lo renderiza sin cambios.
 - Un artículo nuevo se añade solo en `src/content/blog`; índice (ES/EN), sitemap, RSS y OG lo recogen en el build.
-- `scripts/generate-og.mjs` se versiona y se ejecuta en `pnpm build`; `public/og/` se ignora.
+- `scripts/generate-og.mjs` se versiona y se ejecuta en `pnpm build` usando `src/assets/og/portrait.jpg`; `public/og/` y `public/og-image*.png` se ignoran.
 
 ## Riesgos conocidos
 
 - `src/pages/toolkit/sql.astro` concentra datos, SEO, markup, comportamiento y estilos, y es el archivo con mayor coste de mantenimiento.
 - `global.css` es un único punto de fallo visual para todo el sitio.
 - `Layout.astro` mezcla SEO, seguridad, navegación y comportamiento; tocarlo tiene efecto transversal.
-- El endpoint `src/pages/og/[slug].png.ts` y `scripts/generate-og.mjs` duplican lógica OG; el endpoint se retirará.
+- Las tarjetas de artículo son compartidas entre la versión ES y EN (mismo slug); si se traducen títulos conviene generar tarjetas por idioma.
 
 ## Recomendaciones futuras
 

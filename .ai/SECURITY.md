@@ -6,7 +6,7 @@ Documentar el modelo de seguridad real del sitio (cabeceras, CSP, supply chain, 
 
 ## Alcance
 
-`src/layouts/Layout.astro`, `public/_headers`, `astro.config.mjs`, `pnpm-workspace.yaml`, `.github/workflows/deploy-pages.yml`, `public/security.txt`, `public/robots.txt`, `scripts/generate-og.mjs` y `public/`. No incluye pentesting ni auditoría externa.
+`src/layouts/Layout.astro`, `public/_headers`, `astro.config.mjs`, `pnpm-workspace.yaml`, `.github/workflows/deploy-pages.yml`, `public/security.txt`, `public/robots.txt`, `scripts/generate-og.mjs`, `src/assets/og/portrait.jpg` y `public/`. No incluye pentesting ni auditoría externa.
 
 ## Modelo de seguridad
 
@@ -19,10 +19,10 @@ Documentar el modelo de seguridad real del sitio (cabeceras, CSP, supply chain, 
 | Supply chain | Overrides fijados (`sharp 0.35.6`, `css-what 8.1.0`, `lodash 4.17.23`, `minimatch 9.0.7`, `ajv 8.18.0`, `sucrase 3.35.1`, `fast-uri`, `source-map-js`, `enhanced-resolve 5.26.2`); `minimumReleaseAge` con exclusiones explícitas; `--frozen-lockfile` y `pnpm audit --audit-level=moderate` como primer paso de `pnpm ai:check` | `pnpm-workspace.yaml`, `package.json` |
 | Gate de cambios | Ningún cambio se considera terminado ni se sube sin `pnpm ai:check` en verde (exit 0) | `AGENTS.md`, `.ai/agents/AGENTS.md`, workflow |
 | Formulario | Envío a FormSubmit con redirección a `/thanks`; `required` en campos clave; honeypot `_honey` | `Contact.astro` |
-| Datos personales | Email, CVs y fotografía publicados de forma intencional | `personal.ts`, `public/` |
+| Datos personales | Email, CVs y fotografía publicados de forma intencional | `personal.ts`, `public/`, `src/assets/og/portrait.jpg` |
 | Robots | Bloqueo de crawlers de IA; `/assets/cv/`, `/_headers` y `/security.txt` excluidos de rastreo | `robots.txt` |
 | Divulgación | `security.txt` (raíz y `.well-known`), expira `2027-01-31`, contacto `contact@juansamayoa.dev` | `public/` |
-| Tarjetas OG | PNG generados en build y servidos desde el propio dominio; la generación local no abre orígenes nuevos en la CSP | `scripts/generate-og.mjs`, `public/` |
+| Tarjetas OG | PNG 1200×630 generados en build (2 generales ES/EN + 1 por artículo) y servidos desde el propio dominio; la generación local no abre orígenes nuevos en la CSP | `scripts/generate-og.mjs`, `src/assets/og/portrait.jpg` |
 
 ## CSP en detalle
 
@@ -64,8 +64,9 @@ La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar 
 ## Generación de tarjetas OG
 
 - `pnpm build` ejecuta `node scripts/generate-og.mjs` antes de `astro build`.
-- El script solo lee archivos locales (`src/content/blog`, `public/`) y `sharp`; en Fase 2 cachea el retrato localmente para builds offline.
-- No se amplía la CSP porque las tarjetas se sirven como PNG estáticos desde el mismo origen (`/og-image.png`, `/og/<slug>.png`).
+- El script lee archivos locales (`src/content/blog`, `src/assets/og/portrait.jpg`, `public/`) y `sharp`. Si falta el retrato cacheado, descarga una vez la foto pública de Cloudinary y la guarda; con la caché presente el build es offline.
+- No se amplía la CSP porque las tarjetas se sirven como PNG estáticos desde el mismo origen (`/og-image.png`, `/og-image-en.png`, `/og/<slug>.png`).
+- Las salidas `public/og-image.png`, `public/og-image-en.png` y `public/og/` se ignoran en git y se generan en cada build.
 
 ## Formulario de contacto
 
@@ -78,7 +79,7 @@ La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar 
 - Email (`contact@juansamayoa.dev`), CVs PDF y fotografía se publican de forma intencional.
 - Aparecen en `personal.ts`, `security.txt`, Schema.org y CVs.
 - Mantener coherencia entre `personal.ts` y `security.txt` al cambiar datos.
-- El retrato usado para generar OG se guarda como asset del repositorio (Fase 2) sin ampliar la exposición más allá de la foto ya pública.
+- El retrato usado para generar OG se guarda como asset del repositorio (`src/assets/og/portrait.jpg`) sin ampliar la exposición más allá de la foto ya pública.
 
 ## Riesgos conocidos
 
@@ -113,3 +114,4 @@ La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar 
 - `pnpm-workspace.yaml` concentra overrides y `minimumReleaseAge`; el campo `pnpm` de `package.json` se ignora en pnpm 12.
 - Workflow pinnea acciones por SHA, usa permisos mínimos y sube `dist/client`.
 - `security.txt` duplicado en raíz y `.well-known`, con expiración `2027-01-31`.
+- Retrato OG cacheado en `src/assets/og/portrait.jpg`; las tarjetas son PNG estáticos del propio dominio y no requieren ampliar `img-src`.

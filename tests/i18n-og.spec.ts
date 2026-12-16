@@ -69,7 +69,7 @@ test.describe("i18n + OG + reading UX", () => {
     expect(errors, "console errors").toEqual([]);
   });
 
-  test("dynamic OG endpoint returns a 200 image/png for an article without cover", async ({
+  test("la imagen OG del artículo sin portada responde 200 image/png", async ({
     request,
   }) => {
     const response = await request.get(

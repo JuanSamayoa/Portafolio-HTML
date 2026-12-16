@@ -15,8 +15,7 @@ const canonicalBase = (
   Astro.site?.href ?? "https://juan-samayoa.is-a.dev/"
 ).replace(/\/+$/, "");
 const canonical = `${canonicalBase}/en/`;
-const previewImage =
-  "https://res.cloudinary.com/df3b2ec0h/image/upload/v1753231210/og-image-preview.png";
+const previewImage = `${canonicalBase}/og-image-en.png`;
 
 const ogImage = previewImage;
 const ogImageType = "image/png";

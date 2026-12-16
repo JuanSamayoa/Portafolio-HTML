@@ -313,7 +313,7 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 - **Decisión:** `pnpm ai:check` ejecuta en secuencia `pnpm audit --audit-level=moderate`, `astro check`, `tsc --noEmit`, `pnpm build`, `check:links` (sobre `dist/client`), `test:links`, `test:artifacts` y `test:e2e`. El workflow de Pages ejecuta esta misma barrera. Se mantiene TypeScript 6.0.3 porque `astro check` rechaza TypeScript 7.0.
 - **Contexto:** se pidió actualizar dependencias con cero vulnerabilidades y blindar el repositorio antes/después del cambio; `astro check` de Astro 7.5.1 aborta explícitamente si detecta TypeScript 7.x.
-- **Evidencia:** `package.json`, `tests/artifacts.test.mjs`, `.github/workflows/deploy-pages.yml`; `pnpm audit --audit-level=moderate` sin vulnerabilidades; `pnpm ai:check` con audit, check, tsc, build, 208 referencias, 6+6 pruebas Node y 47 E2E en verde. TypeScript 7.0.2 probado y rechazado por `astro check`.
+- **Evidencia:** `package.json`, `tests/artifacts.test.mjs`, `.github/workflows/deploy-pages.yml`; `pnpm audit --audit-level=moderate` sin vulnerabilidades; `pnpm ai:check` con audit, check, tsc, build, referencias locales, 6 pruebas de referencias, 8 de artefactos y 47 E2E en verde. TypeScript 7.0.2 probado y rechazado por `astro check`.
 - **Consecuencias:** cualquier regresión de seguridad, tipos, build, referencias, XML, metadatos o interacción bloquea el despliegue. La actualización a TypeScript 7 queda pendiente de que Astro soporte TS 7.0 en `astro check` (o de migrar a `@astrojs/ts-content-mapper` con TS 7.1+).
 - **Estado:** Aceptada (TypeScript 7 bloqueado por compatibilidad).
 
@@ -325,6 +325,16 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 - **Contexto:** el árbol contenía restos de plataformas y herramientas, un service worker sin registro, un manifest duplicado, un generador OG ignorado por git (rompía builds limpios) y un workflow que subía `dist/` en lugar de `dist/client`.
 - **Evidencia:** `git ls-files` sin `sw.js` ni `manifest.json`; `scripts/generate-og.mjs` versionado; `.gitignore` con `.wrangler/`, `.freebuff/` y `public/og/`; `AGENTS.md`, `CLAUDE.md`, `CODEX.md` y `.ai/agents/AGENTS.md` con la Regla de Oro; `.github/workflows/deploy-pages.yml` con `path: ./dist/client`; `site.webmanifest` con icono `180x180`.
 - **Consecuencias:** menos superficie muerta y builds reproducibles desde un clon limpio; el gate bloquea cualquier entrega sin verificación completa; GitHub Pages recibe la raíz web correcta.
+- **Estado:** Aceptada.
+
+---
+
+## D-40 — Rediseño del sistema OpenGraph con retrato, tarjetas ES/EN y wrapping dinámico
+
+- **Decisión:** rediseñar las tarjetas OG 1200×630 con la identidad oscura/esmeralda del sitio y retrato circular; generar en prebuild dos tarjetas generales (`/og-image.png` ES y `/og-image-en.png` EN) con nombre, rol, dominio y eslogan de calidad, y una tarjeta por artículo (`/og/<slug>.png`) con avatar, badge del primer tag, dominio y título con wrapping por palabras y tamaño dinámico. Cachear el retrato en `src/assets/og/portrait.jpg` (descarga única desde Cloudinary si falta) y usar siempre URLs absolutas del dominio propio en `og:image` y `twitter:image`. Retirar el endpoint legado `src/pages/og/[slug].png.ts` y el `public/og-image.png` versionado.
+- **Contexto:** la imagen general era un retrato sin diseño; el endpoint OG no se emitía en salida estática y compartía una sola tarjeta entre los artículos; los títulos largos corrían riesgo de desbordar; la generación dependía de la red si no había retrato local.
+- **Evidencia:** `scripts/generate-og.mjs` con `fitTitle`/`wrapText`/`estimateWidth`/`fitBadge` y retrato cacheado; `src/assets/og/portrait.jpg` (560×560 JPEG); `public/og-image*.png` y `public/og/` ignorados en `.gitignore`; `tests/artifacts.test.mjs` con 8 pruebas (URLs OG exactas, PNG 1200×630 de home ES/EN y cada artículo, wrapping de títulos largos); preview del retrato y recacheo verificados; `pnpm ai:check` en verde.
+- **Consecuencias:** las tarjetas son autocontenidas y coherentes en redes; los builds son offline mientras exista la caché; cualquier cambio de diseño OG se valida en tests sin inspección manual obligatoria; las tarjetas de artículo ES/EN comparten slug.
 - **Estado:** Aceptada.
 
 ---

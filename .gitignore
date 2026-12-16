@@ -50,6 +50,8 @@ pnpm-debug.log*
 
 # Assets generados en build (prebuild de OG)
 /public/og/
+/public/og-image.png
+/public/og-image-en.png
 
 # Miscellaneous
 .sass-cache/

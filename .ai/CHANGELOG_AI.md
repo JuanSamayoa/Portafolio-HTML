@@ -18,6 +18,27 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 
 ---
 
+## 2026-12-15 · Fase 2: rediseño del sistema OpenGraph con retrato, tarjetas ES/EN y wrapping dinámico
+
+**Agente:** Buffy (Freebuff)
+
+**Resumen:** rediseño editorial de las tarjetas OG 1200×630 alineado a la paleta oscura/esmeralda y tipografía del sitio. El prebuild genera tarjetas generales ES/EN con retrato circular, nombre, rol, dominio y eslogan de calidad, además de tarjetas por artículo con avatar, badge de tag y títulos con wrapping/tamaño dinámico. El retrato se cachea en `src/assets/og/portrait.jpg` para builds offline; se retiró el endpoint OG legado y se validan dimensiones y URLs OG en artefactos. Esta fase se desarrolló después del commit y push de la Fase 1 (`d7f46ee` en `main`).
+
+**Cambios implementados:**
+
+1. `scripts/generate-og.mjs`: diseño oscuro editorial con retícula, acentos teal/cian, retrato circular con marco, eslogan ES «Calidad automatizada, entregas sin regresiones» y EN «Automated quality, zero-regression releases»; salidas `public/og-image.png`, `public/og-image-en.png` y `public/og/<slug>.png`; limpieza de PNG obsoletos en `public/og/`; omisión de borradores; retrato cacheado con descarga única si falta; helpers `fitTitle`/`wrapText`/`estimateWidth`/`fitBadge` y exportación para pruebas.
+2. Retrato cacheado: `src/assets/og/portrait.jpg` (560×560 JPEG, 18 637 bytes) desde Cloudinary con recorte `c_fill,g_face`; el recacheo al eliminar el archivo se verificó en local.
+3. Eliminados: `src/pages/og/[slug].png.ts` (endpoint legado no emitido) y `public/og-image.png` rastreado; `.gitignore` ignora `/public/og-image.png` y `/public/og-image-en.png` además de `/public/og/`.
+4. Metadatos OG absolutos del dominio propio en home ES/EN, índices de blog ES/EN, artículos ES/EN (cada artículo usa su propio `/og/<slug>.png`, corrigiendo la tarjeta compartida) y `/toolkit/sql`.
+5. `tests/artifacts.test.mjs`: 8 pruebas; valida OG por ruta con `og:image`/`twitter:image` exactos, PNG 1200×630 de home ES/EN y cada artículo publicado, y wrapping de títulos largos; `tests/i18n-og.spec.ts` actualizado al nombre de prueba real.
+6. Documentación sincronizada en `README.md` y `.ai/` (IDENTITY, ARCHITECTURE, PROJECT_MAP, PROJECT_CONTEXT, SEO, SECURITY, PERFORMANCE, ROADMAP, DECISIONS D-40, CHANGELOG_AI y diagramas).
+
+**Verificación (2026-12-15):** `pnpm ai:check` con exit code 0: auditoría sin vulnerabilidades; `astro check` 0 errores / 0 warnings / 0 hints (34 archivos); `tsc --noEmit` OK; prebuild OG 2 generales + 2 artículos; build de 11 páginas; 204 referencias locales en 11 HTML de `dist/client` sin roturas; 6/6 pruebas de referencias; 8/8 de artefactos; 47/47 E2E. Se verificó visualmente el PNG 1200×630 de home ES/EN y de ambos artículos, y el recacheo del retrato al eliminar `src/assets/og/portrait.jpg`. `git diff --check` sin errores.
+
+**Pendientes / no verificado:** primera ejecución real del workflow en GitHub Actions; previsualización real en redes sociales (requiere dominio desplegado); tarjeta OG compartida ES/EN para cada artículo.
+
+---
+
 ## 2026-12-15 · Fase 1: limpieza del repositorio, gate obligatorio `ai:check` y sincronización documental
 
 **Agente:** Buffy (Freebuff)

@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
+import { estimateWidth, fitTitle } from "../scripts/generate-og.mjs";
 
 const PROJECT_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -19,42 +20,49 @@ const criticalRoutes = [
     canonical: `${SITE_URL}/`,
     lang: "es",
     robots: "index",
+    ogImage: "/og-image.png",
   },
   {
     file: "en/index.html",
     canonical: `${SITE_URL}/en/`,
     lang: "en",
     robots: "index",
+    ogImage: "/og-image-en.png",
   },
   {
     file: "blog/index.html",
     canonical: `${SITE_URL}/blog/`,
     lang: "es",
     robots: "index",
+    ogImage: "/og-image.png",
   },
   {
     file: "en/blog/index.html",
     canonical: `${SITE_URL}/en/blog/`,
     lang: "en",
     robots: "index",
+    ogImage: "/og-image-en.png",
   },
   {
     file: "thanks/index.html",
     canonical: `${SITE_URL}/thanks`,
     lang: "es",
     robots: "noindex",
+    ogImage: "/og-image.png",
   },
   {
     file: "404.html",
     canonical: `${SITE_URL}/404`,
     lang: "es",
     robots: "noindex",
+    ogImage: "/og-image.png",
   },
   {
     file: "toolkit/sql/index.html",
     canonical: `${SITE_URL}/toolkit/sql`,
     lang: "es",
     robots: "noindex",
+    ogImage: "/og-image.png",
   },
 ];
 
@@ -104,6 +112,16 @@ async function existsInDist(relativePath) {
   } catch {
     return false;
   }
+}
+
+async function readPngSize(relativePath) {
+  const buffer = await readFile(path.join(DIST_DIR, relativePath));
+  assert.equal(
+    buffer.subarray(0, 8).toString("hex"),
+    "89504e470d0a1a0a",
+    `${relativePath}: firma PNG`,
+  );
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
 
 async function readPublishedPosts() {
@@ -270,12 +288,14 @@ test("rutas críticas y artículos publicados existen con metadatos SEO completo
       canonical: `${SITE_URL}/blog/${post.slug}/`,
       lang: "es",
       robots: "index",
+      ogImage: `/og/${post.slug}.png`,
     });
     routes.push({
       file: `en/blog/${post.slug}/index.html`,
       canonical: `${SITE_URL}/en/blog/${post.slug}/`,
       lang: "en",
       robots: "index",
+      ogImage: `/og/${post.slug}.png`,
     });
   }
 
@@ -314,6 +334,27 @@ test("rutas críticas y artículos publicados existen con metadatos SEO completo
     for (const key of ["twitter:title", "twitter:description", "twitter:image"]) {
       assert.ok(getMeta(html, "name", key), `${label}: falta ${key}`);
     }
+    const expectedImage = `${SITE_URL}${route.ogImage}`;
+    assert.equal(
+      getMeta(html, "property", "og:image"),
+      expectedImage,
+      `${label}: og:image`,
+    );
+    assert.equal(
+      getMeta(html, "name", "twitter:image"),
+      expectedImage,
+      `${label}: twitter:image`,
+    );
+    assert.equal(
+      getMeta(html, "property", "og:image:width"),
+      "1200",
+      `${label}: og:image:width`,
+    );
+    assert.equal(
+      getMeta(html, "property", "og:image:height"),
+      "630",
+      `${label}: og:image:height`,
+    );
 
     const rssLink = getLinks(html).find(
       (link) =>
@@ -382,6 +423,40 @@ test("enlaces hreflang son válidos y no quedan plantillas sin resolver en el HT
   }
 });
 
+test("imágenes OG existen, son PNG 1200×630 y cubren home ES/EN y cada artículo", async () => {
+  const posts = await readPublishedPosts();
+  const files = [
+    "og-image.png",
+    "og-image-en.png",
+    ...posts.map((post) => `og/${post.slug}.png`),
+  ];
+  for (const file of files) {
+    const { width, height } = await readPngSize(file);
+    assert.equal(width, 1200, `${file}: ancho`);
+    assert.equal(height, 630, `${file}: alto`);
+  }
+});
+
+test("títulos OG largos se ajustan con wrapping dinámico sin desbordar el ancho útil", () => {
+  const maxWidth = 1200 - 72 * 2;
+  const samples = [
+    "Mi primer blog",
+    "Cómo construí este portafolio con Astro: decisiones de arquitectura",
+    "Un título extremadamente largo sobre automatización de pruebas end-to-end con Playwright, integración continua y validación de datos en múltiples entornos",
+    "AutomatizaciónQAIntegraciónContinuidadYValidaciónDeDatosSinEspaciosIntermedios",
+  ];
+
+  for (const sample of samples) {
+    const { fontSize, lines } = fitTitle(sample, maxWidth);
+    assert.ok(fontSize >= 34 && fontSize <= 72, `${sample}: tamaño ${fontSize}`);
+    assert.ok(lines.length >= 1 && lines.length <= 4, `${sample}: ${lines.length} líneas`);
+    for (const line of lines) {
+      const width = estimateWidth(line, fontSize, 700);
+      assert.ok(width <= maxWidth + 1, `${sample}: línea desbordada "${line}" (${width})`);
+    }
+  }
+});
+
 test("endpoints y archivos públicos críticos existen", async () => {
   for (const file of [
     "rss.xml",
@@ -393,6 +468,9 @@ test("endpoints y archivos públicos críticos existen", async () => {
     "404.html",
     "security.txt",
     ".well-known/security.txt",
+    "og-image.png",
+    "og-image-en.png",
+    "site.webmanifest",
   ]) {
     assert.ok(await existsInDist(file), `falta ${file} en dist/client`);
   }

@@ -60,15 +60,9 @@ const { Content, headings } = await render(post);
 const canonicalUrl = `/blog/${post.id}/`;
 const siteUrl = Astro.site?.href ?? "https://juan-samayoa.is-a.dev";
 const canonicalAbsolute = new URL(canonicalUrl, siteUrl).href;
-const previewImage =
-  post.data.cover
-    ? `https://res.cloudinary.com/df3b2ec0h/image/upload/f_auto,q_auto,c_limit,w_1200,fl_progressive,q_80/v1753231210/${post.data.cover}`
-    : "https://res.cloudinary.com/df3b2ec0h/image/upload/v1753231210/og-image-preview.png";
-
-const ogImage =
-  post.data.cover !== undefined
-    ? previewImage
-    : "/og/arquitectura-portafolio-astro.png";
+// Tarjeta OG propia del artículo generada en prebuild (scripts/generate-og.mjs).
+const ogImage = new URL(`/og/${post.id}.png`, siteUrl).href;
+const previewImage = ogImage;
 const ogImageType = "image/png";
 const ogImageWidth = 1200;
 const ogImageHeight = 630;

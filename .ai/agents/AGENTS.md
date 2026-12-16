@@ -9,9 +9,9 @@
 ## Contexto verificable
 
 - Sitio estático (Astro 7, TypeScript 6 strict) sin backend; runtime npm: `astro` y `@astrojs/rss`.
-- Contenido en `src/data`, secciones en `src/components`, shell en `src/layouts/Layout.astro`, diseño en `src/styles/global.css`, estáticos en `public/` y generador OG versionado en `scripts/generate-og.mjs`.
+- Contenido en `src/data`, secciones en `src/components`, shell en `src/layouts/Layout.astro`, diseño en `src/styles/global.css`, estáticos en `public/` y generador OG versionado en `scripts/generate-og.mjs` con retrato cacheado en `src/assets/og/portrait.jpg`.
 - 11 páginas HTML: `/`, `/en/`, `/blog/`, `/en/blog/`, `/blog/<slug>/`, `/en/blog/<slug>/`, `/thanks/`, `/404.html`, `/toolkit/sql/` (con 2 artículos publicados), más `/rss.xml`, `/sitemap.xml` e imágenes OG.
-- Suite: 47 pruebas E2E (`tests/phase1.spec.ts`, `phase2.spec.ts`, `phase3.spec.ts`, `blog.spec.ts`, `i18n-og.spec.ts`), 6 pruebas Node de referencias (`tests/local-references.test.mjs`) y 6 de artefactos (`tests/artifacts.test.mjs`).
+- Suite: 47 pruebas E2E (`tests/phase1.spec.ts`, `phase2.spec.ts`, `phase3.spec.ts`, `blog.spec.ts`, `i18n-og.spec.ts`), 6 pruebas Node de referencias (`tests/local-references.test.mjs`) y 8 de artefactos (`tests/artifacts.test.mjs`, incluye OG 1200×630 y wrapping).
 - Despliegue automático a GitHub Pages desde `main`: el workflow ejecuta `pnpm ai:check` y sube `dist/client`; `public/CNAME` y `public/.nojekyll` se conservan. No hay staging.
 - `public/sw.js` y `public/manifest.json` se eliminaron (sin registro y duplicado); solo existe `public/site.webmanifest`. `.wrangler/` y `.freebuff/` están ignorados en `.gitignore`.
 
@@ -36,7 +36,7 @@
 | `pnpm clean` | Borrar `dist/` |
 | `pnpm check:links` | Verificar referencias locales del HTML en `dist/client` |
 | `pnpm test:links` | Pruebas Node del comprobador |
-| `pnpm test:artifacts` | Pruebas Node de `rss.xml`, `sitemap.xml`, rutas, metadatos y OG |
+| `pnpm test:artifacts` | Pruebas Node de `rss.xml`, `sitemap.xml`, rutas, metadatos, OG y wrapping de títulos |
 | `pnpm test:e2e` | Suite E2E de Playwright |
 | `pnpm ai:check` | **Gate obligatorio**: audit, check, tsc, build, referencias, artefactos y E2E |
 

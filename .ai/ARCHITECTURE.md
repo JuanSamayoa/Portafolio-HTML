@@ -43,11 +43,12 @@ No hay `output: "server"`, middleware, backend ni runtime de aplicación.
 | `404.html` | `pages/404.astro` | Página de error (noindex) |
 | `sitemap.xml` | `pages/sitemap.xml.ts` | 8 `<url>` (ES/EN + 2 artículos por idioma) |
 | `rss.xml` | `pages/rss.xml.ts` | 2 `<item>` (artículos publicados) |
-| `og-image.png` | `public/og-image.png` | Tarjeta social general (Fase 2 la rediseña) |
-| `og/<slug>.png` | `scripts/generate-og.mjs` → `public/og/` | Tarjeta OG por artículo; `public/og/` está ignorado en git |
+| `og-image.png` | `scripts/generate-og.mjs` (prebuild) | Tarjeta general ES 1200×630 con retrato y eslogan de calidad |
+| `og-image-en.png` | `scripts/generate-og.mjs` (prebuild) | Tarjeta general EN 1200×630 |
+| `og/<slug>.png` | `scripts/generate-og.mjs` (prebuild) | Tarjeta por artículo; títulos con wrapping/tamaño dinámico; `public/og/` ignorado |
 | `site.webmanifest`, `favicon.ico`, `apple-touch-icon.png`, `CNAME`, `.nojekyll`, `robots.txt`, `security.txt`, `_headers` | `public/` | Assets y archivos de control copiados tal cual |
 
-`src/pages/og/[slug].png.ts` existe como endpoint legado con `prerender = false`; en salida estática no se emite y los archivos de `public/og/` son los que sirve el sitio.
+La generación OG es única vía `scripts/generate-og.mjs`; el endpoint legado `src/pages/og/[slug].png.ts` se retiró en la Fase 2 de rediseño OG.
 
 ## Capas y responsabilidades
 
@@ -88,7 +89,7 @@ Transversal: src/styles/global.css · src/utils/cloudinary.ts · public/ · scri
 4. **Componentes** importan solo lo que necesitan: `Hero`, `Contact`, `Toolkit` usan `personalInfo`; `Projects` usa `projectsData` + `personalInfo`; `Certifications` usa las dos vistas derivadas.
 5. **Páginas** construyen los metadatos y pasan `schemaOrg` como objeto serializado a JSON-LD. Las páginas de blog consultan la colección y filtran `draft !== true`.
 6. **Endpoints** (`sitemap.xml.ts`, `rss.xml.ts`) consultan la misma colección y ordenan por `pubDate` descendente; anuncian rutas ES/EN.
-7. **Prebuild OG**: `node scripts/generate-og.mjs` lee la colección, excluye borradores y escribe `public/og/<slug>.png` antes de `astro build`.
+7. **Prebuild OG**: `node scripts/generate-og.mjs` lee la colección y el retrato cacheado en `src/assets/og/portrait.jpg`, excluye borradores y escribe `public/og-image.png`, `public/og-image-en.png` y `public/og/<slug>.png` antes de `astro build`.
 8. **Build** resuelve todo; en runtime no hay fetching de contenido.
 
 ### Flujo editorial
@@ -121,8 +122,8 @@ Características: cero estado persistido, cero `localStorage`, cero cookies, cer
 ## Pipeline de assets
 
 - **Imágenes de contenido:** URLs de Cloudinary en `src/data/*.ts`, portadas del blog y metadatos sociales. `src/utils/cloudinary.ts` inserta `f_auto,q_auto` (y `c_limit,w_800`/`w_1200` en portadas) sin duplicar transformaciones existentes. El markup declara `width`/`height` y `loading="lazy"` (excepto el avatar del hero, `eager`). No se generan archivos de imagen procesada en `dist/client/assets/`.
-- **Assets locales:** CVs, iconos, `site.webmanifest`, `og-image.png`, `robots.txt`, `security.txt`, `CNAME`, `.nojekyll` y `_headers`. Se copian sin transformar desde `public/`.
-- **OpenGraph:** `scripts/generate-og.mjs` (versionado) produce PNG 1200×630 en `public/og/` antes de `astro build`; `public/og/` está en `.gitignore`. `public/og-image.png` sigue versionado en Fase 1 (Fase 2 lo sustituye por generación).
+- **Assets locales:** CVs, iconos, `site.webmanifest`, `robots.txt`, `security.txt`, `CNAME`, `.nojekyll` y `_headers`. Se copian sin transformar desde `public/`. Las tarjetas OG (`og-image.png`, `og-image-en.png`, `og/<slug>.png`) también se escriben en `public/` durante el prebuild y se copian a `dist/client/`.
+- **OpenGraph:** `scripts/generate-og.mjs` (versionado) produce PNG 1200×630 antes de `astro build`: 2 tarjetas generales (ES/EN) y 1 por artículo, con avatar, retrato cacheado, badge de tag, dominio y títulos con wrapping dinámico. Escribe en `public/og-image*.png` y `public/og/`, todos ignorados en `.gitignore`. Si falta `src/assets/og/portrait.jpg`, lo descarga una vez desde Cloudinary y lo guarda; con la caché presente el build es offline.
 - **CSS:** `global.css` importado desde el Layout ⇒ `dist/client/assets/Layout-[hash].css`. Cada página con `<style>` añade su propia hoja.
 - **JS:** los `<script>` de Astro se compilan a módulos con hash en `dist/client/assets/`. El JSON-LD y el dataset SQL se inyectan inline.
 - **Fuentes:** se cargan desde Google Fonts con `preload` + hoja con `media="print"` que un script inline pasa a `media="all"` al cargar, con fallback `<noscript>`.
@@ -136,7 +137,7 @@ git push main
         ├─ playwright install --with-deps chromium
         ├─ pnpm ai:check         (audit, check, tsc, build, referencias,
         │                         artefactos y 47 E2E)
-        │    ├─ prebuild          → scripts/generate-og.mjs → public/og/
+        │    ├─ prebuild          → scripts/generate-og.mjs → public/og/ + public/og-image*.png
         │    ├─ build             → dist/client y dist/server
         │    └─ check:links       (HTML de dist/client)
         └─ upload-pages-artifact (path: ./dist/client) → deploy-pages
@@ -193,12 +194,10 @@ Sin entornos de staging, sin preview deployments, sin rollback automatizado. `.w
 - **Dependencia de un tercero para el contenido visual:** sin fallback si Cloudinary falla.
 - **`Layout.astro` monolítico:** concentra SEO, seguridad, navegación, RSS y comportamiento; alto riesgo de regresión transversal.
 - **Estilos por página:** blog, SQL, 404 y thanks tienen su propio `<style>`, lo que puede divergir de `global.css`.
-- **Endpoint OG legado:** `src/pages/og/[slug].png.ts` no se emite en build estático y duplica la lógica de `scripts/generate-og.mjs`; se retirará en la Fase 2 de rediseño OG.
 - **Sin staging:** todo cambio en `main` llega a producción tras pasar el workflow.
 
 ## Recomendaciones futuras
 
-- Retirar el endpoint OG legado y centralizar la generación en un único módulo.
 - Extraer datos y estilos de `toolkit/sql.astro` a módulos propios para reducir su tamaño.
 - Formalizar el contrato del modal en `src/types` si se añaden más consumidores.
 - Evaluar un entorno de preview (por ejemplo, builds por PR sin publicar) antes de tocar `Layout.astro`.

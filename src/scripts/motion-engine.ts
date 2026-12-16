@@ -264,8 +264,7 @@ const revealSections = () => {
     scroll(controls as any, { target: el, offset: offset as any });
   };
 
-  const HEADER_OFFSET: [string, string] = ['start 95%', 'start 68%'];
-  const CARD_OFFSET: [string, string] = ['start 96%', 'start 65%'];
+  const HEADER_OFFSET: [string, string] = ['start 92%', 'start 42%'];
 
   // 1. Encabezados con wrapper .reveal: slide-up + unmask, sin scale.
   const headerWrappers = Array.from(
@@ -274,7 +273,7 @@ const revealSections = () => {
     ),
   );
   for (const el of headerWrappers) {
-    scrub(el, { opacity: [0.15, 1], y: [36, 0] }, HEADER_OFFSET);
+    scrub(el, { opacity: [0, 1], y: [64, 0] }, HEADER_OFFSET);
   }
 
   // 2. Encabezados sueltos fuera de un wrapper animado o de una columna split.
@@ -284,17 +283,21 @@ const revealSections = () => {
     document.querySelectorAll<HTMLElement>('.section-tag, .section-title, .contact-title'),
   ).filter((el) => !inHero(el) && !el.closest(skipHeaderSelector));
   for (const el of standaloneHeaders) {
-    scrub(el, { opacity: [0.15, 1], y: [36, 0] }, HEADER_OFFSET);
+    scrub(el, { opacity: [0, 1], y: [64, 0] }, HEADER_OFFSET);
   }
 
-  // 3. Tarjetas en grid: desplazamiento y escala sutil vinculados al scroll.
+  // 3. Tarjetas en grid: desplazamiento y escala con cascada por columna.
   const cardSelector =
     '.impact-card, .service-card, .project-card, .toolkit-card, .stack-category, .cert-card, .faq-item';
   const cards = Array.from(document.querySelectorAll<HTMLElement>(cardSelector));
   for (const el of cards) {
     if (inHero(el)) continue;
+    const index = siblingIndex(el, cardSelector);
+    // Desfase escalonado en el offset según la columna dentro de la fila.
+    const endOffset = 38 - (index % 3) * 3;
+    const offset: [string, string] = ['start 94%', `start ${endOffset}%`];
     el.style.transformOrigin = 'center center';
-    scrub(el, { opacity: [0.2, 1], y: [44, 0], scale: [0.95, 1] }, CARD_OFFSET);
+    scrub(el, { opacity: [0, 1], y: [84, 0], scale: [0.9, 1] }, offset);
   }
 
   // 4. Casos de éxito: desplazamiento lateral alternado vinculado al scroll.
@@ -302,8 +305,13 @@ const revealSections = () => {
   caseCards.forEach((el) => {
     if (inHero(el)) return;
     const index = siblingIndex(el, '.case-card');
-    const fromX = index % 2 === 0 ? -48 : 48;
-    scrub(el, { opacity: [0.2, 1], x: [fromX, 0] }, ['start 95%', 'start 60%']);
+    const fromX = index % 2 === 0 ? -96 : 96;
+    el.style.transformOrigin = 'center center';
+    scrub(
+      el,
+      { opacity: [0, 1], x: [fromX, 0], scale: [0.92, 1] },
+      ['start 92%', 'start 36%'],
+    );
   });
 
   // 5. Sobre mí y Contacto: split-slide opuesto (desktop) o slide-up (móvil).
@@ -315,21 +323,21 @@ const revealSections = () => {
     const index = siblingIndex(el, '.reveal');
     const dir = index % 2 === 0 ? -1 : 1;
     const keyframes = isDesktop()
-      ? { opacity: [0.15, 1], x: [dir * 36, 0] }
-      : { opacity: [0.15, 1], y: [36, 0] };
-    scrub(el, keyframes, ['start 95%', 'start 62%']);
+      ? { opacity: [0, 1], x: [dir * 72, 0] }
+      : { opacity: [0, 1], y: [72, 0] };
+    scrub(el, keyframes, ['start 92%', 'start 38%']);
   });
 
   // 6. Experiencia: deslizamiento horizontal vinculado al scroll.
   const expItems = Array.from(document.querySelectorAll<HTMLElement>('.exp-item'));
   for (const el of expItems) {
-    scrub(el, { opacity: [0.25, 1], x: [32, 0] }, HEADER_OFFSET);
+    scrub(el, { opacity: [0, 1], x: [68, 0] }, ['start 92%', 'start 40%']);
   }
 
   // 7. Cualquier .reveal restante: slide-up suave.
   const remaining = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
   for (const el of remaining) {
-    scrub(el, { opacity: [0.15, 1], y: [36, 0] }, HEADER_OFFSET);
+    scrub(el, { opacity: [0, 1], y: [64, 0] }, HEADER_OFFSET);
   }
 };
 

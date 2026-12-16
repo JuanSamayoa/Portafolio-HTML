@@ -17,7 +17,7 @@ const sectionIds = [
 async function scrollToSection(page: Page, id: string) {
   await page.evaluate((sid) => {
     const el = document.getElementById(sid);
-    if (el) window.scrollTo({ top: el.offsetTop - 80, behavior: "instant" });
+    if (el) el.scrollIntoView({ block: "center", behavior: "instant" });
   }, id);
   await page.waitForTimeout(800);
 }
@@ -137,7 +137,7 @@ test("scroll bidireccional: entrada al bajar y reverso al subir", async ({ page 
     const el = document.querySelector("#servicios .service-card") as HTMLElement | null;
     if (!el) return;
     const top = window.scrollY + el.getBoundingClientRect().top;
-    window.scrollTo({ top: top - window.innerHeight * 0.8, behavior: "instant" });
+    window.scrollTo({ top: top - window.innerHeight * 0.65, behavior: "instant" });
   });
   await page.waitForTimeout(300);
   const midOpacity = await card.evaluate((el) => Number(getComputedStyle(el).opacity));

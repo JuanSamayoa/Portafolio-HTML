@@ -37,33 +37,23 @@ test("motion: sistema de animaciones ejecutado sin errores ni CSP", async ({ pag
   });
   expect(sectionOpacity1).toBe(true);
 
-  // Tarjetas de proyectos en el viewport: opacity 1 y transform final none
-  await page.evaluate(() => {
-    const el = document.getElementById("proyectos");
-    if (el) window.scrollTo({ top: el.offsetTop - 80, behavior: "instant" });
-  });
-  await page.waitForTimeout(1400);
-
-  const cardStyles = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll("#proyectos .project-card")].filter((c) => {
-      const rect = c.getBoundingClientRect();
-      // Tarjeta ya asentada: su borde superior pasó el umbral de entrada (65%).
-      return rect.top < window.innerHeight * 0.6 && rect.bottom > 0;
+  // Tarjetas de proyectos: al centrar cada tarjeta, opacity 1 y transform final.
+  const cards = page.locator("#proyectos .project-card");
+  const cardCount = await cards.count();
+  expect(cardCount).toBe(7);
+  for (let i = 0; i < cardCount; i++) {
+    const card = cards.nth(i);
+    await card.evaluate((el) => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
     });
-    return cards.map((c) => {
-      const style = getComputedStyle(c);
-      return {
-        opacity: style.opacity,
-        transform: style.transform,
-        visibility: style.visibility,
-      };
+    await page.waitForTimeout(400);
+    const style = await card.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { opacity: s.opacity, transform: s.transform, visibility: s.visibility };
     });
-  });
-  expect(cardStyles.length).toBeGreaterThan(0);
-  for (const card of cardStyles) {
-    expect(card.opacity).toBe("1");
-    expect(card.visibility).toBe("visible");
-    expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(card.transform);
+    expect(style.opacity, `tarjeta ${i}`).toBe("1");
+    expect(style.visibility).toBe("visible");
+    expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(style.transform);
   }
 
   // Sin errores de consola ni violaciones de CSP

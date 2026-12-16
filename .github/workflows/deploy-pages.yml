@@ -72,6 +72,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Verify OG assets in dist/client
+        run: |
+          test -s dist/client/og-image.png
+          test -s dist/client/og-image-en.png
+          test -n "$(ls dist/client/og/*.png 2>/dev/null)"
+
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 

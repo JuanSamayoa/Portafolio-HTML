@@ -2,6 +2,7 @@
 // CertModal.astro - Modal component for certification preview
 // Uses native <dialog> element for better accessibility
 // Listens for custom event 'open-cert-modal' to display certification data
+import { es } from "../data/i18n";
 import { featuredCertifications } from "../data/certifications";
 import { optimizedCloudinary } from "../utils/cloudinary";
 
@@ -20,7 +21,7 @@ const initialImage = optimizedCloudinary(
   aria-describedby="modal-cert-issuer"
 >
   <div class="cert-modal-container">
-    <button class="cert-modal-close" aria-label="Cerrar modal" type="button" data-close>
+    <button class="cert-modal-close" aria-label={es["certs.modal.close"]} data-i18n-attr="aria-label:certs.modal.close" type="button" data-close>
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="6" x2="6" y2="18"></line>
         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -46,11 +47,11 @@ const initialImage = optimizedCloudinary(
         <h3 class="cert-modal-title" id="modal-cert-title"></h3>
         <div class="cert-modal-date" id="modal-cert-date"></div>
         <div class="cert-modal-actions">
-          <a id="modal-cert-link" href="" class="cert-modal-verify" target="_blank" rel="noreferrer" style="display: none;">
-            Verificar certificación →
+          <a id="modal-cert-link" href="" class="cert-modal-verify" target="_blank" rel="noreferrer" style="display: none;" data-i18n="certs.modal.verify">
+            {es["certs.modal.verify"]}
           </a>
-          <span id="modal-cert-no-link" class="cert-modal-no-link" style="display: none;">
-            Sin enlace de verificación público
+          <span id="modal-cert-no-link" class="cert-modal-no-link" style="display: none;" data-i18n="certs.modal.noLink">
+            {es["certs.modal.noLink"]}
           </span>
         </div>
       </div>

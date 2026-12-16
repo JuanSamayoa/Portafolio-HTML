@@ -1,70 +1,64 @@
 ---
+import { es } from "../data/i18n";
+
+const categories = [
+  {
+    icon: "QA",
+    iconClass: "",
+    titleKey: "skills.0.title" as const,
+    pills: ["Smoke", "Regression", "UAT", "Functional", "Postman", "Visual"],
+  },
+  {
+    icon: "DB",
+    iconClass: " warm",
+    titleKey: "skills.1.title" as const,
+    pills: ["Oracle SQL", "Sybase", "PostgreSQL", "Power BI", "Excel", "Python"],
+  },
+  {
+    icon: "DEV",
+    iconClass: " blue",
+    titleKey: "skills.2.title" as const,
+    pills: ["Azure DevOps", "Jira", "SOAP UI", "Postman", "Git"],
+  },
+  {
+    icon: "OPS",
+    iconClass: " dark",
+    titleKey: "skills.3.title" as const,
+    pills: ["Citrix", "Slack", "C2", "AWS", "CloudWatch", "AS/400"],
+  },
+];
 ---
 
 <section id="habilidades">
   <div class="container">
     <div class="stack-header reveal">
       <div>
-        <div class="section-tag">mi stack profesional</div>
-        <h2 class="section-title no-margin">Cómo construyo calidad</h2>
+        <div class="section-tag" data-i18n="skills.tag">{es["skills.tag"]}</div>
+        <h2 class="section-title no-margin" data-i18n="skills.title">{es["skills.title"]}</h2>
       </div>
-      <p>
-        Herramientas y entornos que uso para QA manual, validación de
-        datos, revisiones de APIs, seguimiento de incidentes y soporte
-        operativo.
-      </p>
+      <p data-i18n="skills.desc">{es["skills.desc"]}</p>
     </div>
     <div class="stack-categories">
-      <article class="stack-category reveal">
-        <div class="stack-cat-icon">QA</div>
-        <h3 class="stack-cat-title">QA Manual</h3>
-        <div class="stack-pills">
-          <span>Smoke</span>
-          <span>Regression</span>
-          <span>UAT</span>
-          <span>Functional</span>
-          <span>Postman</span>
-          <span>Visual</span>
-        </div>
-      </article>
-
-      <article class="stack-category reveal reveal-delay-1">
-        <div class="stack-cat-icon warm">DB</div>
-        <h3 class="stack-cat-title">Datos</h3>
-        <div class="stack-pills">
-          <span>Oracle SQL</span>
-          <span>Sybase</span>
-          <span>PostgreSQL</span>
-          <span>Power BI</span>
-          <span>Excel</span>
-          <span>Python</span>
-        </div>
-      </article>
-
-      <article class="stack-category reveal reveal-delay-2">
-        <div class="stack-cat-icon blue">DEV</div>
-        <h3 class="stack-cat-title">APIs e Integraciones</h3>
-        <div class="stack-pills">
-          <span>Azure DevOps</span>
-          <span>Jira</span>
-          <span>SOAP UI</span>
-          <span>Postman</span>
-          <span>Git</span>
-        </div>
-      </article>
-
-      <article class="stack-category reveal reveal-delay-3">
-        <div class="stack-cat-icon dark">OPS</div>
-        <h3 class="stack-cat-title">Soporte y Plataformas</h3>
-        <div class="stack-pills">
-          <span>Citrix</span>
-          <span>Slack</span>
-          <span>C2</span>
-          <span>AWS</span>
-          <span>CloudWatch</span>
-          <span>AS/400</span>
-        </div>
-      </article>
+      {
+        categories.map((category, index) => (
+          <article
+            class:list={[
+              "stack-category reveal",
+              index > 0 && `reveal-delay-${index}`,
+            ]}
+          >
+            <div class={`stack-cat-icon${category.iconClass}`}>{category.icon}</div>
+            <h3 class="stack-cat-title" data-i18n={category.titleKey}>
+              {es[category.titleKey]}
+            </h3>
+            <div class="stack-pills">
+              {category.pills.map((pill) => (
+                <span>{pill}</span>
+              ))}
+            </div>
+          </article>
+        ))
+      }
     </div>
   </div>
 </section>

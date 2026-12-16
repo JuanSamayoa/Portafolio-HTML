@@ -6,13 +6,13 @@ Registrar el estado real de accesibilidad del sitio, qué prácticas están impl
 
 ## Alcance
 
-HTML generado de las 11 páginas (ES/EN), componentes interactivos, formulario, blog y estilos de foco/contraste. No sustituye una auditoría formal con lector de pantalla.
+HTML generado de las 7 páginas (ES estático e i18n instantáneo en cliente), componentes interactivos, formulario, blog y estilos de foco/contraste. No sustituye una auditoría formal con lector de pantalla.
 
 ## Lo que ya está implementado
 
 | Práctica | Evidencia |
 |---|---|
-| Idioma del documento | `<html lang="es">` o `lang="en"` según la ruta (`/en/`, `/en/blog/`) en `Layout.astro` |
+| Idioma del documento | `<html lang="es">` inicial; `lang="en"` se aplica al instante en cliente con el conmutador `ES \| EN` (`role="group"`, botones con `aria-pressed`, foco visible y área táctil de 40 px en móvil) |
 | Salto al contenido | `.skip-link` bilingüe hacia `#main-content`, visible con foco |
 | Landmarks | `<nav aria-label="Navegación principal">`, `<main id="main-content">`, `<footer aria-label="Pie de página">` |
 | Estructura semántica | `<section id>`, `<article>` en proyectos, tarjetas de blog y artículos, `<h1>` único por página, jerarquía `h1 → h2 → h3` |
@@ -27,7 +27,7 @@ HTML generado de las 11 páginas (ES/EN), componentes interactivos, formulario, 
 | Textos alternativos | `alt` descriptivo en foto de perfil, proyectos, certificaciones y portadas del blog (`coverAlt` o título) |
 | Iconos decorativos | SVG del modal y de `/thanks` con `aria-hidden="true"`; flechas de CTAs con `aria-hidden="true"` |
 | Formulario etiquetado | `<label>` envolviendo cada `input`/`textarea`; `required` en nombre, email y mensaje |
-| Texto bilingüe correcto | `lang="en"` en los párrafos en inglés de `/thanks` |
+| Texto en el idioma activo | Los nodos con `data-i18n` / `data-i18n-attr` se actualizan sin recargar; el HTML base en español sigue siendo legible sin JavaScript |
 | Movimiento de scroll | `scroll-behavior: smooth`, desactivado con `prefers-reduced-motion: reduce`; nav que no tapa el foco |
 | Sin JavaScript | Contenido `.reveal` visible, navegación móvil CSS sin botón, enlaces esenciales operativos, filtros y controles JS ocultos |
 | Movimiento reducido | Sin reveal, pulsos, parpadeos ni scroll suave; foco visible conservado |

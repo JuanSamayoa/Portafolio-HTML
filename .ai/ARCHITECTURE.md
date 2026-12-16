@@ -10,7 +10,7 @@ Modelo de generación, capas, flujo de datos, interactividad, pipeline de assets
 
 ## Modelo de generación
 
-**SSG puro.** Astro resuelve todo en `pnpm build` (precedido por `scripts/generate-og.mjs`) y emite HTML estático y endpoints pre-renderizados en `dist/client/` (el adaptador `@astrojs/cloudflare` en modo estático añade `dist/server/` como envoltorio de prerender, sin ejecución en producción).
+**SSG puro.** Astro resuelve todo en `pnpm build`, emite HTML estático y endpoints pre-renderizados en `dist/client/` y, al final del build, `scripts/generate-og.mjs` escribe las tarjetas OG directamente en `dist/client/` (y una copia en `public/` para desarrollo). El adaptador `@astrojs/cloudflare` en modo estático añade `dist/server/` como envoltorio de prerender, sin ejecución en producción.
 
 | Aspecto | Configuración real | Consecuencia |
 |---|---|---|
@@ -32,20 +32,17 @@ No hay `output: "server"`, middleware, backend ni runtime de aplicación.
 
 | Archivo | Origen | Notas |
 |---|---|---|
-| `index.html` | `pages/index.astro` | Home ES con 12 secciones |
-| `en/index.html` | `pages/en/index.astro` | Home EN (portada) |
-| `blog/index.html` | `pages/blog/index.astro` | Índice del blog ES |
-| `en/blog/index.html` | `pages/en/blog/index.astro` | Índice del blog EN |
-| `blog/<slug>/index.html` | `pages/blog/[slug].astro` | 2 artículos publicados (ES) |
-| `en/blog/<slug>/index.html` | `pages/en/blog/[slug].astro` | 2 artículos publicados (EN) |
+| `index.html` | `pages/index.astro` | Home única con 12 secciones; ES estático y cambio instantáneo a EN en cliente |
+| `blog/index.html` | `pages/blog/index.astro` | Índice del blog |
+| `blog/<slug>/index.html` | `pages/blog/[slug].astro` | 2 artículos publicados |
 | `toolkit/sql/index.html` | `pages/toolkit/sql.astro` | SQL Playground (noindex) |
 | `thanks/index.html` | `pages/thanks.astro` | Confirmación de formulario (noindex) |
 | `404.html` | `pages/404.astro` | Página de error (noindex) |
-| `sitemap.xml` | `pages/sitemap.xml.ts` | 8 `<url>` (ES/EN + 2 artículos por idioma) |
+| `sitemap.xml` | `pages/sitemap.xml.ts` | 4 `<url>` (home, blog y 2 artículos) |
 | `rss.xml` | `pages/rss.xml.ts` | 2 `<item>` (artículos publicados) |
-| `og-image.png` | `scripts/generate-og.mjs` (prebuild) | Tarjeta general ES 1200×630 con retrato y eslogan de calidad |
-| `og-image-en.png` | `scripts/generate-og.mjs` (prebuild) | Tarjeta general EN 1200×630 |
-| `og/<slug>.png` | `scripts/generate-og.mjs` (prebuild) | Tarjeta por artículo; títulos con wrapping/tamaño dinámico; `public/og/` ignorado |
+| `og-image.png` | `scripts/generate-og.mjs` (postbuild) | Tarjeta general ES 1200×630 con retrato, CTA y eslogan de calidad |
+| `og-image-en.png` | `scripts/generate-og.mjs` (postbuild) | Tarjeta general EN 1200×630 usada al cambiar a inglés en `/` |
+| `og/<slug>.png` | `scripts/generate-og.mjs` (postbuild) | Tarjeta por artículo; títulos con wrapping/tamaño dinámico; `public/og/` ignorado
 | `site.webmanifest`, `favicon.ico`, `apple-touch-icon.png`, `CNAME`, `.nojekyll`, `robots.txt`, `security.txt`, `_headers` | `public/` | Assets y archivos de control copiados tal cual |
 
 La generación OG es única vía `scripts/generate-og.mjs`; el endpoint legado `src/pages/og/[slug].png.ts` se retiró en la Fase 2 de rediseño OG.
@@ -70,7 +67,7 @@ La generación OG es única vía `scripts/generate-og.mjs`; el endpoint legado `
 └───────────────┬─────────────────────────────────────────┘
                 │ imports type-only
 ┌───────────────▼─────────────────────────────────────────┐
-│ Datos (src/data) + Tipos (src/types) + Colección (content)│
+│ Datos (src/data, incl. i18n) + Tipos + Colección (content)│
 │ Contenido estructurado y validado en compilación          │
 └─────────────────────────────────────────────────────────┘
 
@@ -88,9 +85,10 @@ Transversal: src/styles/global.css · src/utils/cloudinary.ts · public/ · scri
 3. **Colección de blog**: `src/content.config.ts` define el esquema (`title`, `description`, `pubDate`, `updatedDate?`, `cover?`, `coverAlt?`, `tags`, `draft`); el loader `glob` lee `src/content/blog/**/*.{md,mdx}` (2 artículos publicados).
 4. **Componentes** importan solo lo que necesitan: `Hero`, `Contact`, `Toolkit` usan `personalInfo`; `Projects` usa `projectsData` + `personalInfo`; `Certifications` usa las dos vistas derivadas.
 5. **Páginas** construyen los metadatos y pasan `schemaOrg` como objeto serializado a JSON-LD. Las páginas de blog consultan la colección y filtran `draft !== true`.
-6. **Endpoints** (`sitemap.xml.ts`, `rss.xml.ts`) consultan la misma colección y ordenan por `pubDate` descendente; anuncian rutas ES/EN.
-7. **Prebuild OG**: `node scripts/generate-og.mjs` lee la colección y el retrato cacheado en `src/assets/og/portrait.jpg`, excluye borradores y escribe `public/og-image.png`, `public/og-image-en.png` y `public/og/<slug>.png` antes de `astro build`.
-8. **Build** resuelve todo; en runtime no hay fetching de contenido.
+6. **Endpoints** (`sitemap.xml.ts`, `rss.xml.ts`) consultan la misma colección y ordenan por `pubDate` descendente; el sitemap solo anuncia rutas únicas sobre `/`.
+7. **i18n**: `src/data/i18n.ts` centraliza el diccionario tipado ES/EN. El HTML se renderiza en español con atributos `data-i18n` / `data-i18n-attr`; el script síncrono del `<head>` lee `localStorage` o `navigator.language` y aplica el idioma sin recargar ni cambiar la URL.
+8. **Postbuild OG**: después de `astro build`, `node scripts/generate-og.mjs` lee la colección y el retrato cacheado en `src/assets/og/portrait.jpg`, excluye borradores y escribe `og-image.png`, `og-image-en.png` y `og/<slug>.png` tanto en `dist/client/` como en `public/`.
+9. **Build** resuelve todo; en runtime no hay fetching de contenido.
 
 ### Flujo editorial
 
@@ -113,17 +111,18 @@ Sin framework. Piezas principales:
 | Reveal al hacer scroll | `Layout.astro` | `IntersectionObserver` con `rootMargin: "0px 0px -35% 0px"`, añade `.visible` | Global |
 | Nav activo | `Layout.astro` | Listener de `scroll` con `requestAnimationFrame`, compara `offsetTop - 90` | Global |
 | Menú móvil | `Layout.astro` | Botón `.nav-toggle` con `aria-expanded`/`aria-controls` sobre `#primary-navigation`; inyecta el enlace al blog en móvil | Global |
+| Cambio de idioma | `Layout.astro` + `src/data/i18n.ts` | Script síncrono en `<head>` y delegación de clics en `[data-set-lang]`; actualiza `lang`, `<title>`, meta, nodos `data-i18n` y CV | Global |
 | Modal de certificaciones | `Certifications.astro` + `CertModal.astro` | `CustomEvent("open-cert-modal")` → `<dialog>.showModal()`; trampa de foco, cierre por botón/backdrop/`Esc` | Home |
-| Copiar enlace / código | `blog/[slug].astro`, `en/blog/[slug].astro` | Botón `data-copy-link` y botones `.copy-code` con `navigator.clipboard` | Artículos |
+| Copiar enlace / código | `blog/[slug].astro` | Botón `data-copy-link` y botones `.copy-code` con `navigator.clipboard` y textos i18n | Artículos |
 | Copiar / descargar SQL | `toolkit/sql.astro` | `navigator.clipboard.writeText`, `Blob` + `URL.createObjectURL`, datos desde `<script type="application/json" is:inline>` | `/toolkit/sql` |
 
-Características: cero estado persistido, cero `localStorage`, cero cookies, cero red salvo el formulario.
+Características: único estado persistido es la preferencia de idioma en `localStorage`; cero cookies y cero red salvo el formulario.
 
 ## Pipeline de assets
 
 - **Imágenes de contenido:** URLs de Cloudinary en `src/data/*.ts`, portadas del blog y metadatos sociales. `src/utils/cloudinary.ts` inserta `f_auto,q_auto` (y `c_limit,w_800`/`w_1200` en portadas) sin duplicar transformaciones existentes. El markup declara `width`/`height` y `loading="lazy"` (excepto el avatar del hero, `eager`). No se generan archivos de imagen procesada en `dist/client/assets/`.
-- **Assets locales:** CVs, iconos, `site.webmanifest`, `robots.txt`, `security.txt`, `CNAME`, `.nojekyll` y `_headers`. Se copian sin transformar desde `public/`. Las tarjetas OG (`og-image.png`, `og-image-en.png`, `og/<slug>.png`) también se escriben en `public/` durante el prebuild y se copian a `dist/client/`.
-- **OpenGraph:** `scripts/generate-og.mjs` (versionado) produce PNG 1200×630 antes de `astro build`: 2 tarjetas generales (ES/EN) y 1 por artículo, con avatar, retrato cacheado, badge de tag, dominio y títulos con wrapping dinámico. Escribe en `public/og-image*.png` y `public/og/`, todos ignorados en `.gitignore`. Si falta `src/assets/og/portrait.jpg`, lo descarga una vez desde Cloudinary y lo guarda; con la caché presente el build es offline.
+- **Assets locales:** CVs, iconos, `site.webmanifest`, `robots.txt`, `security.txt`, `CNAME`, `.nojekyll` y `_headers`. Se copian sin transformar desde `public/`.
+- **OpenGraph:** `scripts/generate-og.mjs` (versionado) se ejecuta después de `astro build` y escribe PNG 1200×630 directamente en `dist/client/` (y en `public/`): 2 tarjetas generales (ES/EN) y 1 por artículo, con retrato circular, CTA, eslogan, badge de tag, dominio y títulos con wrapping dinámico. Si falta `src/assets/og/portrait.jpg`, lo descarga una vez desde Cloudinary y lo guarda; con la caché presente el build es offline. El workflow verifica que las OG existan en `dist/client/` antes de empaquetar.
 - **CSS:** `global.css` importado desde el Layout ⇒ `dist/client/assets/Layout-[hash].css`. Cada página con `<style>` añade su propia hoja.
 - **JS:** los `<script>` de Astro se compilan a módulos con hash en `dist/client/assets/`. El JSON-LD y el dataset SQL se inyectan inline.
 - **Fuentes:** se cargan desde Google Fonts con `preload` + hoja con `media="print"` que un script inline pasa a `media="all"` al cargar, con fallback `<noscript>`.
@@ -137,8 +136,8 @@ git push main
         ├─ playwright install --with-deps chromium
         ├─ pnpm ai:check         (audit, check, tsc, build, referencias,
         │                         artefactos y 47 E2E)
-        │    ├─ prebuild          → scripts/generate-og.mjs → public/og/ + public/og-image*.png
         │    ├─ build             → dist/client y dist/server
+        │    ├─ postbuild OG      → scripts/generate-og.mjs → dist/client/og* + public/og*
         │    └─ check:links       (HTML de dist/client)
         └─ upload-pages-artifact (path: ./dist/client) → deploy-pages
              └─ https://juan-samayoa.is-a.dev (CNAME + .nojekyll)

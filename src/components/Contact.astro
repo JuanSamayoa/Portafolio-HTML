@@ -1,4 +1,5 @@
 ---
+import { es } from "../data/i18n";
 import { personalInfo } from "../data/personal";
 ---
 
@@ -6,17 +7,11 @@ import { personalInfo } from "../data/personal";
   <div class="container">
     <div class="contact-grid">
       <div class="reveal">
-        <h2 class="contact-title">
-          Trabajemos<br />
-          <span>juntos.</span>
-        </h2>
-        <p class="contact-desc">
-          Abierto a roles QA manual y automation, consultoría o proyectos
-          freelance. Respondo en menos de 24 horas.
-        </p>
+        <h2 class="contact-title" data-i18n-html="contact.title" set:html={es["contact.title"]}></h2>
+        <p class="contact-desc" data-i18n="contact.desc">{es["contact.desc"]}</p>
         <div class="contact-status">
           <span class="available-dot"></span>
-          Respuesta usual: &lt;24h · GMT-6
+          <span data-i18n-html="contact.status" set:html={es["contact.status"]}></span>
         </div>
         <div class="contact-links">
           <a href={`mailto:${personalInfo.email}`} class="contact-link">
@@ -43,12 +38,11 @@ import { personalInfo } from "../data/personal";
           </a>
         </div>
         <div class="cv-actions">
-          <a href={personalInfo.cvPathEs} class="btn-ghost dark"
-            >descargar CV (ES) -></a
-          >
-          <a href={personalInfo.cvPathEn} class="btn-ghost dark"
-            >descargar CV (EN) -></a
-          >
+          <a
+            href={personalInfo.cvPathEs}
+            class="btn-ghost dark"
+            data-cv-link
+            data-i18n="contact.cv">{es["contact.cv"]}</a>
         </div>
       </div>
 
@@ -73,35 +67,44 @@ import { personalInfo } from "../data/personal";
         <input type="hidden" name="_template" value="table" />
         <div class="form-row">
           <label>
-            <span>nombre</span>
-            <input type="text" name="name" placeholder="Tu nombre" required />
+            <span data-i18n="contact.form.name">{es["contact.form.name"]}</span>
+            <input
+              type="text"
+              name="name"
+              placeholder={es["contact.form.namePlaceholder"]}
+              data-i18n-attr="placeholder:contact.form.namePlaceholder"
+              required
+            />
           </label>
           <label>
-            <span>email</span>
+            <span data-i18n="contact.form.email">{es["contact.form.email"]}</span>
             <input
               type="email"
               name="email"
-              placeholder="tu@email.com"
+              placeholder={es["contact.form.emailPlaceholder"]}
+              data-i18n-attr="placeholder:contact.form.emailPlaceholder"
               required
             />
           </label>
         </div>
         <label>
-          <span>asunto</span>
+          <span data-i18n="contact.form.subject">{es["contact.form.subject"]}</span>
           <input
             type="text"
             name="subject"
-            placeholder="¿Sobre qué quieres hablar?"
+            placeholder={es["contact.form.subjectPlaceholder"]}
+            data-i18n-attr="placeholder:contact.form.subjectPlaceholder"
           />
         </label>
         <label>
-          <span>mensaje</span>
+          <span data-i18n="contact.form.message">{es["contact.form.message"]}</span>
           <textarea
             name="message"
-            placeholder="Cuéntame más sobre tu proyecto..."
+            placeholder={es["contact.form.messagePlaceholder"]}
+            data-i18n-attr="placeholder:contact.form.messagePlaceholder"
             required></textarea>
         </label>
-        <button class="btn-submit" type="submit">enviar mensaje -></button>
+        <button class="btn-submit" type="submit" data-i18n="contact.form.submit">{es["contact.form.submit"]}</button>
       </form>
     </div>
   </div>

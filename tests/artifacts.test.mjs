@@ -23,25 +23,11 @@ const criticalRoutes = [
     ogImage: "/og-image.png",
   },
   {
-    file: "en/index.html",
-    canonical: `${SITE_URL}/en/`,
-    lang: "en",
-    robots: "index",
-    ogImage: "/og-image-en.png",
-  },
-  {
     file: "blog/index.html",
     canonical: `${SITE_URL}/blog/`,
     lang: "es",
     robots: "index",
     ogImage: "/og-image.png",
-  },
-  {
-    file: "en/blog/index.html",
-    canonical: `${SITE_URL}/en/blog/`,
-    lang: "en",
-    robots: "index",
-    ogImage: "/og-image-en.png",
   },
   {
     file: "thanks/index.html",
@@ -233,23 +219,24 @@ test("rss.xml y sitemap.xml existen, son XML bien formado y tienen la estructura
   assert.equal(new Set(locs).size, locs.length, "loc duplicados en sitemap");
 });
 
-test("sitemap incluye las rutas críticas y todos los artículos publicados en ES y EN", async () => {
+test("sitemap incluye las rutas críticas y todos los artículos publicados sin subrutas /en/", async () => {
   const sitemap = await readDist("sitemap.xml");
   const locs = collectElementTexts(sitemap, "loc");
   const posts = await readPublishedPosts();
 
   const expected = [
     `${SITE_URL}/`,
-    `${SITE_URL}/en/`,
     `${SITE_URL}/blog/`,
-    `${SITE_URL}/en/blog/`,
   ];
   for (const post of posts) {
     expected.push(`${SITE_URL}/blog/${post.slug}/`);
-    expected.push(`${SITE_URL}/en/blog/${post.slug}/`);
   }
 
   assert.deepEqual([...locs].sort(), expected.sort());
+  for (const loc of locs) {
+    assert.ok(!loc.includes("/en/"), `sitemap no debe incluir /en/: ${loc}`);
+  }
+  assert.equal(await existsInDist("en/index.html"), false, "no debe existir /en/");
 
   for (const loc of locs) {
     assert.ok(loc.startsWith(`${SITE_URL}/`), `URL fuera del sitio: ${loc}`);
@@ -290,13 +277,6 @@ test("rutas críticas y artículos publicados existen con metadatos SEO completo
       robots: "index",
       ogImage: `/og/${post.slug}.png`,
     });
-    routes.push({
-      file: `en/blog/${post.slug}/index.html`,
-      canonical: `${SITE_URL}/en/blog/${post.slug}/`,
-      lang: "en",
-      robots: "index",
-      ogImage: `/og/${post.slug}.png`,
-    });
   }
 
   for (const route of routes) {
@@ -304,7 +284,20 @@ test("rutas críticas y artículos publicados existen con metadatos SEO completo
     const label = route.file;
 
     assert.ok(getTitle(html), `${label}: título vacío`);
-    assert.ok(getMeta(html, "name", "description"), `${label}: description vacía`);
+    const description = getMeta(html, "name", "description");
+    assert.ok(description, `${label}: description vacía`);
+    assert.ok(
+      description.length <= 120,
+      `${label}: description demasiado larga (${description.length}): ${description}`,
+    );
+    assert.ok(
+      getMeta(html, "property", "og:description").length <= 125,
+      `${label}: og:description > 125 caracteres`,
+    );
+    assert.ok(
+      getMeta(html, "name", "twitter:description").length <= 125,
+      `${label}: twitter:description > 125 caracteres`,
+    );
     assert.equal(getMeta(html, "name", "robots").includes(route.robots), true);
     if (route.robots === "noindex") {
       assert.ok(getMeta(html, "name", "robots").includes("noindex"));
@@ -373,12 +366,10 @@ test("rutas críticas y artículos publicados existen con metadatos SEO completo
   }
 });
 
-test("enlaces hreflang son válidos y no quedan plantillas sin resolver en el HTML", async () => {
+test("no quedan hreflang ni enlaces a /en/, y no hay plantillas sin resolver en el HTML", async () => {
   const htmlFiles = [
     "index.html",
-    "en/index.html",
     "blog/index.html",
-    "en/blog/index.html",
     "thanks/index.html",
     "404.html",
     "toolkit/sql/index.html",
@@ -390,40 +381,26 @@ test("enlaces hreflang son válidos y no quedan plantillas sin resolver en el HT
     assert.ok(!html.includes("${post.id}"), `${file}: plantilla \${post.id} sin resolver`);
     assert.ok(!html.includes("{altLang}"), `${file}: plantilla {altLang} sin resolver`);
     for (const link of getLinks(html)) {
-      if (!link.hreflang) continue;
-      assert.ok(link.href, `${file}: hreflang sin href`);
+      assert.ok(!link.hreflang, `${file}: no debe incluir hreflang (${link.href})`);
       assert.ok(
-        !link.href.startsWith("//"),
-        `${file}: hreflang con doble barra (${link.href})`,
+        !(link.href ?? "").includes("/en/"),
+        `${file}: enlace a /en/ (${link.href})`,
       );
-      const target = link.href.startsWith("http")
-        ? urlToDistFile(link.href)
-        : urlToDistFile(new URL(link.href, SITE_URL).href);
-      assert.ok(await existsInDist(target), `${file}: hreflang apunta a ${target} ausente`);
     }
+    assert.ok(!html.includes('href="/en/'), `${file}: referencia a /en/`);
+    assert.ok(html.includes("data-i18n"), `${file}: falta data-i18n para el cambio instantáneo`);
   }
 
   for (const post of posts) {
-    const esHtml = await readDist(`blog/${post.slug}/index.html`);
-    const enHtml = await readDist(`en/blog/${post.slug}/index.html`);
-    for (const [label, html, expectedHref] of [
-      ["ES", esHtml, `/blog/${post.slug}/`],
-      ["EN", enHtml, `/en/blog/${post.slug}/`],
-    ]) {
-      const alternates = getLinks(html).filter((link) => link.hreflang);
-      assert.ok(alternates.length >= 2, `${label} ${post.slug}: faltan hreflang`);
-      const es = alternates.find((link) => link.hreflang === "es");
-      const en = alternates.find((link) => link.hreflang === "en");
-      assert.ok(es && en, `${label} ${post.slug}: faltan hreflang es/en`);
-      assert.ok(
-        (label === "ES" ? es.href : en.href) === expectedHref,
-        `${label} ${post.slug}: hreflang propio incorrecto`,
-      );
+    const html = await readDist(`blog/${post.slug}/index.html`);
+    assert.ok(!html.includes("/en/blog/"), `${post.slug}: enlace a /en/blog/`);
+    for (const link of getLinks(html)) {
+      assert.ok(!link.hreflang, `${post.slug}: no debe incluir hreflang`);
     }
   }
 });
 
-test("imágenes OG existen, son PNG 1200×630 y cubren home ES/EN y cada artículo", async () => {
+test("imágenes OG están físicamente en dist/client, son PNG 1200×630 y cubren home y cada artículo", async () => {
   const posts = await readPublishedPosts();
   const files = [
     "og-image.png",
@@ -431,6 +408,7 @@ test("imágenes OG existen, son PNG 1200×630 y cubren home ES/EN y cada artícu
     ...posts.map((post) => `og/${post.slug}.png`),
   ];
   for (const file of files) {
+    assert.ok(await existsInDist(file), `falta dist/client/${file}`);
     const { width, height } = await readPngSize(file);
     assert.equal(width, 1200, `${file}: ancho`);
     assert.equal(height, 630, `${file}: alto`);

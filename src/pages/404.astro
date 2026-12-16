@@ -1,9 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { es } from "../data/i18n";
 
-const title = "Página no encontrada | 404 — Juan Samayoa";
-const description =
-  "La página que buscas no existe o fue movida. Regresa al inicio para encontrar lo que necesitas.";
+const title = es["meta.notFound.title"];
+const description = es["meta.notFound.description"];
 const canonicalUrl = "https://juan-samayoa.is-a.dev/404";
 const previewImage = "https://juan-samayoa.is-a.dev/og-image.png";
 const schemaOrg = {
@@ -20,17 +20,16 @@ const schemaOrg = {
   description={description}
   canonicalUrl={canonicalUrl}
   previewImage={previewImage}
-  schemaOrg={schemaOrg}
+  {schemaOrg}
   robots="noindex, follow"
+  i18nTitleKey="meta.notFound.title"
+  i18nDescriptionKey="meta.notFound.description"
 >
   <div class="notfound-wrapper">
     <div class="notfound-card">
       <div class="notfound-code" aria-hidden="true">404</div>
-      <h1 class="notfound-title">Página no encontrada</h1>
-      <p class="notfound-desc">
-        La página que buscas no existe, fue movida o el enlace está
-        incorrecto. Revisa la URL o vuelve al inicio.
-      </p>
+      <h1 class="notfound-title" data-i18n="nf.title">{es["nf.title"]}</h1>
+      <p class="notfound-desc" data-i18n="nf.desc">{es["nf.desc"]}</p>
       <div class="terminal notfound-terminal">
         <div class="terminal-bar">
           <span class="t-dot red"></span>
@@ -43,11 +42,11 @@ const schemaOrg = {
             <span class="t-cmd">curl https://juan-samayoa.is-a.dev/esta-ruta</span>
           </div>
           <div><span class="t-comment">&gt; HTTP/2 404 Not Found</span></div>
-          <div><span class="t-comment">&gt; La ruta solicitada no existe en este servidor.</span></div>
+          <div><span class="t-comment" data-i18n="nf.terminalResponse">{es["nf.terminalResponse"]}</span></div>
           <div>&nbsp;</div>
           <div>
             <span class="t-prompt">~</span>
-            <span class="t-cmd"># Intentá con la página principal:</span>
+            <span class="t-cmd" data-i18n="nf.terminalComment">{es["nf.terminalComment"]}</span>
           </div>
           <div>
             <span class="t-prompt">~</span>
@@ -59,9 +58,12 @@ const schemaOrg = {
           </div>
         </div>
       </div>
-      <a href="/" class="btn-primary" aria-label="Volver al inicio">
-        ← volver al inicio
-      </a>
+      <a
+        href="/"
+        class="btn-primary"
+        aria-label={es["nf.homeAria"]}
+        data-i18n-attr="aria-label:nf.homeAria"
+        data-i18n="nf.home">{es["nf.home"]}</a>
     </div>
   </div>
 </Layout>

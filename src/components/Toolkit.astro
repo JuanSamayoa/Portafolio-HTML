@@ -1,86 +1,69 @@
 ---
-
+import { es } from "../data/i18n";
 ---
 
 <section id="toolkit">
   <div class="container">
-    <div class="section-tag">recursos</div>
-    <h2 class="section-title">Toolkit para QA &amp; automatización</h2>
+    <div class="section-tag" data-i18n="toolkit.tag">{es["toolkit.tag"]}</div>
+    <h2 class="section-title" data-i18n="toolkit.title">{es["toolkit.title"]}</h2>
     <div class="toolkit-grid">
       <article class="toolkit-card reveal">
         <div class="toolkit-icon">📋</div>
-        <h3 class="toolkit-title">QA Test Plan Template</h3>
-        <p class="toolkit-desc">
-          Plantilla profesional para documentar estrategia de pruebas, alcance,
-          criterios de aceptación y trazabilidad. Útil para proyectos regulados
-          y entregas de negocio.
-        </p>
+        <h3 class="toolkit-title" data-i18n="toolkit.0.title">{es["toolkit.0.title"]}</h3>
+        <p class="toolkit-desc" data-i18n="toolkit.0.desc">{es["toolkit.0.desc"]}</p>
         <div class="toolkit-meta">
-          <span class="toolkit-format">Google Sheets</span>
+          <span class="toolkit-format" data-i18n="toolkit.0.format">{es["toolkit.0.format"]}</span>
           <a
             href="https://docs.google.com/spreadsheets/d/1AWsTX4oN-3CyeBVU3euMEerXhyD_QcdO/edit?usp=sharing&ouid=105112158003115374063&rtpof=true&sd=true"
             class="toolkit-download"
-            aria-label="Descargar QA Test Plan Template"
-          >
-            descargar →
-          </a>
+            aria-label={es["toolkit.0.aria"]}
+            data-i18n-attr="aria-label:toolkit.0.aria"
+            data-i18n="toolkit.0.cta">{es["toolkit.0.cta"]}</a>
         </div>
       </article>
 
       <article class="toolkit-card reveal reveal-delay-1">
         <div class="toolkit-icon">🎭</div>
-        <h3 class="toolkit-title">Playwright Quick Start</h3>
-        <p class="toolkit-desc">
-          Guía base para estructurar una suite con Playwright + Java, page
-          objects y ejecución continua con CI/CD.
-        </p>
+        <h3 class="toolkit-title" data-i18n="toolkit.1.title">{es["toolkit.1.title"]}</h3>
+        <p class="toolkit-desc" data-i18n="toolkit.1.desc">{es["toolkit.1.desc"]}</p>
         <div class="toolkit-meta">
-          <span class="toolkit-format">Repositorio</span>
+          <span class="toolkit-format" data-i18n="toolkit.1.format">{es["toolkit.1.format"]}</span>
           <a
             href="https://github.com/JuanSamayoa/sauce-demo-playwright-java"
             class="toolkit-download toolkit-repo"
-            aria-label="Ver repositorio Playwright Quick Start"
-          >
-            ver repositorio →
-          </a>
+            aria-label={es["toolkit.1.aria"]}
+            data-i18n-attr="aria-label:toolkit.1.aria"
+            data-i18n="toolkit.1.cta">{es["toolkit.1.cta"]}</a>
         </div>
       </article>
 
       <article class="toolkit-card reveal reveal-delay-2">
         <div class="toolkit-icon">🗄️</div>
-        <h3 class="toolkit-title">SQL Validation Playground</h3>
-        <p class="toolkit-desc">
-          Playground interactivo con ejemplos de CTEs, subconsultas, window
-          functions y validación de datos. Código listo para copiar o descargar.
-        </p>
+        <h3 class="toolkit-title" data-i18n="toolkit.2.title">{es["toolkit.2.title"]}</h3>
+        <p class="toolkit-desc" data-i18n="toolkit.2.desc">{es["toolkit.2.desc"]}</p>
         <div class="toolkit-meta">
-          <span class="toolkit-format">SQL · Interactivo</span>
+          <span class="toolkit-format" data-i18n="toolkit.2.format">{es["toolkit.2.format"]}</span>
           <a
             href="/toolkit/sql"
             class="toolkit-download"
-            aria-label="Explorar SQL Validation Playground"
-          >
-            explorar →
-          </a>
+            aria-label={es["toolkit.2.aria"]}
+            data-i18n-attr="aria-label:toolkit.2.aria"
+            data-i18n="toolkit.2.cta">{es["toolkit.2.cta"]}</a>
         </div>
       </article>
 
       <article class="toolkit-card reveal reveal-delay-3">
         <div class="toolkit-icon">📊</div>
-        <h3 class="toolkit-title">Test Strategy Framework</h3>
-        <p class="toolkit-desc">
-          Marco para definir qué, cómo y cuándo probar, con matriz de riesgos y
-          cobertura útil para smoke y regresión.
-        </p>
+        <h3 class="toolkit-title" data-i18n="toolkit.3.title">{es["toolkit.3.title"]}</h3>
+        <p class="toolkit-desc" data-i18n="toolkit.3.desc">{es["toolkit.3.desc"]}</p>
         <div class="toolkit-meta">
-          <span class="toolkit-format">Excel + Docs</span>
+          <span class="toolkit-format" data-i18n="toolkit.3.format">{es["toolkit.3.format"]}</span>
           <a
             href="https://docs.google.com/spreadsheets/d/164JuEv5ekEeWhnrRJnvNs0YRbF2LdYOS/edit?usp=sharing&ouid=105112158003115374063&rtpof=true&sd=true"
             class="toolkit-download"
-            aria-label="Descargar Test Strategy Framework"
-          >
-            descargar →
-          </a>
+            aria-label={es["toolkit.3.aria"]}
+            data-i18n-attr="aria-label:toolkit.3.aria"
+            data-i18n="toolkit.3.cta">{es["toolkit.3.cta"]}</a>
         </div>
       </article>
     </div>

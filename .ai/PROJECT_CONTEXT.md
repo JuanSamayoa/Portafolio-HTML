@@ -19,25 +19,25 @@ Contexto de negocio, autor, estado de versión, contenidos, dependencias externa
 | Ubicación | Ciudad de Guatemala, Guatemala (GMT-6) | `personal.ts`, `Hero.astro`, `Contact.astro` |
 | Email de contacto | `contact@juansamayoa.dev` | `personal.ts`, `public/security.txt` |
 | Sitio en producción | https://juan-samayoa.is-a.dev | `astro.config.mjs`, `public/CNAME`, README |
-| Tipo de sitio | Portafolio estático + blog ES/EN + rutas auxiliares + 2 endpoints + OG | `src/pages/*` |
-| Idioma | Español principal; home EN de portada, blog ES/EN y pasajes bilingües | `Layout.astro`, `en/*`, `thanks.astro` |
+| Tipo de sitio | Portafolio estático + blog + rutas auxiliares + 2 endpoints + OG | `src/pages/*` |
+| Idioma | Español por defecto en el HTML estático; cambio instantáneo ES ↔ EN en cliente sobre `/` con `src/data/i18n.ts`, `localStorage` o `navigator.language` | `Layout.astro`, `data/i18n.ts` |
 | Repositorio | Git, rama `main` | `git ls-files` |
 | Gestor de paquetes | pnpm 12.18.0 (`packageManager`), Node 22 en CI | `package.json`, workflow |
 
 ## Estado actual verificable
 
 - `pnpm check`: 0 errores, 0 warnings, 0 hints.
-- `pnpm build`: 11 páginas HTML (ES/EN), `sitemap.xml` con 8 URLs, `rss.xml` con 2 items y tarjetas OG 1200×630 en `dist/client/` (`og-image.png`, `og-image-en.png` y `og/<slug>.png`).
-- `pnpm check:links`: referencias locales del HTML en `dist/client` sin roturas (204 en la última ejecución).
+- `pnpm build`: 7 páginas HTML, `sitemap.xml` con 4 URLs, `rss.xml` con 2 items y tarjetas OG 1200×630 escritas directamente en `dist/client/` (`og-image.png`, `og-image-en.png` y `og/<slug>.png`).
+- `pnpm check:links`: 114 referencias locales en 7 HTML de `dist/client` sin roturas (última ejecución).
 - `pnpm test:links`: 6/6 pruebas Node.
-- `pnpm test:artifacts`: 8/8 pruebas Node de XML, rutas, metadatos, dimensiones OG 1200×630, referencias exactas de `og:image`/`twitter:image` y wrapping de títulos largos.
-- `pnpm test:e2e`: 47/47 pruebas de Playwright (Chrome local o Chromium en CI).
+- `pnpm test:artifacts`: 8/8 pruebas Node de XML, rutas, metadatos, descripciones ≤120 caracteres, dimensiones OG 1200×630 en `dist/client/`, referencias exactas de `og:image`/`twitter:image`, ausencia de `/en/` y `hreflang`, y wrapping de títulos largos.
+- `pnpm test:e2e`: 47/47 pruebas de Playwright (Chrome local o Chromium en CI), incluido el cambio instantáneo ES ↔ EN en `/` con persistencia en `localStorage`, CV, `lang`, meta descripciones, primera visita con `navigator.language`, ausencia de `/en/` y `og-image.png` 200 `image/png`.
 - `pnpm audit --audit-level=moderate`: 0 vulnerabilidades conocidas.
 - `pnpm ai:check`: ejecuta todas las barreras anteriores en secuencia; es gate obligatorio para cualquier cambio, commit o push.
 - Sin analítica ni cookies de seguimiento.
 - El blog tiene 2 artículos publicados (`2026-11-12-mi-primer-blog` y `arquitectura-portafolio-astro`) y admite borradores (`draft: true`).
 - Service worker y manifest duplicado eliminados: solo queda `public/site.webmanifest` (icono 180×180). No hay caché offline.
-- `scripts/generate-og.mjs` está versionado y se ejecuta antes del build; genera las tarjetas generales ES/EN y una por artículo con el retrato cacheado en `src/assets/og/portrait.jpg`. `public/og/` y `public/og-image*.png` son salidas generadas ignoradas. El retrato se descarga solo si falta la caché, permitiendo builds offline.
+- `scripts/generate-og.mjs` está versionado y se ejecuta después de `astro build`; genera las tarjetas generales ES/EN y una por artículo con el retrato cacheado en `src/assets/og/portrait.jpg`, escribiéndolas directamente en `dist/client/` (y en `public/`). `public/og/`, `public/og-image*.png`, `dist/client/og/` y `dist/client/og-image*.png` son salidas generadas ignoradas. El retrato se descarga solo si falta la caché, permitiendo builds offline.
 - `.wrangler/`, `.freebuff/`, `test-results/`, `dist/` y `.astro/` están ignorados en `.gitignore`.
 
 ## Contenido publicado (conteo real)
@@ -76,7 +76,7 @@ Contexto de negocio, autor, estado de versión, contenidos, dependencias externa
 - CI instala con `--frozen-lockfile --prod=false --ignore-scripts`; cualquier cambio de dependencias exige actualizar `pnpm-lock.yaml`.
 - `scripts/` sí se versiona: contiene `generate-og.mjs`, necesario para el build. `docs/` está ignorado.
 - Build estático sin acceso a secretos; no hay `.env` versionado.
-- Playwright usa Chrome del sistema en local (`channel: "chrome"`) y Chromium administrado en CI; el preview corre en el puerto 5173 (configurable con `PW_PORT`) y sirve `dist/client`.
+- Playwright usa Chrome del sistema en local (`channel: "chrome"`) y Chromium administrado en CI, con `locale: "es-GT"` por defecto para validar el HTML estático en español y contextos `en-US` explícitos para la primera visita en inglés; el preview corre en el puerto 5173 (configurable con `PW_PORT`) y sirve `dist/client`.
 
 ## Información desconocida
 
@@ -104,7 +104,7 @@ Marcada explícitamente para que ningún agente la rellene por inferencia:
 - El email aparece en dos fuentes que deben mantenerse coherentes: `src/data/personal.ts` y `public/security.txt` (`contact@juansamayoa.dev`).
 - La versión `2.2.1` vive solo en `package.json`; no se muestra en la UI ni en un footer.
 - El blog añade una tercera fuente de contenido al repositorio: además de `src/data`, los artículos viven en `src/content/blog` y se validan con el esquema de `src/content.config.ts`.
-- `scripts/generate-og.mjs` lee `src/content/blog`, excluye borradores y escribe `public/og/<slug>.png` antes de compilar.
+- `scripts/generate-og.mjs` lee `src/content/blog`, excluye borradores y escribe `dist/client/og/<slug>.png` y `public/og/<slug>.png` después de compilar.
 
 ## Riesgos conocidos
 

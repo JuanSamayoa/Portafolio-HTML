@@ -2,19 +2,20 @@
 
 ## Objetivo
 
-Documentar la estrategia SEO real del sitio: metadatos por ruta, datos estructurados, sitemap, feed, robots, canónicas, hreflang y tarjetas OpenGraph, para que cada página nueva se publique con metadatos completos y sin regresiones.
+Documentar la estrategia SEO real del sitio: metadatos por ruta, datos estructurados, sitemap, feed, robots, canónicas y tarjetas OpenGraph, para que cada página nueva se publique con metadatos completos y sin regresiones.
 
 ## Alcance
 
-Las 11 páginas HTML (ES/EN), el blog, los endpoints dinámicos, `robots.txt`, `security.txt`, las tarjetas OG y los metadatos del `Layout`. No incluye analítica ni Search Console.
+Las 7 páginas HTML, el blog, los endpoints dinámicos, `robots.txt`, `security.txt`, las tarjetas OG y los metadatos del `Layout`. El idioma ES/EN se cambia en cliente sobre `/`; no existen subrutas `/en/` ni `/es/`. No incluye analítica ni Search Console.
 
 ## Estado actual (verificado en build)
 
-- `pnpm build`: 11 páginas HTML en `dist/client/` (ES/EN).
-- `pnpm check:links`: referencias locales del HTML de `dist/client` sin roturas.
-- `sitemap.xml`: 8 `<url>` (home ES/EN, índices de blog ES/EN y 2 artículos × 2 idiomas).
+- `pnpm build`: 7 páginas HTML en `dist/client/` y tarjetas OG escritas directamente en `dist/client/` después de `astro build`.
+- `pnpm check:links`: 114 referencias locales en 7 HTML de `dist/client` sin roturas.
+- `sitemap.xml`: 4 `<url>` (home, índice de blog y 2 artículos).
 - `rss.xml`: 2 `<item>` (artículos publicados, sin borradores).
-- `pnpm test:artifacts`: 8 pruebas Node que validan XML, sitemap, RSS, rutas críticas, canónicas, hreflang, metadatos sociales, JSON-LD, archivos públicos, existencia/dimensiones de las imágenes OG (1200×630) y wrapping de títulos largos.
+- `pnpm test:artifacts`: 8 pruebas Node que validan XML, sitemap, RSS, rutas críticas, canónicas sin `hreflang` ni `/en/`, metadatos sociales, descripciones ≤120 caracteres, JSON-LD, archivos públicos, existencia/dimensiones de las imágenes OG en `dist/client/` (1200×630) y wrapping de títulos largos.
+- `tests/i18n-og.spec.ts`: valida el cambio instantáneo ES ↔ EN en `/` (persistencia en `localStorage`, `lang`, textos clave, CV y cero errores de consola), la primera visita con `navigator.language`, la ausencia de `/en/` y que `og-image.png` responda 200 `image/png`.
 - Sin analítica ni Search Console verificada.
 - Sin páginas de categoría o archivo del blog.
 
@@ -22,12 +23,9 @@ Las 11 páginas HTML (ES/EN), el blog, los endpoints dinámicos, `robots.txt`, `
 
 | Ruta | `robots` | JSON-LD | `og:image` / `twitter:image` |
 |---|---|---|---|
-| `/` | `index, follow, max-image-preview:large` | `Person` | `https://juan-samayoa.is-a.dev/og-image.png` |
-| `/en/` | `index, follow, max-image-preview:large` | `Person` | `https://juan-samayoa.is-a.dev/og-image-en.png` |
+| `/` | `index, follow, max-image-preview:large` | `Person` | `https://juan-samayoa.is-a.dev/og-image.png` (EN en cliente: `og-image-en.png`) |
 | `/blog/` | `index, follow` | `Blog` | `https://juan-samayoa.is-a.dev/og-image.png` |
-| `/en/blog/` | `index, follow` | `Blog` | `https://juan-samayoa.is-a.dev/og-image-en.png` |
 | `/blog/<slug>/` | `index, follow, max-image-preview:large` | `Article` | `https://juan-samayoa.is-a.dev/og/<slug>.png` |
-| `/en/blog/<slug>/` | `index, follow, max-image-preview:large` | `Article` | `https://juan-samayoa.is-a.dev/og/<slug>.png` |
 | `/toolkit/sql/` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
 | `/thanks/` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
 | `/404.html` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
@@ -40,7 +38,7 @@ El Layout genera automáticamente:
 
 - `<title>` y `<meta name="description">`.
 - `<link rel="canonical">` con URL absoluta (`https://juan-samayoa.is-a.dev/...`).
-- `hreflang` (`es`, `en`, `x-default`) solo en rutas bilingües: home ES/EN, índices de blog ES/EN y artículos ES/EN.
+- Sin `hreflang`: el sitio se unifica en `/` y el idioma se cambia en cliente.
 - Open Graph: `og:type`, `og:site_name`, `og:url`, `og:title`, `og:description`, `og:image`, `og:image:secure_url`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`, `og:locale` (`es_419` o `en_US`).
 - Twitter Cards: `twitter:card` (`summary_large_image`), `twitter:site`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`.
 - JSON-LD con el objeto `schemaOrg` pasado por la página.
@@ -50,28 +48,28 @@ El Layout genera automáticamente:
 
 ## Open Graph y Twitter
 
-- **Generación:** `node scripts/generate-og.mjs` (prebuild, antes de `astro build`) crea PNG 1200×630 con `sharp` usando el retrato cacheado en `src/assets/og/portrait.jpg`. Si la caché no existe, descarga una vez la foto de `src/data/personal.ts` con recorte `c_fill,g_face,w_560,h_560` y la guarda; los builds siguientes funcionan offline.
-- **Tarjeta general ES (`/og-image.png`):** fondo oscuro con retícula y acento esmeralda/cian, retrato circular con marco sutil alineado al avatar del Hero, nombre `Juan Samayoa`, rol `QA Automation Engineer`, dominio `juan-samayoa.is-a.dev` y eslogan «Calidad automatizada, entregas sin regresiones».
-- **Tarjeta general EN (`/og-image-en.png`):** misma identidad y retrato, con badge en inglés y eslogan «Automated quality, zero-regression releases». La usa `/en/` y `/en/blog/`.
-- **Tarjetas por artículo (`/og/<slug>.png`):** avatar, nombre y rol, badge con el primer tag del artículo, dominio, etiqueta `QA AUTOMATION` y título con wrapping por palabras y tamaño de fuente dinámico (72→34 px, hasta 4 líneas con elipsis si es extremo). Se generan solo para artículos con `draft !== true`; los PNG obsoletos de `public/og/` se eliminan en cada build. Los artículos ES y EN comparten la tarjeta del slug.
+- **Generación:** `node scripts/generate-og.mjs` se ejecuta después de `astro build` y crea PNG 1200×630 con `sharp` directamente en `dist/client/` (y en `public/` para desarrollo), usando el retrato cacheado en `src/assets/og/portrait.jpg`. Si la caché no existe, descarga una vez la foto de `src/data/personal.ts` con recorte `c_fill,g_face,w_560,h_560` y la guarda; los builds siguientes funcionan offline. Esto elimina la dependencia de que `astro build` copie las OG desde `public/` antes de empaquetar `dist/client/`.
+- **Tarjeta general ES (`/og-image.png`):** fondo oscuro con retícula y acento esmeralda/cian, retrato circular con marco sutil alineado al avatar del Hero, nombre `Juan Samayoa`, rol `QA Automation Engineer`, dominio `juan-samayoa.is-a.dev`, eslogan «Calidad automatizada, entregas sin regresiones» y CTA visual «HABLEMOS DE QA →».
+- **Tarjeta general EN (`/og-image-en.png`):** misma identidad y retrato, con badge en inglés, eslogan «Automated quality, zero-regression releases» y CTA «LET'S TALK QA →». Se usa como `og:image` en `/` al cambiar a inglés en cliente.
+- **Tarjetas por artículo (`/og/<slug>.png`):** avatar, nombre y rol, badge con el primer tag del artículo, dominio, etiqueta `QA AUTOMATION` y título con wrapping por palabras y tamaño de fuente dinámico (72→34 px, hasta 4 líneas con elipsis si es extremo). Se generan solo para artículos con `draft !== true`; los PNG obsoletos se eliminan en cada build de ambos destinos.
 - **Metadatos:** las páginas de blog usan su tarjeta `/og/<slug>.png` como `og:image` y `twitter:image` (aunque el artículo tenga portada propia para el cuerpo); home, índice de blog, `/thanks`, `/404` y `/toolkit/sql` usan las tarjetas generales.
 - **CSP:** al servirse desde el propio dominio, las tarjetas solo requieren `img-src 'self'` y no amplían la CSP.
-- **Salidas ignoradas:** `public/og/`, `public/og-image.png` y `public/og-image-en.png` se generan en build y no se versionan.
+- **Salidas ignoradas:** `public/og/`, `public/og-image.png`, `public/og-image-en.png` y las equivalentes en `dist/client/` se generan en build y no se versionan. El workflow verifica `dist/client/og-image*.png` y `dist/client/og/*.png` antes de `upload-pages-artifact`.
 
 ## Datos estructurados
 
 | Ruta | Schema | Campos clave |
 |---|---|---|
-| Home ES/EN | `Person` | name, jobTitle, url, email, sameAs, image, address |
-| `/blog/` y `/en/blog/` | `Blog` | name, description, url, publisher |
+| Home | `Person` | name, jobTitle, url, email, sameAs, image, address |
+| `/blog/` | `Blog` | name, description, url, publisher |
 | Artículos | `Article` | headline, description, image, url, inLanguage, datePublished, dateModified, author, publisher, mainEntityOfPage |
 | Rutas auxiliares | `WebPage` | name, description, url |
 
 ## Sitemap (`src/pages/sitemap.xml.ts`)
 
 - Endpoint dinámico; genera `/sitemap.xml` en build.
-- Incluye `/`, `/en/`, `/blog/`, `/en/blog/`.
-- Añade dos `<url>` por artículo con `draft !== true` (`/blog/<slug>/` y `/en/blog/<slug>/`).
+- Incluye `/` y `/blog/`.
+- Añade un `<url>` por artículo con `draft !== true` (`/blog/<slug>/`).
 - Usa `Astro.site` para URLs absolutas.
 - No existe un `sitemap.xml` estático en `public/`.
 
@@ -115,7 +113,7 @@ El Layout genera automáticamente:
 ## Ejemplos reales
 
 - Home: `canonicalUrl` construida con `Astro.site` + `Astro.url.pathname`; `schemaOrg` con `Person` y `sameAs`; `og:image = https://juan-samayoa.is-a.dev/og-image.png`.
-- `/en/`: `og:image = https://juan-samayoa.is-a.dev/og-image-en.png`; canónica `/en/`; `hreflang` es/en/x-default.
+- Cambio a inglés en `/`: el script actualiza `og:image`, `og:image:secure_url`, `twitter:image`, `og:locale`, `og:image:alt`, `og:title`, `og:description`, `<title>` y `meta[name=description]` con el diccionario ES/EN.
 - Blog: `getCollection("blog", ({ data }) => data.draft !== true)` ordenado por `pubDate` descendente; el mismo filtro se repite en sitemap, RSS y generador OG.
 - Artículo: `ogImage = new URL(\`/og/${post.id}.png\`, siteUrl).href`; `twitter:image` usa la misma URL.
 - `/thanks` y `/404`: `robots="noindex, follow"` y `previewImage="https://juan-samayoa.is-a.dev/og-image.png"`.
@@ -125,8 +123,7 @@ El Layout genera automáticamente:
 
 - **Sin medición:** no hay Search Console ni analítica; no se puede validar indexación ni CTR.
 - **Duplicación de lógica:** índice, sitemap, RSS y OG repiten el filtro de borradores.
-- **RSS solo ES:** el feed no publica los artículos EN.
-- **Tarjeta compartida ES/EN por artículo:** ambos idiomas usan el mismo PNG del slug; si en el futuro se traduce el título, conviene una tarjeta por idioma.
+- **Artículos en español:** el cuerpo editorial de los artículos no se traduce por el diccionario; solo la interfaz del blog y del artículo cambia de idioma.
 - **Slug inmutable:** cambiar el nombre del archivo del artículo rompe la URL, el feed y la tarjeta OG sin redirección.
 
 ## Recomendaciones futuras
@@ -134,5 +131,4 @@ El Layout genera automáticamente:
 - Verificar el sitio en Google Search Console y enviar el sitemap.
 - Definir una estrategia de categorías/tags del blog (ya existen tags, pero no hay páginas de archivo).
 - Añadir `lastmod` real al sitemap cuando se actualice un artículo.
-- Publicar también el feed RSS en inglés o añadir `<link rel="alternate" hreflang="en">` al feed.
-- Evaluar tarjetas OG bilingües por artículo si se traducen los títulos del blog.
+- Evaluar tarjetas OG por idioma si en el futuro se traducen los títulos del blog.

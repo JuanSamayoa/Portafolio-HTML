@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { dictionaries, es, type I18nKey } from "../data/i18n";
 
 export interface Props {
   title: string;
@@ -12,6 +13,9 @@ export interface Props {
   ogImageHeight?: number;
   schemaOrg: Record<string, unknown>;
   robots?: string;
+  i18nTitleKey?: I18nKey;
+  i18nDescriptionKey?: I18nKey;
+  ogImageEn?: string;
 }
 
 const {
@@ -25,6 +29,9 @@ const {
   ogImageHeight = 630,
   schemaOrg,
   robots = "index, follow, max-image-preview:large",
+  i18nTitleKey,
+  i18nDescriptionKey,
+  ogImageEn,
 } = Astro.props;
 
 const fontHref =
@@ -33,54 +40,178 @@ const fontHref =
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
 
-const language = Astro.url.pathname.startsWith("/en/") ? "en" : "es";
-const isHome =
-  Astro.url.pathname.replace(/^\/(en\/)?/, "") === "";
+const isHome = Astro.url.pathname === "/";
 
 const sectionHref = (id: string) =>
   isHome ? `#${id}` : `${base}#${id}`;
 
-const navLinks = [
-  { id: "impacto", text: language === "es" ? "impacto" : "impact" },
-  { id: "servicios", text: language === "es" ? "servicios" : "services" },
-  { id: "casos", text: language === "es" ? "casos" : "cases" },
-  { id: "sobre", text: language === "es" ? "sobre" : "about" },
-  { id: "experiencia", text: language === "es" ? "experiencia" : "experience" },
-  { id: "proyectos", text: language === "es" ? "proyectos" : "projects" },
-  { id: "habilidades", text: language === "es" ? "stack" : "stack" },
-  { id: "certificaciones", text: language === "es" ? "certs" : "certs" },
-].map(({ id, text }) => ({ href: sectionHref(id), text }));
+const navLinks: Array<{ id: string; key: I18nKey }> = [
+  { id: "impacto", key: "nav.impacto" },
+  { id: "servicios", key: "nav.servicios" },
+  { id: "casos", key: "nav.casos" },
+  { id: "sobre", key: "nav.sobre" },
+  { id: "experiencia", key: "nav.experiencia" },
+  { id: "proyectos", key: "nav.proyectos" },
+  { id: "habilidades", key: "nav.stack" },
+  { id: "certificaciones", key: "nav.certs" },
+];
 
 const SITE_URL = "https://juan-samayoa.is-a.dev";
 const canonicalHref = /^https?:\/\//.test(canonicalUrl)
   ? canonicalUrl
   : new URL(canonicalUrl, SITE_URL).href;
-const currentPathRel = Astro.url.pathname.replace(/^\/(en\/)?/, "");
-const isBilingual =
-  currentPathRel === "" ||
-  currentPathRel === "blog/" ||
-  /^blog\/[^/]+\/$/.test(currentPathRel);
-const localizedPath = (lang: "es" | "en") => {
-  const prefix = lang === "en" ? "/en/" : "/";
-  return currentPathRel ? `${prefix}${currentPathRel}` : prefix;
-};
 
-const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undefined;
+const serializedDictionary = JSON.stringify(dictionaries).replace(/</g, "\\u003c");
+const i18nMeta = {
+  titleKey: i18nTitleKey ?? "",
+  descriptionKey: i18nDescriptionKey ?? "",
+  ogImageEn: ogImageEn ?? "",
+};
 ---
 
 <!doctype html>
 <html
-  lang={language}
+  lang="es"
   class="no-js"
   data-home={isHome ? "true" : undefined}
+  data-i18n-title={i18nTitleKey}
+  data-i18n-description={i18nDescriptionKey}
+  data-og-image-en={ogImageEn}
 >
   <head>
     <meta charset="UTF-8" />
     <script is:inline>
       document.documentElement.classList.replace("no-js", "js");
-      document.documentElement.lang =
-        document.documentElement.getAttribute("lang") ?? "es";
     </script>
+    <script is:inline set:html={`(() => {
+  const dict = ${serializedDictionary};
+  const meta = ${JSON.stringify(i18nMeta)};
+  const KEY = "lang";
+  const root = document.documentElement;
+  const normalize = (value) => (value === "en" || value === "es" ? value : null);
+  let stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (error) {}
+  const browser = (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
+  let lang = normalize(stored) || browser;
+  root.lang = lang;
+  root.setAttribute("data-lang", lang);
+
+  const lookup = (key) => (dict[lang] && dict[lang][key]) || (dict.es && dict.es[key]) || "";
+  const fill = (el, value) => {
+    let text = value;
+    const fillKey = el.getAttribute("data-i18n-fill-key");
+    if (fillKey) text = text.replace(/\\{title\\}/g, lookup(fillKey));
+    const count = el.getAttribute("data-i18n-count");
+    if (count !== null) text = text.replace(/\\{n\\}/g, count);
+    return text;
+  };
+  const setMeta = (selector, value) => {
+    const node = document.querySelector(selector);
+    if (node && value) node.setAttribute("content", value);
+  };
+  const apply = (next, persist) => {
+    lang = normalize(next) || "es";
+    root.lang = lang;
+    root.setAttribute("data-lang", lang);
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key) el.textContent = fill(el, lookup(key));
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-html");
+      if (key) el.innerHTML = fill(el, lookup(key));
+    });
+    document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
+      const spec = el.getAttribute("data-i18n-attr") || "";
+      spec.split(";").forEach((pair) => {
+        const index = pair.indexOf(":");
+        if (index < 1) return;
+        const attr = pair.slice(0, index).trim();
+        const key = pair.slice(index + 1).trim();
+        if (attr && key) el.setAttribute(attr, fill(el, lookup(key)));
+      });
+    });
+
+    if (meta.titleKey) document.title = lookup(meta.titleKey);
+    if (meta.descriptionKey) {
+      const description = lookup(meta.descriptionKey);
+      setMeta('meta[name="description"]', description);
+      setMeta('meta[property="og:description"]', description);
+      setMeta('meta[name="twitter:description"]', description);
+    }
+    if (meta.titleKey) {
+      const pageTitle = lookup(meta.titleKey);
+      setMeta('meta[property="og:title"]', pageTitle);
+      setMeta('meta[name="twitter:title"]', pageTitle);
+    }
+    setMeta('meta[property="og:locale"]', lang === "en" ? "en_US" : "es_419");
+    const alt = lookup("meta.ogAlt");
+    setMeta('meta[property="og:image:alt"]', alt);
+    setMeta('meta[name="twitter:image:alt"]', alt);
+    if (meta.ogImageEn) {
+      const image = lang === "en" ? meta.ogImageEn : "https://juan-samayoa.is-a.dev/og-image.png";
+      setMeta('meta[property="og:image"]', image);
+      setMeta('meta[property="og:image:secure_url"]', image);
+      setMeta('meta[name="twitter:image"]', image);
+    }
+
+    document.querySelectorAll("[data-cv-link]").forEach((link) => {
+      if (link instanceof HTMLAnchorElement) {
+        link.href = lang === "en"
+          ? "/assets/cv/cv-juan-samayoa-en.pdf"
+          : "/assets/cv/cv-juan-samayoa-es.pdf";
+      }
+    });
+    document.querySelectorAll("time[data-date], [data-timestamp]").forEach((time) => {
+      const raw = time.getAttribute("datetime") || time.getAttribute("data-timestamp");
+      if (!raw) return;
+      const date = new Date(raw);
+      if (Number.isNaN(date.getTime())) return;
+      const long = time.getAttribute("data-date") === "long";
+      time.textContent = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "es-GT", {
+        day: "numeric",
+        month: long ? "long" : "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(date);
+    });
+
+    document.querySelectorAll("[data-set-lang]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("data-set-lang") === lang));
+    });
+    const toggle = document.querySelector(".nav-toggle");
+    if (toggle) {
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-label", lookup(open ? "nav.menuClose" : "nav.menuOpen"));
+    }
+    if (persist) {
+      try { localStorage.setItem(KEY, lang); } catch (error) {}
+    }
+    root.dispatchEvent(new CustomEvent("i18n:change", { detail: { lang }, bubbles: true }));
+  };
+
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target.closest("[data-set-lang]") : null;
+    if (!target) return;
+    const next = normalize(target.getAttribute("data-set-lang"));
+    if (next && next !== lang) apply(next, true);
+  });
+
+  window.__i18n = {
+    dict,
+    get lang() { return lang; },
+    t: (key) => lookup(key),
+    apply,
+    setLang: (next) => apply(next, true),
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => apply(lang, false), { once: true });
+  } else {
+    apply(lang, false);
+  }
+})();`}></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -91,19 +222,6 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
       title="Juan Samayoa — Blog"
       href={`${base}rss.xml`}
     />
-    {
-      isBilingual && (
-        <>
-          <link rel="alternate" hreflang="es" href={localizedPath("es")} />
-          <link rel="alternate" hreflang="en" href={localizedPath("en")} />
-          <link
-            rel="alternate"
-            hreflang="x-default"
-            href={localizedPath("es")}
-          />
-        </>
-      )
-    }
     <meta name="author" content="Juan Samayoa" />
     <meta
       name="keywords"
@@ -125,32 +243,15 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
     <meta property="og:image:type" content={ogImageType} />
     <meta property="og:image:width" content={String(ogImageWidth)} />
     <meta property="og:image:height" content={String(ogImageHeight)} />
-    <meta
-      property="og:image:alt"
-      content={
-        language === "en"
-          ? "Preview of Juan Samayoa Portfolio"
-          : "Vista previa del portafolio de Juan Samayoa"
-      }
-    />
+    <meta property="og:image:alt" content={es["meta.ogAlt"]} />
     <meta property="og:site_name" content="Juan Samayoa Portfolio" />
-    <meta
-      property="og:locale"
-      content={language === "en" ? "en_US" : "es_419"}
-    />
+    <meta property="og:locale" content="es_419" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@JSamayoa_" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={previewImage} />
-    <meta
-      name="twitter:image:alt"
-      content={
-        language === "en"
-          ? "Preview of Juan Samayoa Portfolio"
-          : "Vista previa del portafolio de Juan Samayoa"
-      }
-    />
+    <meta name="twitter:image:alt" content={es["meta.ogAlt"]} />
     <meta name="theme-color" content="#0f6e56" />
     <meta name="application-name" content="Juan Samayoa" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -201,15 +302,6 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
       />
     </noscript>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    {cvEnHref && (
-      <link
-        rel="alternate"
-        hreflang="en"
-        type="application/pdf"
-        title="Juan Samayoa — CV (English)"
-        href={cvEnHref}
-      />
-    )}
     <script
       type="application/ld+json"
       is:inline
@@ -217,14 +309,20 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
     />
   </head>
   <body>
-    <a href="#main-content" class="skip-link">
-      Saltar al contenido principal / Skip to main content
-    </a>
-    <nav class="site-nav" aria-label="Navegación principal">
+    <a
+      href="#main-content"
+      class="skip-link"
+      data-i18n="a11y.skip">{es["a11y.skip"]}</a>
+    <nav
+      class="site-nav"
+      aria-label={es["nav.aria"]}
+      data-i18n-attr="aria-label:nav.aria"
+    >
       <a
         class="nav-logo"
         href={isHome ? "#hero" : base}
-        aria-label="Ir al inicio"
+        aria-label={es["nav.logoAria"]}
+        data-i18n-attr="aria-label:nav.logoAria"
       >
         <span class="nav-logo-dot"></span>
         Juan Samayoa
@@ -234,7 +332,7 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
         type="button"
         aria-expanded="false"
         aria-controls="primary-navigation"
-        aria-label="Abrir menú de navegación"
+        aria-label={es["nav.menuOpen"]}
       >
         <span class="nav-toggle-icon" aria-hidden="true">
           <span></span><span></span><span></span>
@@ -242,43 +340,65 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
       </button>
       <ul class="nav-links" id="primary-navigation">
         {
-          navLinks.map(({ href, text }) => (
+          navLinks.map(({ id, key }) => (
             <li>
-              <a href={href}>{text}</a>
+              <a href={sectionHref(id)} data-i18n={key}>
+                {es[key]}
+              </a>
             </li>
           ))
         }
+        <li class="nav-lang-mobile">
+          <div
+            class="lang-picker lang-picker-mobile"
+            role="group"
+            aria-label={es["nav.langGroup"]}
+            data-i18n-attr="aria-label:nav.langGroup"
+          >
+            <button
+              type="button"
+              class="lang-btn"
+              data-set-lang="es"
+              lang="es"
+              aria-pressed="true">ES</button>
+            <span class="lang-sep" aria-hidden="true">|</span>
+            <button
+              type="button"
+              class="lang-btn"
+              data-set-lang="en"
+              lang="en"
+              aria-pressed="false">EN</button>
+          </div>
+        </li>
       </ul>
       <div class="nav-actions">
-        <a href={`${base}blog/`} class="nav-blog">blog</a>
-        <div
-          class="lang-picker"
-          role="group"
-          aria-label="Idioma del sitio"
-        >
-          <a
-            class:list="[language === 'es' && 'lang-picker-current']"
-            href="/"
-            lang="es"
-          >
-            ES
-          </a>
-          <a
-            class:list="[language === 'en' && 'lang-picker-current']"
-            href="/en/"
-            lang="en"
-          >
-            EN
-          </a>
-        </div>
-        {cvEnHref && (
-          <a href={cvEnHref} class="nav-cta" lang="en">
-            CV EN
-          </a>
-        )}
-        <a href={sectionHref("contacto")} class="nav-cta">
-          contacto -&gt;
+        <a href={`${base}blog/`} class="nav-blog" data-i18n="nav.blog">
+          {es["nav.blog"]}
         </a>
+        <div
+          class="lang-picker lang-picker-desktop"
+          role="group"
+          aria-label={es["nav.langGroup"]}
+          data-i18n-attr="aria-label:nav.langGroup"
+        >
+          <button
+            type="button"
+            class="lang-btn"
+            data-set-lang="es"
+            lang="es"
+            aria-pressed="true">ES</button>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <button
+            type="button"
+            class="lang-btn"
+            data-set-lang="en"
+            lang="en"
+            aria-pressed="false">EN</button>
+        </div>
+        <a
+          href={sectionHref("contacto")}
+          class="nav-cta"
+          data-i18n="nav.contacto">{es["nav.contacto"]}</a>
       </div>
     </nav>
 
@@ -286,19 +406,27 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
       <slot />
     </main>
 
-    <footer class="site-footer" aria-label="Pie de página">
+    <footer
+      class="site-footer"
+      aria-label={es["footer.aria"]}
+      data-i18n-attr="aria-label:footer.aria"
+    >
       <div class="container footer-inner">
-        <div>
-          © 2026 Juan Samayoa · Guatemala City
-        </div>
-        <div>
-          built with <span>Astro</span> · deployed on
-          <span>GitHub Pages</span>
-        </div>
+        <div data-i18n="footer.copyright">{es["footer.copyright"]}</div>
+        <div data-i18n-html="footer.built" set:html={es["footer.built"]}></div>
       </div>
     </footer>
 
+    <script is:inline>
+      window.__i18n && window.__i18n.apply(window.__i18n.lang, false);
+    </script>
+
     <script>
+      const i18n = () =>
+        (window as unknown as {
+          __i18n?: { t: (key: string) => string };
+        }).__i18n;
+
       const io = new IntersectionObserver(
         (es) =>
           es.forEach(
@@ -373,9 +501,8 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
         );
         toggle.setAttribute(
           "aria-label",
-          open
-            ? "Cerrar menú de navegación"
-            : "Abrir menú de navegación",
+          i18n()?.t(open ? "nav.menuClose" : "nav.menuOpen") ??
+            (open ? "Cerrar menú de navegación" : "Abrir menú de navegación"),
         );
         menu.classList.toggle("is-open", open);
         document.body.style.overflow = open
@@ -394,10 +521,12 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
         nav?.querySelector<HTMLAnchorElement>(".nav-blog");
       if (menu && blogLink && !desktop.matches) {
         const item = document.createElement("li");
+        item.className = "nav-blog-mobile";
         const link = document.createElement("a");
         link.href =
           blogLink.getAttribute("href") ?? "/blog/";
         link.textContent = "blog";
+        link.setAttribute("data-i18n", "nav.blog");
         item.append(link);
         menu.append(item);
       }
@@ -425,6 +554,15 @@ const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undef
         if (event.key === "Escape" && menuOpen) {
           event.preventDefault();
           setMenu(false, true);
+        }
+      });
+
+      document.addEventListener("i18n:change", () => {
+        if (toggle) {
+          toggle.setAttribute(
+            "aria-label",
+            i18n()?.t(menuOpen ? "nav.menuClose" : "nav.menuOpen") ?? "",
+          );
         }
       });
 

@@ -90,7 +90,7 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 - **Evidencia:** el build genera directorios (`/thanks/index.html`) y las canónicas no llevan slash.
 - **Acción:** comprobar el comportamiento en producción y ajustar `trailingSlash` o las URLs.
 - **Aceptación:** una sola URL canónica por página, sin cadenas de redirección.
-- **Estado:** Cerrado en la actualización del 2026-12-15: canónicas absolutas con `SITE_URL`, hreflang solo en rutas bilingües y `tests/artifacts.test.mjs` validando canónicas, `og:url` y ausencia de dobles barras.
+- **Estado:** Cerrado en la actualización del 2026-12-15 y reforzado al unificar el i18n en `/`: canónicas absolutas con `SITE_URL`, sin rutas `/en/` ni `hreflang`, descripciones ≤120 caracteres y `tests/artifacts.test.mjs` validando canónicas, `og:url`, ausencia de dobles barras y de `/en/`.
 - **Riesgo:** medio (afecta indexación).
 
 ### R-10 · Imagen social dedicada para Twitter
@@ -111,7 +111,7 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 ### R-12 · Endurecer CSP
 
 - **Evidencia:** `script-src` incluía `fonts.googleapis.com` (innecesario) e `img-src https:` era abierto.
-- **Aceptación:** el sitio funciona sin violaciones de CSP en las 11 páginas (ES/EN).
+- **Aceptación:** el sitio funciona sin violaciones de CSP en las 7 páginas HTML.
 - **Estado:** Cerrado en la auditoría de 2026-11-12. CSP restringida a `self`, `https://res.cloudinary.com` y `https://formsubmit.co`, con `object-src 'none'`, `frame-src 'none'` y `worker-src 'self'`; `COEP: credentialless`.
 - **Riesgo:** bajo.
 
@@ -141,7 +141,7 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 
 - **Evidencia:** `manifest.json` y `site.webmanifest` idénticos; `--teal-400` y `--teal-600` con el mismo valor; `og-image.png` era estático sin generación.
 - **Aceptación:** una sola fuente por recurso o justificación documentada.
-- **Estado:** Parcial. `manifest.json` se eliminó en la limpieza del 2026-12-15 y `site.webmanifest` es el único manifest; en la Fase 2 del 2026-12-15 `og-image.png` se genera en prebuild junto a `og-image-en.png` con `scripts/generate-og.mjs`. Queda pendiente unificar `--teal-400`/`--teal-600`.
+- **Estado:** Parcial. `manifest.json` se eliminó en la limpieza del 2026-12-15 y `site.webmanifest` es el único manifest; en la Fase 2 del 2026-12-15 `og-image.png` se genera junto a `og-image-en.png` con `scripts/generate-og.mjs`, y desde la unificación i18n se escribe directamente en `dist/client/` en el postbuild. Queda pendiente unificar `--teal-400`/`--teal-600`.
 - **Riesgo:** bajo.
 
 ### R-17 · Decidir el destino del service worker y de Tailwind

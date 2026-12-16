@@ -1,6 +1,6 @@
 ---
 title: "Cómo construí este portafolio con Astro: decisiones de arquitectura"
-description: "Un recorrido por las decisiones técnicas detrás de este sitio: islas mínimas de JavaScript, entrega de imágenes bajo demanda y una CSP estricta que no rompe nada."
+description: "Decisiones técnicas detrás del sitio: JavaScript mínimo, imágenes bajo demanda, i18n en cliente y una CSP estricta."
 pubDate: 2026-11-12
 tags: ["Astro", "Performance", "SEO"]
 draft: false
@@ -61,7 +61,7 @@ y `c_limit,w_900` evita enviar píxeles que la tarjeta nunca va a mostrar.
 | 29 imágenes del index | 1 905 360 B | 591 764 B |
 
 La regla que apliqué: si un cambio no se puede medir con `curl` o con una
-asertión, no entra.
+aserción, no entra.
 
 ## Fuentes sin bloquear el primer render
 

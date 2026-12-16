@@ -12,10 +12,10 @@ Build estático, assets, imágenes, fuentes, CSS, JS, HTML y coste de third part
 
 | Métrica | Valor |
 |---|---|
-| Páginas HTML | 11 (`index`, `en/index`, `blog/index`, `en/blog/index`, artículos ES/EN, `toolkit/sql`, `thanks`, `404`) |
-| Endpoints | `sitemap.xml` (8 URLs), `rss.xml` (2 items) |
+| Páginas HTML | 7 (`index`, `blog/index`, 2 artículos, `toolkit/sql`, `thanks`, `404`) |
+| Endpoints | `sitemap.xml` (4 URLs), `rss.xml` (2 items) |
 | Salida web | `dist/client` (adaptador `@astrojs/cloudflare` en modo estático) |
-| Imágenes OG | PNG 1200×630 generados en prebuild: `og-image.png` (ES), `og-image-en.png` (EN) y `og/<slug>.png` por artículo |
+| Imágenes OG | PNG 1200×630 generados en postbuild directamente en `dist/client`: `og-image.png` (ES), `og-image-en.png` (EN) y `og/<slug>.png` por artículo |
 | `astro check` | 0 errores, 0 warnings, 0 hints |
 | `pnpm ai:check` | Gate obligatorio: audit, check, tsc, build, referencias, artefactos y 47 E2E |
 

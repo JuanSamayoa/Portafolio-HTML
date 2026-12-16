@@ -8,7 +8,7 @@ Portafolio estático y blog técnico desarrollado con Astro para el perfil profe
 
 ## Descripción
 
-Sitio estático de alto rendimiento con una home de 12 secciones (hero, impacto, servicios, casos de éxito, sobre mí, experiencia, proyectos, stack tecnológico, toolkit, FAQ, certificaciones y contacto), versión EN de portada, blog editorial con colección de contenido, feed RSS, sitemap y tarjetas OpenGraph 1200×630 generadas en build con retrato, eslogan de calidad y títulos con wrapping dinámico.
+Sitio estático de alto rendimiento con una home de 12 secciones (hero, impacto, servicios, casos de éxito, sobre mí, experiencia, proyectos, stack tecnológico, toolkit, FAQ, certificaciones y contacto), cambio instantáneo de idioma ES ↔ EN en cliente sobre `/` (sin subrutas `/en/`), blog editorial con colección de contenido, feed RSS, sitemap y tarjetas OpenGraph 1200×630 generadas en el postbuild directamente en `dist/client` con retrato, CTA, eslogan de calidad y títulos con wrapping dinámico.
 
 El contenido vive en TypeScript tipado (`src/data`) y en una colección Markdown (`src/content/blog`), editable desde Pages CMS a través de `.pages.yml`. No hay backend, base de datos ni usuarios autenticados: todo se resuelve en compilación y se publica en GitHub Pages.
 
@@ -66,27 +66,24 @@ Gestor de paquetes: **pnpm 12.18.0** (`packageManager`). CI usa Node.js 22.
 │   ├── components/          # 13 componentes: 12 secciones + modal de certificaciones
 │   ├── content/
 │   │   └── blog/            # 2 artículos Markdown publicados
-│   ├── data/                # Contenido estructurado (personal, projects, certifications)
+│   ├── data/                # Contenido estructurado + diccionario i18n (personal, projects, certifications, i18n)
 │   ├── layouts/
 │   │   └── Layout.astro     # Head SEO/CSP, nav, footer, RSS y scripts globales
 │   ├── pages/
-│   │   ├── index.astro      # Home ES con 12 secciones
-│   │   ├── en/index.astro   # Home EN (portada)
-│   │   ├── blog/index.astro # Índice del blog ES
-│   │   ├── blog/[slug].astro # Artículo ES
-│   │   ├── en/blog/index.astro # Índice del blog EN
-│   │   ├── en/blog/[slug].astro # Artículo EN
+│   │   ├── index.astro      # Home única con 12 secciones (ES estático, EN en cliente)
+│   │   ├── blog/index.astro # Índice del blog
+│   │   ├── blog/[slug].astro # Artículo con Article y pie de acciones
 │   │   ├── toolkit/sql.astro # SQL Validation Playground (5 ejemplos)
 │   │   ├── thanks.astro     # Confirmación del formulario
 │   │   ├── 404.astro        # Página de error
 │   │   ├── rss.xml.ts       # Feed RSS desde la colección
-│   │   └── sitemap.xml.ts   # Sitemap ES/EN desde la colección
+│   │   └── sitemap.xml.ts   # Sitemap desde la colección
 │   ├── styles/global.css    # Sistema visual completo (tokens, secciones, responsive)
 │   ├── types/portfolio.ts   # PersonalInfo, Badge, Project, Certification
 │   ├── utils/cloudinary.ts  # Inserción de transformaciones f_auto,q_auto
 │   ├── content.config.ts    # Esquema de la colección `blog`
 │   └── env.d.ts
-├── tests/                   # 47 E2E + 6 pruebas Node de referencias + 8 de artefactos dist/client
+├── tests/                   # 47 E2E + 6 pruebas Node de referencias + 8 de artefactos dist/client (OG, i18n, metadatos)
 ├── tools/check-local-references.mjs # Verifica referencias locales del HTML en dist/client
 ├── .pages.yml               # Configuración de Pages CMS para el blog
 ├── AGENTS.md                # Punto de entrada documental + Regla de Oro
@@ -104,40 +101,38 @@ Gestor de paquetes: **pnpm 12.18.0** (`packageManager`). CI usa Node.js 22.
 | Ruta | Archivo de origen | Indexable | JSON-LD |
 |---|---|---|---|
 | `/` | `src/pages/index.astro` | Sí | `Person` |
-| `/en/` | `src/pages/en/index.astro` | Sí | `Person` |
 | `/blog/` | `src/pages/blog/index.astro` | Sí | `Blog` |
-| `/en/blog/` | `src/pages/en/blog/index.astro` | Sí | `Blog` |
 | `/blog/<slug>/` | `src/pages/blog/[slug].astro` | Sí | `Article` |
-| `/en/blog/<slug>/` | `src/pages/en/blog/[slug].astro` | Sí | `Article` |
 | `/toolkit/sql/` | `src/pages/toolkit/sql.astro` | No (`noindex, follow`) | `WebPage` |
 | `/thanks/` | `src/pages/thanks.astro` | No (`noindex, follow`) | `WebPage` |
 | `/404.html` | `src/pages/404.astro` | No (`noindex, follow`) | `WebPage` |
 | `/sitemap.xml` | `src/pages/sitemap.xml.ts` | Endpoint | — |
 | `/rss.xml` | `src/pages/rss.xml.ts` | Endpoint | — |
-| `/og-image.png` | `scripts/generate-og.mjs` (prebuild) | Asset generado ES | — |
-| `/og-image-en.png` | `scripts/generate-og.mjs` (prebuild) | Asset generado EN | — |
-| `/og/<slug>.png` | `scripts/generate-og.mjs` → `public/og/` | Asset generado por artículo | — |
+| `/og-image.png` | `scripts/generate-og.mjs` (postbuild) | Tarjeta general ES escrita directamente en `dist/client/` | — |
+| `/og-image-en.png` | `scripts/generate-og.mjs` (postbuild) | Tarjeta general EN usada al cambiar a inglés en `/` | — |
+| `/og/<slug>.png` | `scripts/generate-og.mjs` (postbuild) | Tarjeta por artículo escrita en `dist/client/og/` | — |
 
-El sitemap se genera desde la colección `blog`: home ES/EN, índices del blog ES/EN y una URL ES/EN por artículo publicado (8 URLs con 2 artículos). El feed respeta el mismo filtro de borradores y declara `<language>es-gt</language>`.
+El sitemap se genera desde la colección `blog`: home, índice del blog y una URL por artículo publicado (4 URLs con 2 artículos). El feed respeta el mismo filtro de borradores y declara `<language>es-gt</language>`.
 
 ## Características
 
 - **Rendimiento:** SSG sin hidratación, CSS y JS con hash, fuentes cargadas sin bloquear el render (`media="print"` + activación al `load`), `preconnect` a Google Fonts y Cloudinary, imágenes optimizadas con `f_auto,q_auto` y dimensiones declaradas.
-- **SEO:** metadatos por ruta, canónicas absolutas, Open Graph, Twitter Cards, JSON-LD (`Person`, `Blog`, `Article`, `WebPage`), sitemap dinámico, RSS con autodiscovery y `robots.txt` con bloqueo de crawlers de IA. Todas las rutas usan tarjetas OG propias en el dominio: general ES/EN con retrato y eslogan de calidad, y una por artículo con avatar, badge de tag y título ajustado con wrapping y tamaño dinámico.
+- **SEO:** metadatos por ruta, canónicas absolutas, Open Graph, Twitter Cards, JSON-LD (`Person`, `Blog`, `Article`, `WebPage`), sitemap dinámico, RSS con autodiscovery y `robots.txt` con bloqueo de crawlers de IA. Sin subrutas `/en/` ni `hreflang` duplicado. Descripciones ES/EN de hasta 120 caracteres. Todas las rutas usan tarjetas OG propias en el dominio: general ES/EN con retrato, CTA y eslogan de calidad, y una por artículo con avatar, badge de tag y título ajustado con wrapping y tamaño dinámico.
 - **Seguridad:** CSP en `<meta>` y en `_headers` restringida a `self`, Cloudinary y FormSubmit; HSTS, `frame-ancestors 'none'`, `Permissions-Policy`, COEP `credentialless`, `security.checkOrigin` y honeypot en el formulario.
 - **PWA:** solo `site.webmanifest` (sin service worker ni caché offline); icono `apple-touch-icon.png` declarado 180×180.
 - **Accesibilidad:** landmarks, skip-link bilingüe, menú móvil con `aria-expanded`, `<dialog>` con trampa de foco, `<details>` nativos, contraste AA, `prefers-reduced-motion` y contenido visible sin JavaScript.
 - **Responsive:** mobile-first con breakpoints en 940 px, 640 px, 380 px y 360 px.
+- **i18n instantáneo:** HTML estático en español con atributos `data-i18n` / `data-i18n-attr` (funciona sin JavaScript y es indexable); un diccionario tipado ES/EN en `src/data/i18n.ts` y un script síncrono en `<head>` leen `localStorage` o `navigator.language`, actualizan `<html lang>`, título, meta descripciones, textos visibles y el CV (ES/EN) sin recargar ni cambiar la URL.
 - **Contenido:** blog en Markdown con portada opcional, tags y borradores; edición desde Pages CMS sin tocar código.
-- **Calidad:** `pnpm ai:check` ejecuta auditoría, `astro check`, `tsc --noEmit`, prebuild OG, build, comprobador de referencias, 6 pruebas de referencias, 8 pruebas de artefactos (incluye dimensiones OG y wrapping de títulos) y 47 pruebas E2E como barrera bloqueante del workflow.
+- **Calidad:** `pnpm ai:check` ejecuta auditoría, `astro check`, `tsc --noEmit`, build, generación OG en `dist/client`, comprobador de referencias, 6 pruebas de referencias, 8 pruebas de artefactos (incluye dimensiones OG, descripciones ≤120 y wrapping de títulos) y 47 pruebas E2E (incluye cambio instantáneo ES ↔ EN, persistencia, CV y ausencia de `/en/`) como barrera bloqueante del workflow.
 
 ## Despliegue
 
 `main` publica en GitHub Pages mediante `.github/workflows/deploy-pages.yml`:
 
 1. Instala dependencias con `pnpm install --frozen-lockfile --prod=false --ignore-scripts` y Chromium de Playwright.
-2. Ejecuta `pnpm ai:check`; cualquier fallo detiene el despliegue.
-3. Sube el artefacto `dist/client` (salida web del adaptador Cloudflare en modo estático) y lo publica con `deploy-pages`.
+2. Ejecuta `pnpm ai:check`; el script `build` compila con Astro y luego `scripts/generate-og.mjs` escribe las tarjetas OG directamente en `dist/client/`; cualquier fallo detiene el despliegue.
+3. Verifica que existan `dist/client/og-image.png`, `dist/client/og-image-en.png` y `dist/client/og/*.png`, sube el artefacto `dist/client` y lo publica con `deploy-pages`.
 4. `public/CNAME` fija `juan-samayoa.is-a.dev` y `public/.nojekyll` desactiva el procesado Jekyll.
 
 No hay staging ni previews por PR. `.wrangler/` es residuo local de la herramienta de Cloudflare y está ignorado; no forma parte del despliegue.

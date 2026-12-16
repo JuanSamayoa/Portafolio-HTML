@@ -6,7 +6,7 @@ import type { PersonalInfo } from "../types/portfolio";
 
 export const personalInfo: PersonalInfo = {
   name: "Juan Samayoa",
-  title: "QA Automatizado",
+  title: "QA Automation Engineer",
   email: "contact@juansamayoa.dev",
   location: "Ciudad de Guatemala, Guatemala",
   profileImage:

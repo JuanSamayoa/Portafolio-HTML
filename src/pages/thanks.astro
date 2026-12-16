@@ -1,9 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { es } from "../data/i18n";
 
-const pageTitle = "¡Gracias por contactarme! — Juan Samayoa";
-const pageDescription =
-  "Mensaje enviado exitosamente. Confirmación de recepción con tiempo estimado de respuesta de 24 a 72 horas.";
+const pageTitle = es["meta.thanks.title"];
+const pageDescription = es["meta.thanks.description"];
 const canonicalUrl = "https://juan-samayoa.is-a.dev/thanks";
 const previewImage = "https://juan-samayoa.is-a.dev/og-image.png";
 const schemaOrg = {
@@ -20,8 +20,10 @@ const schemaOrg = {
   description={pageDescription}
   canonicalUrl={canonicalUrl}
   previewImage={previewImage}
-  schemaOrg={schemaOrg}
+  {schemaOrg}
   robots="noindex, follow"
+  i18nTitleKey="meta.thanks.title"
+  i18nDescriptionKey="meta.thanks.description"
 >
   <div class="thanks-wrapper">
     <div class="thanks-card">
@@ -42,26 +44,12 @@ const schemaOrg = {
         </svg>
       </div>
 
-      <h1 class="thanks-title">
-        <span>¡Mensaje Recibido!</span>
-        <span lang="en">Message Received!</span>
-      </h1>
+      <h1 class="thanks-title" data-i18n="thanks.title">{es["thanks.title"]}</h1>
 
       <div class="thanks-body">
-        <p lang="es">
-          Gracias por ponerte en contacto. Tu mensaje ha sido enviado
-          correctamente y responderé en un lapso estimado de
-          <strong>24 a 72 horas</strong>.
-        </p>
-        <hr class="thanks-divider" aria-hidden="true" />
-        <p lang="en">
-          Thank you for reaching out. Your message has been successfully sent,
-          and I will get back to you within an estimated timeframe of
-          <strong>24 to 72 hours</strong>.
-        </p>
-      </div><a href="/" class="btn-primary">
-            ← Volver al inicio / Back to Home
-          </a>
+        <p data-i18n-html="thanks.body" set:html={es["thanks.body"]}></p>
+      </div>
+      <a href="/" class="btn-primary" data-i18n="thanks.back">{es["thanks.back"]}</a>
     </div>
   </div>
 </Layout>
@@ -105,21 +93,9 @@ const schemaOrg = {
     color: var(--gray-900);
     line-height: 1.25;
     margin-bottom: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .thanks-title span[lang="en"] {
-    font-size: 1.25rem;
-    color: var(--gray-600);
-    font-weight: 500;
   }
 
   .thanks-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
     margin-bottom: 2rem;
     text-align: left;
   }
@@ -130,15 +106,8 @@ const schemaOrg = {
     line-height: 1.6;
   }
 
-  .thanks-body strong {
+  .thanks-body :global(strong) {
     color: var(--teal-600);
     font-weight: 600;
-  }
-
-  .thanks-divider {
-    border: 0;
-    height: 1px;
-    background: var(--gray-200);
-    margin: 0;
   }
 </style>

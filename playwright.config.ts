@@ -12,6 +12,8 @@ export default defineConfig({
   expect: { timeout: 5_000 },
   use: {
     baseURL: `http://127.0.0.1:${port}`,
+    // El sitio se sirve por defecto en español; las pruebas de i18n simulan EN.
+    locale: "es-GT",
     // En CI se usa el Chromium instalado y versionado por Playwright.
     ...(isCI ? {} : { channel: "chrome" }),
     trace: "retain-on-failure",

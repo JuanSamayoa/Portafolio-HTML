@@ -11,18 +11,19 @@ import Projects from "../components/Projects.astro";
 import Services from "../components/Services.astro";
 import Skills from "../components/Skills.astro";
 import Toolkit from "../components/Toolkit.astro";
+import { es } from "../data/i18n";
 import { personalInfo } from "../data/personal";
 import Layout from "../layouts/Layout.astro";
 
-const title = "Juan Samayoa | QA Automation Engineer";
-const description =
-  "Portafolio profesional de Juan Samayoa, QA Automation Engineer en Guatemala especializado en Playwright, Java, SQL y pruebas funcionales.";
+const title = es["meta.home.title"];
+const description = es["meta.home.description"];
 const canonicalUrl = Astro.site
   ? new URL(Astro.url.pathname, Astro.site).toString()
   : "https://juan-samayoa.is-a.dev/";
-// Tarjeta social 1200x630 generada en prebuild (scripts/generate-og.mjs).
+// Tarjeta social 1200x630 generada en postbuild directamente en dist/client.
 const siteBase = (Astro.site?.href ?? "https://juan-samayoa.is-a.dev/").replace(/\/+$/, "");
 const ogImage = `${siteBase}/og-image.png`;
+const ogImageEn = `${siteBase}/og-image-en.png`;
 const previewImage = ogImage;
 const ogImageType = "image/png";
 const ogImageWidth = 1200;
@@ -50,10 +51,13 @@ const schemaOrg = {
   {canonicalUrl}
   {previewImage}
   {ogImage}
+  {ogImageEn}
   {ogImageType}
   {ogImageWidth}
   {ogImageHeight}
   {schemaOrg}
+  i18nTitleKey="meta.home.title"
+  i18nDescriptionKey="meta.home.description"
 >
   <Hero />
   <Impact />

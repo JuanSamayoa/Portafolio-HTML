@@ -1,11 +1,8 @@
 flowchart TD
     subgraph PAGES["Páginas"]
         INDEX["index.astro"]
-        ENINDEX["en/index.astro"]
         BLOGIDX["blog/index.astro"]
         BLOGSLUG["blog/[slug].astro"]
-        ENBLOGIDX["en/blog/index.astro"]
-        ENBLOGSLUG["en/blog/[slug].astro"]
         THANKS["thanks.astro"]
         NF["404.astro"]
         SQLP["toolkit/sql.astro"]
@@ -14,7 +11,7 @@ flowchart TD
         OG["scripts/generate-og.mjs"]
     end
 
-    LAYOUT["Layout.astro<br/>head · nav · footer · scripts"]
+    LAYOUT["Layout.astro<br/>head · nav · footer · i18n cliente · scripts"]
 
     subgraph SECTIONS["Secciones de la home"]
         HERO["Hero"]
@@ -36,6 +33,7 @@ flowchart TD
         PERSONAL["personalInfo"]
         PROJECTSD["projectsData"]
         CERTD["allCertificationsData<br/>featured · additional"]
+        I18N["data/i18n.ts"]
         TYPES["portfolio.ts"]
         PORTRAIT["assets/og/portrait.jpg"]
     end
@@ -44,19 +42,14 @@ flowchart TD
     CONTENT["content/blog + content.config.ts"]
 
     INDEX --> LAYOUT
-    ENINDEX --> LAYOUT
     BLOGIDX --> LAYOUT
     BLOGSLUG --> LAYOUT
-    ENBLOGIDX --> LAYOUT
-    ENBLOGSLUG --> LAYOUT
     THANKS --> LAYOUT
     NF --> LAYOUT
     SQLP --> LAYOUT
     SQLP --> PERSONAL
     BLOGIDX --> CONTENT
     BLOGSLUG --> CONTENT
-    ENBLOGIDX --> CONTENT
-    ENBLOGSLUG --> CONTENT
     SITEMAP --> CONTENT
     RSS --> CONTENT
     OG --> CONTENT
@@ -77,6 +70,18 @@ flowchart TD
     INDEX --> CONTACT
 
     HERO --> PERSONAL
+    HERO --> I18N
+    IMPACT --> I18N
+    SERVICES --> I18N
+    CASES --> I18N
+    ABOUT --> I18N
+    EXPERIENCE --> I18N
+    PROJECTS --> I18N
+    SKILLS --> I18N
+    TOOLKIT --> I18N
+    FAQ --> I18N
+    CERTS --> I18N
+    CONTACT --> I18N
     CONTACT --> PERSONAL
     TOOLKIT --> PERSONAL
     PROJECTS --> PERSONAL
@@ -84,6 +89,8 @@ flowchart TD
     CERTS --> CERTD
     CERTS --> MODAL
     CERTS -.->|"CustomEvent open-cert-modal"| MODAL
+    MODAL --> I18N
+    LAYOUT --> I18N
 
     PERSONAL --> TYPES
     PROJECTSD --> TYPES
@@ -96,7 +103,7 @@ flowchart TD
     classDef layout fill:#085041,stroke:#0f6e56,color:#ffffff
     classDef comp fill:#e1f5ee,stroke:#5dcaa5,color:#04342c
     classDef data fill:#f0efe9,stroke:#a3a199,color:#1a1a18
-    class INDEX,ENINDEX,BLOGIDX,BLOGSLUG,ENBLOGIDX,ENBLOGSLUG,THANKS,NF,SQLP,SITEMAP,RSS,OG page
+    class INDEX,BLOGIDX,BLOGSLUG,THANKS,NF,SQLP,SITEMAP,RSS,OG page
     class LAYOUT layout
     class HERO,IMPACT,SERVICES,CASES,ABOUT,EXPERIENCE,PROJECTS,SKILLS,TOOLKIT,FAQ,CERTS,CONTACT,MODAL comp
-    class PERSONAL,PROJECTSD,CERTD,TYPES,STYLES,CONTENT,PORTRAIT data
+    class PERSONAL,PROJECTSD,CERTD,I18N,TYPES,STYLES,CONTENT,PORTRAIT data

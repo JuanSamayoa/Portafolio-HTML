@@ -8,23 +8,23 @@ export const projectsData: Project[] = [
   {
     title: "Plataforma de bodas (Frontend)",
     description:
-      "Plataforma que incluye frontend, backend y base de datos para una visualización general del evento, así como enviar mensajes, asistencia, mapa del lugar, entre otros.",
+      "Plataforma con frontend, backend y base de datos para visualizar el evento, confirmar asistencia, enviar mensajes y consultar el mapa del lugar.",
     image:
       "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785439790/wedding_midb2z.webp",
     tags: [
       { text: "PostgreSQL" },
-      { text: "Express JS" },
+      { text: "Express.js" },
       { text: "Angular" },
       { text: "TypeScript" },
       { text: "Tailwind" },
-      { text: "Node JS" },
+      { text: "Node.js" },
     ],
     github: "https://github.com/JuanSamayoa/my-wedding-website",
   },
   {
-    title: "Sistema de Recursos Humanos - Desktop",
+    title: "Sistema de Recursos Humanos (Desktop)",
     description:
-      "Integra funciones como agregar empleados, modificación de los mismos, capacidad para dar vacaciones, solicitudes generales, permisos especiales, licencias de ley, además de generar reportes y con capacidad de perfilamiento.",
+      "Aplicación de escritorio para gestionar empleados, vacaciones, solicitudes, permisos especiales, licencias de ley y reportes con control de perfiles.",
     image:
       "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785439772/humanresources_tqjseu.webp",
     tags: [
@@ -37,24 +37,24 @@ export const projectsData: Project[] = [
   {
     title: "Plataforma de bodas (Backend)",
     description:
-      "Aplicación de backend desarrollada en NextJS, con peticiones a la base de datos PostgreSQL, autenticación y autorización de usuarios, así como un sistema de roles para la gestión de permisos.",
+      "Aplicación backend desarrollada en Next.js con PostgreSQL, autenticación y autorización de usuarios, y un sistema de roles para gestionar permisos.",
     image:
       "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785439791/wedding-backend_l1rjqs.webp",
-    tags: [{ text: "NextJS" }, { text: "Automation" }, { text: "CRM" }],
+    tags: [{ text: "Next.js" }, { text: "REST API" }, { text: "PostgreSQL" }],
     github: "https://github.com/JuanSamayoa/my-wedding-database",
   },
   {
     title: "Frontend de Gestión de Agentes",
     description:
-      "Interfaz desarrollada en Angular para la gestión interna de agentes bancarios, venta de productos, colocación de tarjetas de débito, visualización de comisiones y módulo administrativo.",
+      "Interfaz desarrollada en Angular para la gestión interna de agentes bancarios, venta de productos, emisión de tarjetas de débito, visualización de comisiones y módulo administrativo.",
     image:
       "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785439771/agents_s4tsoq.webp",
     tags: [{ text: "Angular" }, { text: "TypeScript" }, { text: "Tailwind" }],
   },
   {
-    title: "Proyecto Musical con Java",
+    title: "Proyecto musical con Java",
     description:
-      "Proyecto musical que utiliza autómatas finitos, expresiones regulares y gramáticas para la generación de melodías y ritmos de forma programática.",
+      "Proyecto musical que utiliza autómatas finitos, expresiones regulares y gramáticas para generar melodías y ritmos de forma programática.",
     image:
       "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785439789/javamusic_iwipuq.webp",
     tags: [{ text: "Java" }, { text: "Swing" }],

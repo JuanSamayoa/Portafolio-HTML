@@ -18,6 +18,29 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 
 ---
 
+## 2026-12-16 · i18n instantáneo en `/`, auditoría de copy y corrección de OG en producción
+
+**Agente:** Buffy (Freebuff)
+
+**Resumen:** se eliminaron las rutas `/en/` y se unificó todo el sitio en `/` con cambio instantáneo ES ↔ EN en cliente (HTML estático en español, diccionario tipado y atributos `data-i18n` / `data-i18n-attr`). Se corrigió la causa de `og:image` rota en producción escribiendo las imágenes OG directamente en `dist/client/` después de `astro build` y verificándolas en el workflow antes de empaquetar; se añadió CTA visual a la tarjeta general y se acortaron las descripciones a ≤120 caracteres. Se auditó el copy ES/EN y se actualizaron pruebas y documentación.
+
+**Cambios implementados:**
+
+1. `src/data/i18n.ts`: diccionario ES/EN tipado para todas las secciones, navegación, footer, blog, toolkit SQL, 404 y gracias; se eliminó `src/i18n/`.
+2. `src/layouts/Layout.astro` + `src/styles/global.css`: conmutador `ES | EN` accesible con separador, `role="group"`, `aria-pressed`, foco visible y variante móvil de 40 px; script síncrono en `<head>` que lee `localStorage`/`navigator.language`, aplica traducciones, `lang`, `<title>`, meta descripciones, fechas, CV, `og:locale` y OG EN en `/` sin recargar.
+3. Eliminadas `src/pages/en/`, `src/pages/en/blog/`, `hreflang` y referencias `/en/` en sitemap (`4 URL`), pruebas y documentación. El sitio genera 7 páginas HTML.
+4. Componentes y páginas (`Hero`, `Impact`, `Services`, `Cases`, `About`, `Experience`, `Projects`, `Skills`, `Toolkit`, `Faq`, `Certifications`, `CertModal`, `Contact`, blog, artículo, SQL, 404, gracias) con `data-i18n` / `data-i18n-attr` y texto estático en español.
+5. `scripts/generate-og.mjs`, `package.json` y `.github/workflows/deploy-pages.yml`: postbuild que escribe `og-image.png`, `og-image-en.png` y `og/<slug>.png` directamente en `dist/client/` y en `public/`; verificación de existencia antes de `upload-pages-artifact`; CTA «HABLEMOS DE QA →» / «LET'S TALK QA →» en la tarjeta general.
+6. Auditoría de copy: `personal.ts` («QA Automation Engineer»), `projects.ts` (`Express.js`, `Node.js`, `Next.js`, `REST API`, descripciones), `certifications.ts` (`Git`, tildes y capitalización), `i18n.ts` y artículos del blog (tag «Quién soy», «Datos personales», «aserción»).
+7. `tests/artifacts.test.mjs` y `tests/i18n-og.spec.ts`: validación de OG físicas en `dist/client/`, dimensiones 1200×630, descripciones ≤120/125, ausencia de `/en/` y `hreflang`, cambio instantáneo ES ↔ EN, persistencia, CV, `navigator.language`, OG 200 `image/png` y cero errores de consola; `playwright.config.ts` con `locale: "es-GT"` por defecto.
+8. Documentación sincronizada en `README.md`, `AGENTS.md` y `.ai/` (IDENTITY, ARCHITECTURE, PROJECT_MAP, PROJECT_CONTEXT, SEO, SECURITY, PERFORMANCE, ACCESSIBILITY, STANDARDS, FRONTEND, ROADMAP, DECISIONS D-41, CHANGELOG_AI y diagramas).
+
+**Verificación (2026-12-16):** `pnpm ai:check` con exit code 0: `pnpm audit --audit-level=moderate` sin vulnerabilidades; `astro check` 0 errores / 0 warnings / 0 hints (30 archivos); `tsc --noEmit` OK; build de 7 páginas HTML; OG 2 generales + 2 artículos escritas en `dist/client/` y `public/`; 114 referencias locales en 7 HTML sin roturas; 6/6 pruebas de referencias; 8/8 de artefactos; 47/47 E2E. Revisión visual de `public/og-image.png` y `public/og-image-en.png` con CTA sin solapamientos. `dist/client/en/` ya no existe y `og-image.png` responde 200 `image/png` en el servidor de pruebas. En producción, `https://juan-samayoa.is-a.dev/og-image.png` respondió 200 `image/png` con el encabezado actual durante la diagnosis; el cambio garantiza el archivo en `dist/client/` antes de empaquetar.
+
+**Pendientes / no verificado:** previsualización real en OpenGraph.xyz/redes tras el nuevo deploy; primera ejecución del workflow actualizado en GitHub Actions.
+
+---
+
 ## 2026-12-15 · Fase 2: rediseño del sistema OpenGraph con retrato, tarjetas ES/EN y wrapping dinámico
 
 **Agente:** Buffy (Freebuff)

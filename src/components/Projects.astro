@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import { es, type I18nKey } from "../data/i18n";
 import { personalInfo } from "../data/personal";
 import { projectsData } from "../data/projects";
 import { optimizedCloudinary } from "../utils/cloudinary";
@@ -9,64 +10,79 @@ import { optimizedCloudinary } from "../utils/cloudinary";
   <div class="container">
     <div class="projects-header">
       <div>
-        <div class="section-tag">proyectos</div>
-        <h2 class="section-title no-margin">Proyectos</h2>
+        <div class="section-tag" data-i18n="projects.tag">{es["projects.tag"]}</div>
+        <h2 class="section-title no-margin" data-i18n="projects.title">{es["projects.title"]}</h2>
       </div>
-      <a href={personalInfo.github} class="btn-ghost" target="_blank" rel="noreferrer">ver GitHub -></a>
+      <a
+        href={personalInfo.github}
+        class="btn-ghost"
+        target="_blank"
+        rel="noreferrer"
+        data-i18n="projects.github">{es["projects.github"]}</a>
     </div>
 
     <div class="projects-grid">
       {
-        projectsData.map((project, index) => (
-          <article
-            class:list={[
-              "project-card reveal",
-              `reveal-delay-${(index % 3) + 1}`,
-            ]}
-          >
-            <div class="project-img">
-              {project.image && (
-                <Image
-                  src={optimizedCloudinary(
-                    project.image,
-                    "f_auto,q_auto,c_limit,w_900",
+        projectsData.map((project, index) => {
+          const titleKey = `projects.${index}.title` as I18nKey;
+          const descKey = `projects.${index}.desc` as I18nKey;
+          return (
+            <article
+              class:list={[
+                "project-card reveal",
+                `reveal-delay-${(index % 3) + 1}`,
+              ]}
+            >
+              <div class="project-img">
+                {project.image && (
+                  <Image
+                    src={optimizedCloudinary(
+                      project.image,
+                      "f_auto,q_auto,c_limit,w_900",
+                    )}
+                    alt={`Vista previa de ${es[titleKey]}`}
+                    data-i18n-attr="alt:projects.alt"
+                    data-i18n-fill-key={titleKey}
+                    width={600}
+                    height={340}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <span class:list={["project-type-badge", project.featured ? "badge-pro" : "badge-personal"]}>
+                  {project.featured
+                    ? <span data-i18n="projects.badgeFeatured">{es["projects.badgeFeatured"]}</span>
+                    : project.github
+                      ? <span data-i18n="projects.badgeGithub">{es["projects.badgeGithub"]}</span>
+                      : <span data-i18n="projects.badgeProfessional">{es["projects.badgeProfessional"]}</span>}
+                </span>
+              </div>
+              <div class="project-body">
+                <h3 class="project-title" data-i18n={titleKey}>{es[titleKey]}</h3>
+                <p class="project-desc" data-i18n={descKey}>{es[descKey]}</p>
+                <div class="project-stack">
+                  {project.tags.map((tag) => (
+                    <span class="stack-chip">{tag.text}</span>
+                  ))}
+                </div>
+                <div class="project-actions">
+                  {project.github ? (
+                    <a href={project.github} class="project-link" target="_blank" rel="noreferrer" data-i18n="projects.viewCode">
+                      {es["projects.viewCode"]}
+                    </a>
+                  ) : (
+                    <span class="project-link muted" data-i18n="projects.private">{es["projects.private"]}</span>
                   )}
-                  alt={`Vista previa de ${project.title}`}
-                  width={600}
-                  height={340}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
-              <span class:list={["project-type-badge", project.featured ? "badge-pro" : "badge-personal"]}>
-                {project.featured ? "destacado" : project.github ? "github" : "profesional"}
-              </span>
-            </div>
-            <div class="project-body">
-              <h3 class="project-title">{project.title}</h3>
-              <p class="project-desc">{project.description}</p>
-              <div class="project-stack">
-                {project.tags.map((tag) => (
-                  <span class="stack-chip">{tag.text}</span>
-                ))}
+                  {project.link && (
+                    <a href={project.link} class="project-link" target="_blank" rel="noreferrer" data-i18n="projects.demo">
+                      {es["projects.demo"]}
+                    </a>
+                  )}
+                </div>
               </div>
-              <div class="project-actions">
-                {project.github ? (
-                  <a href={project.github} class="project-link" target="_blank" rel="noreferrer">
-                    ver código ->
-                  </a>
-                ) : (
-                  <span class="project-link muted">código privado</span>
-                )}
-                {project.link && (
-                  <a href={project.link} class="project-link" target="_blank" rel="noreferrer">
-                    ver demo ->
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
-        ))
+            </article>
+          );
+        })
       }
     </div>
   </div>

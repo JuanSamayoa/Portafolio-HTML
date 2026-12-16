@@ -1,4 +1,5 @@
 ---
+import { es } from "../data/i18n";
 import { personalInfo } from "../data/personal";
 import { optimizedCloudinary } from "../utils/cloudinary";
 
@@ -17,18 +18,14 @@ const avatarSrc = optimizedCloudinary(
       <div class="hero-left reveal">
         <div class="hero-available">
           <span class="available-dot"></span>
-          disponible para colaboración
+          <span data-i18n="hero.available">{es["hero.available"]}</span>
         </div>
         <h1 class="hero-title">
-          QA Automation Engineer
-          <span class="hero-title-accent">Software Quality Specialist</span>
+          <span data-i18n="hero.titleMain">{es["hero.titleMain"]}</span>
+          <span class="hero-title-accent" data-i18n="hero.titleAccent">{es["hero.titleAccent"]}</span>
         </h1>
-        <p class="hero-subtitle">PLAYWRIGHT · JAVA · PYTHON · GUATEMALA CITY</p>
-        <p class="hero-desc">
-          QA Engineer especializado en automatización, pruebas funcionales y
-          validación de datos. Combino criterio QA con base de desarrollo para
-          entregar cobertura real, trazable y útil.
-        </p>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">{es["hero.subtitle"]}</p>
+        <p class="hero-desc" data-i18n="hero.desc">{es["hero.desc"]}</p>
         <div class="hero-tags">
           <span class="tag tag-primary">Playwright</span>
           <span class="tag tag-primary">Java</span>
@@ -38,29 +35,35 @@ const avatarSrc = optimizedCloudinary(
           <span class="tag">CI/CD</span>
           <span class="tag">SQL</span>
         </div>
-        <div class="language-strip" aria-label="Idiomas">
-          <span>Español nativo</span>
-          <span>Inglés profesional</span>
+        <div
+          class="language-strip"
+          aria-label={es["hero.langLabel"]}
+          data-i18n-attr="aria-label:hero.langLabel"
+        >
+          <span data-i18n="hero.langEs">{es["hero.langEs"]}</span>
+          <span data-i18n="hero.langEn">{es["hero.langEn"]}</span>
         </div>
         <div class="hero-actions">
-          <a href="#proyectos" class="btn-primary">ver proyectos -></a>
-          <a href="#contacto" class="btn-ghost">contáctame</a>
+          <a href="#proyectos" class="btn-primary" data-i18n="hero.ctaProjects">{es["hero.ctaProjects"]}</a>
+          <a href="#contacto" class="btn-ghost" data-i18n="hero.ctaContact">{es["hero.ctaContact"]}</a>
         </div>
         <div class="response-badge">
           <span class="available-dot"></span>
-          Respondo en menos de 24h · GMT-6
+          <span data-i18n="hero.response">{es["hero.response"]}</span>
         </div>
       </div>
 
       <aside
         class="hero-card reveal reveal-delay-1"
-        aria-label="Resumen técnico"
+        aria-label={es["hero.cardAria"]}
+        data-i18n-attr="aria-label:hero.cardAria"
       >
         <div class="hero-card-header">
           <img
             class="avatar-photo"
             src={avatarSrc}
-            alt="Foto de perfil de Juan Samayoa"
+            alt={es["hero.avatarAlt"]}
+            data-i18n-attr="alt:hero.avatarAlt"
             width={48}
             height={48}
             loading="eager"
@@ -69,7 +72,7 @@ const avatarSrc = optimizedCloudinary(
           />
           <div>
             <div class="hero-card-name">Juan Enrique Samayoa</div>
-            <div class="hero-card-role">QA AUTOMATION ENGINEER · GMT-6</div>
+            <div class="hero-card-role" data-i18n="hero.cardRole">{es["hero.cardRole"]}</div>
           </div>
         </div>
 
@@ -112,15 +115,15 @@ const avatarSrc = optimizedCloudinary(
         <div class="metrics">
           <div class="metric">
             <div class="metric-num">3+</div>
-            <div class="metric-label">años QA</div>
+            <div class="metric-label" data-i18n="hero.metricYears">{es["hero.metricYears"]}</div>
           </div>
           <div class="metric">
             <div class="metric-num">47+</div>
-            <div class="metric-label">tests auto</div>
+            <div class="metric-label" data-i18n="hero.metricTests">{es["hero.metricTests"]}</div>
           </div>
           <div class="metric">
             <div class="metric-num">GMT-6</div>
-            <div class="metric-label">timezone</div>
+            <div class="metric-label" data-i18n="hero.metricTimezone">{es["hero.metricTimezone"]}</div>
           </div>
         </div>
       </aside>

@@ -1,82 +1,160 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("i18n + OG + reading UX", () => {
-  test("language switcher toggles ES ↔ EN on the home page", async ({
+const STORAGE_KEY = "lang";
+
+test.describe("i18n instantáneo en / y OG", () => {
+  test("cambia ES ↔ EN en / sin recargar ni cambiar la URL, persiste y actualiza CV", async ({
     page,
   }) => {
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("lang", "es");
-
-    await page.getByRole("link", { name: /EN$/i }).click();
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page).toHaveURL(/\/en\/?$/);
-  });
-
-  test("/en/ home page renders with lang=\"en\" and links the English CV", async ({
-    page,
-  }) => {
-    await page.goto("/en/");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(
-      page.getByRole("link", { name: /cv/i }).last(),
-    ).toHaveAttribute("href", "/assets/cv/cv-juan-samayoa-en.pdf");
-  });
-
-  test("blog post renders a copy button inside each pre[data-copy-code]", async ({
-    page,
-  }) => {
-    const errors = [];
+    const errors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
     });
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(page.locator("html")).toHaveAttribute("data-lang", "es");
+    await expect(page.locator(".hero-desc")).toContainText("QA Engineer especializado");
+    await expect(page.locator(".nav-cta")).toHaveText("contacto ->");
+
+    await page.locator('.lang-picker-desktop [data-set-lang="en"]').click();
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("html")).toHaveAttribute("data-lang", "en");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator(".hero-desc")).toContainText("QA Engineer specialized");
+    await expect(page.locator(".hero-actions .btn-primary")).toHaveText("view projects ->");
+    await expect(page.locator(".nav-cta")).toHaveText("contact ->");
+    await expect(page.locator(".services-header h2")).toHaveText(
+      "QA specialties for product teams",
+    );
+    await expect(page.locator('.lang-picker-desktop [data-set-lang="en"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator('.lang-picker-desktop [data-set-lang="es"]')).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe("en");
+    await expect(page.locator("[data-cv-link]")).toHaveAttribute(
+      "href",
+      "/assets/cv/cv-juan-samayoa-en.pdf",
+    );
+    await expect(page.locator("h1")).toContainText("QA Automation Engineer");
+    const enDescription = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+    const enOgDescription = await page
+      .locator('meta[property="og:description"]')
+      .getAttribute("content");
+    expect(enDescription?.length ?? 999).toBeLessThanOrEqual(125);
+    expect(enOgDescription?.length ?? 999).toBeLessThanOrEqual(125);
+
+    await page.locator('.lang-picker-desktop [data-set-lang="es"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator(".hero-desc")).toContainText("QA Engineer especializado");
+    expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe("es");
+    await expect(page.locator("[data-cv-link]")).toHaveAttribute(
+      "href",
+      "/assets/cv/cv-juan-samayoa-es.pdf",
+    );
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    expect(errors, "console errors").toEqual([]);
+  });
+
+  test("en la primera visita usa navigator.language (en-US) y aplica inglés al instante", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      locale: "en-US",
+      viewport: { width: 1280, height: 800 },
+    });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    try {
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(page.locator("html")).toHaveAttribute("data-lang", "en");
+      await expect(page.locator(".hero-desc")).toContainText("QA Engineer specialized");
+      await expect(page.locator(".site-footer")).toContainText("Guatemala City");
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("las rutas /en/ y /en/blog/ ya no existen", async ({ request }) => {
+    expect((await request.get("/en/")).status()).toBe(404);
+    expect((await request.get("/en/blog/")).status()).toBe(404);
+  });
+
+  test("og:image y twitter:image usan URL absoluta y la imagen OG responde 200 image/png", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const ogImage = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+    const twitterImage = await page
+      .locator('meta[name="twitter:image"]')
+      .getAttribute("content");
+    expect(ogImage).toBe("https://juan-samayoa.is-a.dev/og-image.png");
+    expect(twitterImage).toBe("https://juan-samayoa.is-a.dev/og-image.png");
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+      "content",
+      "1200",
+    );
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+      "content",
+      "630",
+    );
+    expect(await page.locator('meta[property="og:image:alt"]').getAttribute("content")).toBeTruthy();
+    const description = await page
+      .locator('meta[property="og:description"]')
+      .getAttribute("content");
+    expect(description?.length ?? 999).toBeLessThanOrEqual(125);
+
+    const response = await request.get("/og-image.png");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("image/png");
+
+    const articleImage = await request.get("/og/arquitectura-portafolio-astro.png");
+    expect(articleImage.status()).toBe(200);
+    expect(articleImage.headers()["content-type"]).toContain("image/png");
+  });
+
+  test("el artículo traduce su interfaz al cambiar a EN sin recargar", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/blog/arquitectura-portafolio-astro/");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-
     await page.waitForSelector("pre[data-copy-code]", { timeout: 10000 });
 
-    const codeBlocks = page.locator("pre[data-copy-code]");
-    await expect(codeBlocks).toHaveCount(2);
-
-    const copyButtons = codeBlocks.locator(".copy-code");
+    const copyButtons = page.locator("pre[data-copy-code] .copy-code");
     await expect(copyButtons).toHaveCount(2);
-    await expect(copyButtons.first()).toBeVisible();
     await expect(copyButtons.first()).toHaveAttribute("aria-label", "Copiar código");
+    await expect(page.locator("a.back-to-blog")).toContainText("volver al blog");
 
-    expect(errors, "console errors").toEqual([]);
-  });
-
-  test("/en/blog post renders the copy button with EN aria-label", async ({
-    page,
-  }) => {
-    const errors = [];
-    page.on("console", (msg) => {
-      if (msg.type() === "error") errors.push(msg.text());
-    });
-
-    await page.goto("/en/blog/arquitectura-portafolio-astro/");
+    await page.locator(".lang-picker-desktop [data-set-lang=\"en\"]").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-
-    await page.waitForSelector("pre[data-copy-code]", { timeout: 10000 });
-
-    const codeBlocks = page.locator("pre[data-copy-code]");
-    await expect(codeBlocks).toHaveCount(2);
-
-    const copyButtons = codeBlocks.locator(".copy-code");
-    await expect(copyButtons).toHaveCount(2);
     await expect(copyButtons.first()).toHaveAttribute("aria-label", "Copy code");
-
+    await expect(page.locator("a.back-to-blog")).toContainText("back to blog");
+    await expect(page).toHaveURL(/\/blog\/arquitectura-portafolio-astro\/$/);
     expect(errors, "console errors").toEqual([]);
-  });
-
-  test("la imagen OG del artículo sin portada responde 200 image/png", async ({
-    request,
-  }) => {
-    const response = await request.get(
-      "/og/arquitectura-portafolio-astro.png",
-    );
-    expect(response.ok()).toBe(true);
-    expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toContain("image/png");
   });
 });

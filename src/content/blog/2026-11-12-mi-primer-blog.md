@@ -5,8 +5,8 @@ pubDate: 2026-11-12
 updatedDate: 2026-11-12
 tags:
   - Juan Samayoa
-  - Quien soy
-  - Datos no profesionales
+  - Quién soy
+  - Datos personales
 draft: false
 ---
 # Un poco sobre mí

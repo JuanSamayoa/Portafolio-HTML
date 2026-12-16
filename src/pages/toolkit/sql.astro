@@ -1,10 +1,10 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import { es, type I18nKey } from "../../data/i18n";
 import { personalInfo } from "../../data/personal";
 
-const title = "SQL Validation Playground | Juan Samayoa — QA Toolkit";
-const description =
-  "Ejemplos interactivos de consultas SQL para validación de datos: CTEs, subconsultas, window functions y más para QA.";
+const title = es["meta.toolkit.title"];
+const description = es["meta.toolkit.description"];
 const canonicalUrl = "https://juan-samayoa.is-a.dev/toolkit/sql";
 // Tarjeta social 1200x630 generada en prebuild (scripts/generate-og.mjs).
 const previewImage = "https://juan-samayoa.is-a.dev/og-image.png";
@@ -203,22 +203,28 @@ SELECT * FROM check_integridad;
 const allSqlCode = examples.map((ex) => ex.code).join("\n\n\n");
 ---
 
-<Layout {title} {description} {canonicalUrl} {previewImage} {schemaOrg} robots="noindex, follow">
+<Layout
+  {title}
+  {description}
+  {canonicalUrl}
+  {previewImage}
+  {schemaOrg}
+  robots="noindex, follow"
+  i18nTitleKey="meta.toolkit.title"
+  i18nDescriptionKey="meta.toolkit.description"
+>
   <section class="sql-hero">
     <div class="container">
-      <a href="/#toolkit" class="back-link">← volver al toolkit</a>
+      <a href="/#toolkit" class="back-link" data-i18n="sql.back">{es["sql.back"]}</a>
       <div class="sql-hero-content reveal">
-        <span class="section-tag">toolkit qa</span>
-        <h1 class="sql-title">SQL Validation Playground</h1>
-        <p class="sql-subtitle">
-          Colección de consultas SQL para validación de datos, CTEs,
-          subconsultas y window functions. Ideales para QA y testing de datos.
-        </p>
+        <span class="section-tag" data-i18n="sql.tag">{es["sql.tag"]}</span>
+        <h1 class="sql-title" data-i18n="sql.title">{es["sql.title"]}</h1>
+        <p class="sql-subtitle" data-i18n="sql.subtitle">{es["sql.subtitle"]}</p>
         <div class="sql-actions">
-          <button class="btn-primary download-all-btn">
-            descargar todo como .sql →
+          <button class="btn-primary download-all-btn" data-i18n="sql.downloadAll">
+            {es["sql.downloadAll"]}
           </button>
-          <span class="sql-stats">5 ejemplos · SQL Server / T-SQL</span>
+          <span class="sql-stats" data-i18n="sql.stats">{es["sql.stats"]}</span>
         </div>
       </div>
     </div>
@@ -232,16 +238,20 @@ const allSqlCode = examples.map((ex) => ex.code).join("\n\n\n");
             <div class="example-header">
               <span class="example-number">{String(i + 1).padStart(2, "0")}</span>
               <div>
-                <h2 class="example-title">{ex.title}</h2>
-                <p class="example-desc">{ex.description}</p>
+                <h2 class="example-title" data-i18n={`sql.example.${i}.title` as I18nKey}>
+                  {es[`sql.example.${i}.title` as I18nKey]}
+                </h2>
+                <p class="example-desc" data-i18n={`sql.example.${i}.desc` as I18nKey}>
+                  {es[`sql.example.${i}.desc` as I18nKey]}
+                </p>
               </div>
             </div>
 
             <div class="code-block-wrapper">
               <div class="code-bar">
                 <span class="code-lang">SQL</span>
-                <button class="copy-btn" data-copy={ex.id}>
-                  copiar →
+                <button class="copy-btn" data-copy={ex.id} data-i18n="sql.copy">
+                  {es["sql.copy"]}
                 </button>
               </div>
               <div class="code-block">
@@ -251,11 +261,11 @@ const allSqlCode = examples.map((ex) => ex.code).join("\n\n\n");
 
             <details class="result-preview">
               <summary>
-                <span>ver resultado de ejemplo →</span>
+                <span data-i18n="sql.showResult">{es["sql.showResult"]}</span>
               </summary>
               <div class="result-block">
                 <div class="code-bar">
-                  <span class="code-lang">resultado</span>
+                  <span class="code-lang" data-i18n="sql.resultLabel">{es["sql.resultLabel"]}</span>
                 </div>
                 <pre><code>{ex.resultPreview}</code></pre>
               </div>
@@ -265,12 +275,9 @@ const allSqlCode = examples.map((ex) => ex.code).join("\n\n\n");
       </div>
 
       <div class="sql-cta reveal">
-        <p>
-          Estas consultas son ejemplos prácticos para validación de datos en
-          QA. Adáptalos a tu esquema de base de datos y necesidades de negocio.
-        </p>
-        <button class="btn-primary download-all-btn">
-          descargar colección completa →
+        <p data-i18n="sql.cta">{es["sql.cta"]}</p>
+        <button class="btn-primary download-all-btn" data-i18n="sql.downloadCollection">
+          {es["sql.downloadCollection"]}
         </button>
       </div>
     </div>
@@ -288,6 +295,12 @@ const allSqlCode = examples.map((ex) => ex.code).join("\n\n\n");
 <script>
   const sqlData = document.getElementById("sql-all-data");
   const ALL_SQL = sqlData ? JSON.parse(sqlData.textContent!) : "";
+  const tr = (key: string, fallback: string) => {
+    const api = (
+      window as unknown as { __i18n?: { t: (k: string) => string } }
+    ).__i18n;
+    return api?.t(key) || fallback;
+  };
 
   // Copy to clipboard
   document.querySelectorAll<HTMLButtonElement>(".copy-btn").forEach((btn) => {
@@ -298,20 +311,35 @@ const allSqlCode = examples.map((ex) => ex.code).join("\n\n\n");
       if (!pre) return;
       const text = pre.textContent || "";
       navigator.clipboard.writeText(text).then(() => {
-        const orig = btn.textContent;
-        btn.textContent = "✓ copiado";
+        btn.textContent = tr("sql.copied", "✓ copiado");
         btn.classList.add("copied");
         setTimeout(() => {
-          btn.textContent = orig;
+          btn.textContent = tr("sql.copy", "copiar →");
           btn.classList.remove("copied");
         }, 2000);
       });
     });
   });
 
+  document.addEventListener("i18n:change", () => {
+    document.querySelectorAll<HTMLButtonElement>(".copy-btn").forEach((btn) => {
+      if (!btn.classList.contains("copied")) {
+        btn.textContent = tr("sql.copy", "copiar →");
+      }
+    });
+  });
+
   // Download all as .sql file
   function downloadSql() {
-    const header = `-- SQL Validation Queries para QA
+    const lang = (window as unknown as { __i18n?: { lang?: string } }).__i18n?.lang;
+    const header = lang === "en"
+      ? `-- SQL Validation Queries for QA
+-- Author: Juan Samayoa
+-- Date: ${new Date().toISOString().split("T")[0]}
+-- Database: SQL Server / T-SQL
+-- ============================================
+`
+      : `-- Consultas SQL de validación para QA
 -- Autor: Juan Samayoa
 -- Fecha: ${new Date().toISOString().split("T")[0]}
 -- Base de datos: SQL Server / T-SQL

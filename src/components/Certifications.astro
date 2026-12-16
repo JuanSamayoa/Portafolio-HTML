@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import { es, type I18nKey } from "../data/i18n";
 import {
   additionalCertifications,
   featuredCertifications,
@@ -9,87 +10,47 @@ import CertModal from "./CertModal.astro";
 
 const allCertificationsCount =
   featuredCertifications.length + additionalCertifications.length;
+const totalLabel = es["certs.total"].replace("{n}", String(allCertificationsCount));
+const additionalLabel = es["certs.additional"].replace(
+  "{n}",
+  String(additionalCertifications.length),
+);
 ---
 
 <section id="certificaciones">
   <div class="container">
-    <div class="section-tag">certificaciones</div>
+    <div class="section-tag" data-i18n="certs.tag">{es["certs.tag"]}</div>
     <div class="certs-header">
-      <h2 class="section-title">Formación continua</h2>
-      <p>
-        {allCertificationsCount} certificaciones en total, con las más
-        relevantes visibles primero.
+      <h2 class="section-title" data-i18n="certs.title">{es["certs.title"]}</h2>
+      <p data-i18n="certs.total" data-i18n-count={String(allCertificationsCount)}>
+        {totalLabel}
       </p>
     </div>
     <div class="certs-grid">
       {
-        featuredCertifications.map((certification, index) => (
-          <article class:list={["cert-card reveal", `reveal-delay-${(index % 4) + 1}`]}>
-            <div class="cert-image">
-              <Image
-                src={optimizedCloudinary(
-                  certification.image,
-                  "f_auto,q_auto,c_limit,w_600",
-                )}
-                alt={`Certificación ${certification.title}`}
-                width={400}
-                height={250}
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cert-content">
-              <div class="cert-issuer">{certification.issuer}</div>
-              <h3 class="cert-name">{certification.title}</h3>
-              <div class="cert-footer">
-                <div class="cert-year">{certification.date}</div>
-                {certification.link ? (
-                  <a
-                    href={certification.link}
-                    class="cert-verify"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    verificar ->
-                  </a>
-                ) : (
-                  <span class="cert-verify muted">sin link público</span>
-                )}
+        featuredCertifications.map((certification, index) => {
+          const titleKey = `certs.featured.${index}.title` as I18nKey;
+          const title = es[titleKey];
+          return (
+            <article class:list={["cert-card reveal", `reveal-delay-${(index % 4) + 1}`]}>
+              <div class="cert-image">
+                <Image
+                  src={optimizedCloudinary(
+                    certification.image,
+                    "f_auto,q_auto,c_limit,w_600",
+                  )}
+                  alt={`Certificación ${title}`}
+                  data-i18n-attr="alt:certs.alt"
+                  data-i18n-fill-key={titleKey}
+                  width={400}
+                  height={250}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-            </div>
-            <button
-              class="cert-card-trigger"
-              type="button"
-              aria-label={`Ver certificación: ${certification.title}`}
-            ></button>
-          </article>
-        ))
-      }
-    </div>
-
-    <details class="more-certs reveal">
-      <summary>
-        <span>ver más certificaciones</span>
-        <strong>{additionalCertifications.length} adicionales</strong>
-      </summary>
-      <div class="more-certs-grid">
-        {
-          additionalCertifications.map((certification) => (
-            <article class="mini-cert">
-              <Image
-                src={optimizedCloudinary(
-                  certification.image,
-                  "f_auto,q_auto,c_limit,w_400",
-                )}
-                alt={`Certificación ${certification.title}`}
-                width={200}
-                height={200}
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="mini-cert-body">
+              <div class="cert-content">
                 <div class="cert-issuer">{certification.issuer}</div>
-                <h3 class="mini-cert-name">{certification.title}</h3>
+                <h3 class="cert-name" data-i18n={titleKey}>{title}</h3>
                 <div class="cert-footer">
                   <div class="cert-year">{certification.date}</div>
                   {certification.link ? (
@@ -98,21 +59,89 @@ const allCertificationsCount =
                       class="cert-verify"
                       target="_blank"
                       rel="noreferrer"
+                      data-i18n="certs.verify"
                     >
-                      verificar ->
+                      {es["certs.verify"]}
                     </a>
                   ) : (
-                    <span class="cert-verify muted">sin link público</span>
+                    <span class="cert-verify muted" data-i18n="certs.noLink">
+                      {es["certs.noLink"]}
+                    </span>
                   )}
                 </div>
               </div>
               <button
-                class="mini-cert-trigger"
+                class="cert-card-trigger"
                 type="button"
-                aria-label={`Ver certificación: ${certification.title}`}
+                aria-label={es["certs.viewAria"].replace("{title}", title)}
+                data-i18n-attr="aria-label:certs.viewAria"
+                data-i18n-fill-key={titleKey}
               ></button>
             </article>
-          ))
+          );
+        })
+      }
+    </div>
+
+    <details class="more-certs reveal">
+      <summary>
+        <span data-i18n="certs.moreSummary">{es["certs.moreSummary"]}</span>
+        <strong data-i18n="certs.additional" data-i18n-count={String(additionalCertifications.length)}>
+          {additionalLabel}
+        </strong>
+      </summary>
+      <div class="more-certs-grid">
+        {
+          additionalCertifications.map((certification, index) => {
+            const titleKey = `certs.additional.${index}.title` as I18nKey;
+            const title = es[titleKey];
+            return (
+              <article class="mini-cert">
+                <Image
+                  src={optimizedCloudinary(
+                    certification.image,
+                    "f_auto,q_auto,c_limit,w_400",
+                  )}
+                  alt={`Certificación ${title}`}
+                  data-i18n-attr="alt:certs.alt"
+                  data-i18n-fill-key={titleKey}
+                  width={200}
+                  height={200}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="mini-cert-body">
+                  <div class="cert-issuer">{certification.issuer}</div>
+                  <h3 class="mini-cert-name" data-i18n={titleKey}>{title}</h3>
+                  <div class="cert-footer">
+                    <div class="cert-year">{certification.date}</div>
+                    {certification.link ? (
+                      <a
+                        href={certification.link}
+                        class="cert-verify"
+                        target="_blank"
+                        rel="noreferrer"
+                        data-i18n="certs.verify"
+                      >
+                        {es["certs.verify"]}
+                      </a>
+                    ) : (
+                      <span class="cert-verify muted" data-i18n="certs.noLink">
+                        {es["certs.noLink"]}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <button
+                  class="mini-cert-trigger"
+                  type="button"
+                  aria-label={es["certs.viewAria"].replace("{title}", title)}
+                  data-i18n-attr="aria-label:certs.viewAria"
+                  data-i18n-fill-key={titleKey}
+                ></button>
+              </article>
+            );
+          })
         }
       </div>
     </details>

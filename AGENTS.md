@@ -31,6 +31,6 @@ Guías por herramienta: [`agents/CLAUDE.md`](./.ai/agents/CLAUDE.md), [`agents/C
 
 Lista canónica de comandos, archivos que no se modifican, validaciones obligatorias, criterios de parada y formato de reporte: [`agents/AGENTS.md`](./.ai/agents/AGENTS.md).
 
-La suite tiene 47 pruebas E2E (Playwright), 6 pruebas Node de referencias y 8 de artefactos `dist/` (XML, rutas, metadatos, imágenes OG 1200×630 y wrapping de títulos); `pnpm ai:check` agrupa auditoría, `astro check`, `tsc --noEmit`, prebuild OG, build, referencias locales, artefactos y E2E. Es la única barrera de aceptación y es bloqueante en CI.
+La suite tiene 47 pruebas E2E (Playwright), 6 pruebas Node de referencias y 8 de artefactos `dist/` (XML, rutas, metadatos, descripciones ≤120 caracteres, imágenes OG 1200×630 en `dist/client` y wrapping de títulos); `pnpm ai:check` agrupa auditoría, `astro check`, `tsc --noEmit`, build + generación OG postbuild, referencias locales, artefactos y E2E. Es la única barrera de aceptación y es bloqueante en CI. El i18n ES ↔ EN es instantáneo en cliente sobre `/` (sin rutas `/en/`), con diccionario tipado en `src/data/i18n.ts`.
 
 **Mensajes de commit:** prohibido incluir firmas, pies de página o trailers de coautoría de herramientas IA (como "Generated with..." o "Co-Authored-By: ..."). Ver [`.ai/agents/AGENTS.md`](./.ai/agents/AGENTS.md#mensajes-de-commit).

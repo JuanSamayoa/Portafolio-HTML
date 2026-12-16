@@ -11,33 +11,18 @@ export const GET: APIRoute = async ({ site }) => {
 
   const staticPaths = [
     { url: `${base}/`, changefreq: "weekly", priority: 1 },
-    { url: `${base}/en/`, changefreq: "weekly", priority: 0.9 },
     { url: `${base}/blog/`, changefreq: "daily", priority: 0.8 },
-    { url: `${base}/en/blog/`, changefreq: "daily", priority: 0.8 },
   ];
 
   const postEntries: Array<{
     url: string;
     changefreq: string;
     priority: number;
-  }> = [];
-
-  for (const post of posts) {
-    const esUrl = `${base}/blog/${post.id}/`;
-    const enUrl = `${base}/en/blog/${post.id}/`;
-
-    postEntries.push({
-      url: esUrl,
-      changefreq: "monthly" as const,
-      priority: 0.7,
-    });
-
-    postEntries.push({
-      url: enUrl,
-      changefreq: "monthly" as const,
-      priority: 0.7,
-    });
-  }
+  }> = posts.map((post) => ({
+    url: `${base}/blog/${post.id}/`,
+    changefreq: "monthly",
+    priority: 0.7,
+  }));
 
   const allPaths = [...staticPaths, ...postEntries];
 

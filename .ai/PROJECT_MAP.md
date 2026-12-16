@@ -34,14 +34,14 @@ Portafolio-HTML/
 │   ├── _headers                      # CSP, HSTS y caché para hosts compatibles
 │   ├── apple-touch-icon.png          # 180×180
 │   ├── favicon.ico                   # 256×256
-│   ├── og/                           # Generado por prebuild (ignorado en git)
-│   ├── og-image.png                  # Generado por prebuild: tarjeta general ES (ignorado)
-│   ├── og-image-en.png               # Generado por prebuild: tarjeta general EN (ignorado)
+│   ├── og/                           # Generado por postbuild (ignorado en git)
+│   ├── og-image.png                  # Generado por postbuild: tarjeta general ES (ignorado)
+│   ├── og-image-en.png               # Generado por postbuild: tarjeta general EN (ignorado)
 │   ├── robots.txt                    # Reglas + bloqueo de crawlers de IA + sitemap
 │   ├── security.txt                  # RFC 9116 en raíz
 │   └── site.webmanifest              # Único manifest PWA enlazado por el Layout
 ├── scripts/
-│   └── generate-og.mjs               # Prebuild: genera og-image*.png y og/<slug>.png con sharp
+│   └── generate-og.mjs               # Postbuild: genera og-image*.png y og/<slug>.png en dist/client y public
 ├── src/
 │   ├── assets/
 │   │   └── og/portrait.jpg           # Retrato cacheado 560×560 para tarjetas OG
@@ -63,23 +63,19 @@ Portafolio-HTML/
 │   │   └── blog/                     # 2 artículos publicados
 │   ├── data/
 │   │   ├── certifications.ts         # 22 certificaciones + vistas derivadas
+│   │   ├── i18n.ts                   # Diccionario tipado ES/EN y helper t()
 │   │   ├── personal.ts               # Datos personales, redes, CVs
 │   │   └── projects.ts               # 5 proyectos
 │   ├── layouts/
 │   │   └── Layout.astro              # Head SEO/seguridad/RSS + nav + footer + scripts
 │   ├── pages/
 │   │   ├── 404.astro                 # Página de error (noindex)
-│   │   ├── index.astro               # Home ES: 12 secciones
+│   │   ├── index.astro               # Home única: 12 secciones (ES estático, EN instantáneo)
 │   │   ├── blog/
-│   │   │   ├── index.astro           # Índice del blog ES
-│   │   │   └── [slug].astro          # Artículo ES con Article y pie de acciones
-│   │   ├── en/
-│   │   │   ├── index.astro           # Home EN (portada)
-│   │   │   └── blog/
-│   │   │       ├── index.astro       # Índice del blog EN
-│   │   │       └── [slug].astro      # Artículo EN
+│   │   │   ├── index.astro           # Índice del blog
+│   │   │   └── [slug].astro          # Artículo con Article y pie de acciones
 │   │   ├── rss.xml.ts                # Feed RSS desde la colección
-│   │   ├── sitemap.xml.ts            # Sitemap ES/EN desde la colección
+│   │   ├── sitemap.xml.ts            # Sitemap desde la colección
 │   │   ├── thanks.astro              # Confirmación de formulario
 │   │   └── toolkit/
 │   │       └── sql.astro             # SQL Validation Playground (5 ejemplos)
@@ -98,7 +94,7 @@ Portafolio-HTML/
 │   ├── phase2.spec.ts                # Foco, no-JS, movimiento reducido
 │   ├── phase3.spec.ts                # Hero, anclas absolutas, menú en rutas auxiliares
 │   ├── blog.spec.ts                  # Blog, artículo, sitemap, RSS
-│   └── i18n-og.spec.ts               # Idiomas, OG por artículo y copiado de código
+│   └── i18n-og.spec.ts               # Cambio instantáneo ES ↔ EN, OG, CV y copiado de código
 ├── tools/
 │   └── check-local-references.mjs    # Verifica referencias locales del HTML en dist/client
 ├── .gitignore
@@ -123,12 +119,12 @@ Portafolio-HTML/
 | `.ai/` | Fuente de verdad documental para agentes | Sí | No |
 | `.github/` | Workflows (+ Dependabot) y configuración de CI | Sí | No |
 | `public/` | Assets estáticos y archivos de control del hosting | Sí | Sí, copiados a la raíz |
-| `public/og/`, `public/og-image*.png` | PNG OG generados en prebuild (por artículo y generales ES/EN) | No (`.gitignore`) | Sí, vía build |
+| `public/og/`, `public/og-image*.png` | PNG OG generados en postbuild (por artículo y generales ES/EN) | No (`.gitignore`) | Sí, vía build |
 | `src/assets/og/portrait.jpg` | Retrato cacheado para las tarjetas OG; permite builds offline | Sí | No |
-| `scripts/` | Generador OG ejecutado antes de `astro build` | Sí | No |
+| `scripts/` | Generador OG ejecutado después de `astro build` y escrito también en `dist/client/` | Sí | No |
 | `src/components/` | Presentación por sección, sin lógica de negocio | Sí | Compilado |
 | `src/content/blog/` | Artículos Markdown de la colección | Sí | Genera HTML |
-| `src/data/` | Contenido estructurado y tipado | Sí | Compilado |
+| `src/data/` | Contenido estructurado, tipado y diccionario i18n ES/EN | Sí | Compilado |
 | `src/layouts/` | Shell HTML, SEO, seguridad y comportamiento global | Sí | Compilado |
 | `src/pages/` | Routing por archivos y endpoints | Sí | Genera HTML/XML |
 | `src/styles/` | Sistema visual único | Sí | CSS con hash |
@@ -146,15 +142,12 @@ Portafolio-HTML/
 ```mermaid
 flowchart TD
     IDX["pages/index.astro"] --> LAY["layouts/Layout.astro"]
-    ENIDX["pages/en/index.astro"] --> LAY
     THX["pages/thanks.astro"] --> LAY
     NF["pages/404.astro"] --> LAY
     SQL["pages/toolkit/sql.astro"] --> LAY
     SQL --> PER
     BIDX["pages/blog/index.astro"] --> LAY
     BSLUG["pages/blog/[slug].astro"] --> LAY
-    ENBIDX["pages/en/blog/index.astro"] --> LAY
-    ENBSLUG["pages/en/blog/[slug].astro"] --> LAY
     SITEMAP["pages/sitemap.xml.ts"] --> COL
     RSS["pages/rss.xml.ts"] --> COL
     OG["scripts/generate-og.mjs"] --> COL
@@ -164,11 +157,8 @@ flowchart TD
     IDX --> HERO & IMP & SRV & CAS & ABT & EXP & PRJ & SKL & TKL & FAQ & CERT & CON
     BIDX --> COL
     BSLUG --> COL
-    ENBIDX --> COL
-    ENBSLUG --> COL
     BIDX --> CLD["utils/cloudinary.ts"]
     BSLUG --> CLD
-    ENBSLUG --> CLD
 
     HERO --> PER
     CON --> PER
@@ -183,6 +173,8 @@ flowchart TD
     PRJD --> TYPES
     CERTS --> TYPES
 
+    LAY --> I18N["data/i18n.ts"]
+    COMP_I18N["components/*"] --> I18N
     LAY --> CSS["styles/global.css"]
 ```
 
@@ -192,7 +184,7 @@ flowchart TD
 |---|---|---|
 | Runtime npm | `astro`, `@astrojs/rss` | Producción |
 | Dev npm | `@astrojs/check`, `@astrojs/cloudflare`, `@playwright/test`, `@tailwindcss/postcss`, `@tailwindcss/vite`, `@types/node`, `gray-matter`, `postcss`, `sharp`, `tailwindcss`, `typescript` | Compilación, tipos, OG, CSS y pruebas |
-| Runtime navegador | APIs nativas | `IntersectionObserver`, `requestAnimationFrame`, `navigator.clipboard`, `Blob`, `<dialog>`, `<details>` |
+| Runtime navegador | APIs nativas | `IntersectionObserver`, `requestAnimationFrame`, `navigator.clipboard`, `Blob`, `<dialog>`, `<details>`, `localStorage` (idioma) e `Intl.DateTimeFormat` (fechas ES/EN) |
 | Externas | Cloudinary, Google Fonts, FormSubmit, GitHub Pages, Pages CMS | Sin fallback local para imágenes de contenido; el retrato OG está cacheado en el repo |
 
 ## Componentes críticos
@@ -204,9 +196,10 @@ flowchart TD
 | `src/styles/global.css` | Alta | Todo el diseño de las secciones; un error afecta a todas las rutas |
 | `src/data/personal.ts` | Alta | Contacto, redes, foto y CVs; alimenta también `security.txt` conceptualmente |
 | `src/components/Contact.astro` | Alta | Único formulario y canal principal de conversión |
+| `src/data/i18n.ts` | Alta | Diccionario tipado ES/EN: cualquier clave desalineada rompe `astro check` o deja texto sin traducir |
 | `src/content.config.ts` + `.pages.yml` | Alta | Contrato del blog: un campo desalineado rompe la publicación |
-| `src/pages/blog/[slug].astro` + `en/blog/[slug].astro` | Alta | Render de artículos, `Article`, portada y metadatos |
-| `scripts/generate-og.mjs` | Media-alta | Genera 2 tarjetas generales ES/EN y una por artículo con retrato cacheado y wrapping dinámico antes del build |
+| `src/pages/blog/[slug].astro` | Alta | Render de artículos, `Article`, portada y metadatos |
+| `scripts/generate-og.mjs` | Media-alta | Genera 2 tarjetas generales ES/EN y una por artículo con retrato cacheado, CTA y wrapping dinámico después del build y las escribe en `dist/client/` |
 | `src/components/Certifications.astro` + `CertModal.astro` | Media-alta | Acoplamiento por `CustomEvent("open-cert-modal")`; accesibilidad por teclado |
 | `astro.config.mjs` | Media | `site`, `base`, hashes de assets y adapter estático |
 | `public/_headers`, `public/site.webmanifest`, `public/robots.txt` | Media | Seguridad, manifest y rastreo; fáciles de desincronizar |
@@ -216,12 +209,12 @@ flowchart TD
 
 | Referencia | Origen | Estado |
 |---|---|---|
-| `/og-image.png` | `index.astro`, `blog/index.astro`, `thanks.astro`, `404.astro`, `toolkit/sql.astro`, pruebas | Generado en prebuild en `public/og-image.png` (ignorado) |
-| `/og-image-en.png` | `en/index.astro`, `en/blog/index.astro`, pruebas | Generado en prebuild en `public/og-image-en.png` (ignorado) |
-| `/og/<slug>.png` | `scripts/generate-og.mjs`, páginas de blog ES/EN | Generado en `public/og/` (ignorado) |
+| `/og-image.png` | `index.astro`, `blog/index.astro`, `thanks.astro`, `404.astro`, `toolkit/sql.astro`, pruebas | Generado en postbuild en `dist/client/og-image.png` y `public/og-image.png` (ignorados) |
+| `/og-image-en.png` | `index.astro` (cambio a inglés en cliente), pruebas | Generado en postbuild en `dist/client/og-image-en.png` y `public/og-image-en.png` (ignorados) |
+| `/og/<slug>.png` | `scripts/generate-og.mjs`, `blog/[slug].astro` | Generado en `dist/client/og/` y `public/og/` (ignorados) |
 | `/rss.xml` | autodiscovery en `Layout.astro` | Generado por `rss.xml.ts` |
 | `/sitemap.xml` | `public/robots.txt` | Generado por `sitemap.xml.ts` |
-| `public/og/`, `public/og-image*.png` | `scripts/generate-og.mjs` | Generados y copiados a la raíz de `dist/client/` |
+| `dist/client/og/`, `dist/client/og-image*.png` | `scripts/generate-og.mjs` | Escritos directamente en `dist/client/` antes de `upload-pages-artifact` |
 | `public/sw.js`, `public/manifest.json` | — | Eliminados en la limpieza de Fase 1 |
 | `.github/dependabot.yml` | configuración de Dependabot | Grupos semanales github-actions + npm |
 
@@ -237,15 +230,16 @@ flowchart TD
 
 - Cadena de import típica: `pages/index.astro` → `components/Projects.astro` → `data/projects.ts` → `types/portfolio.ts`.
 - Un proyecto nuevo se añade solo en `src/data/projects.ts`; `Projects.astro` lo renderiza sin cambios.
-- Un artículo nuevo se añade solo en `src/content/blog`; índice (ES/EN), sitemap, RSS y OG lo recogen en el build.
-- `scripts/generate-og.mjs` se versiona y se ejecuta en `pnpm build` usando `src/assets/og/portrait.jpg`; `public/og/` y `public/og-image*.png` se ignoran.
+- Un artículo nuevo se añade solo en `src/content/blog`; índice, sitemap, RSS y OG lo recogen en el build.
+- `scripts/generate-og.mjs` se versiona y se ejecuta al final de `pnpm build` usando `src/assets/og/portrait.jpg`; escribe en `dist/client/` y `public/`, ignorados en git.
+- Un texto nuevo de interfaz se añade a `src/data/i18n.ts` (ES y EN) y se marca en el markup con `data-i18n` o `data-i18n-attr`.
 
 ## Riesgos conocidos
 
 - `src/pages/toolkit/sql.astro` concentra datos, SEO, markup, comportamiento y estilos, y es el archivo con mayor coste de mantenimiento.
 - `global.css` es un único punto de fallo visual para todo el sitio.
 - `Layout.astro` mezcla SEO, seguridad, navegación y comportamiento; tocarlo tiene efecto transversal.
-- Las tarjetas de artículo son compartidas entre la versión ES y EN (mismo slug); si se traducen títulos conviene generar tarjetas por idioma.
+- El diccionario i18n debe mantenerse sincronizado con el HTML estático en español; `pnpm check` valida las claves tipadas, y las pruebas E2E validan textos clave ES/EN.
 
 ## Recomendaciones futuras
 

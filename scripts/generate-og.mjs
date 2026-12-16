@@ -10,7 +10,8 @@ const CONTENT_DIR = path.join(PROJECT_ROOT, "src/content/blog");
 const PERSONAL_FILE = path.join(PROJECT_ROOT, "src/data/personal.ts");
 const PORTRAIT_CACHE = path.join(PROJECT_ROOT, "src/assets/og/portrait.jpg");
 const PUBLIC_DIR = path.join(PROJECT_ROOT, "public");
-const POSTS_OG_DIR = path.join(PUBLIC_DIR, "og");
+const DIST_CLIENT_DIR = path.join(PROJECT_ROOT, "dist", "client");
+const OUTPUT_DIRS = [PUBLIC_DIR, DIST_CLIENT_DIR];
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -40,6 +41,7 @@ const HOME_COPY = {
     role: "QA Automation Engineer",
     tagline: ["Calidad automatizada,", "entregas sin regresiones"],
     stack: "PLAYWRIGHT · JAVA · PYTHON · SQL",
+    cta: "HABLEMOS DE QA →",
     output: "og-image.png",
   },
   en: {
@@ -47,6 +49,7 @@ const HOME_COPY = {
     role: "QA Automation Engineer",
     tagline: ["Automated quality,", "zero-regression releases"],
     stack: "PLAYWRIGHT · JAVA · PYTHON · SQL",
+    cta: "LET'S TALK QA →",
     output: "og-image-en.png",
   },
 };
@@ -216,6 +219,10 @@ function createHomeSvg(lang, portraitDataUri) {
   );
 
   const portrait = { cx: 956, cy: 286, r: 142 };
+  const ctaWidth = Math.min(
+    300,
+    Math.ceil(estimateWidth(copy.cta, 15, 600, true) + 44),
+  );
 
   const taglineSvg = copy.tagline
     .map(
@@ -251,6 +258,11 @@ function createHomeSvg(lang, portraitDataUri) {
     <image xlink:href="${portraitDataUri}" x="${-portrait.r}" y="${-portrait.r}" width="${portrait.r * 2}" height="${portrait.r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#homePortraitClip)" />
     <circle cx="0" cy="0" r="${portrait.r}" fill="none" stroke="${COLORS.teal}" stroke-width="4" />
     <circle cx="0" cy="0" r="${portrait.r + 14}" fill="none" stroke="${COLORS.teal}" stroke-opacity="0.35" stroke-width="1.5" />
+  </g>
+
+  <g transform="translate(${portrait.cx} 492)">
+    <rect x="${-ctaWidth / 2}" y="-20" width="${ctaWidth}" height="40" rx="20" fill="${COLORS.teal}" />
+    <text x="0" y="5" text-anchor="middle" font-family="${FONTS.mono}" font-size="15" font-weight="600" letter-spacing="0.6" fill="${COLORS.bgTop}">${escapeXml(copy.cta)}</text>
   </g>
 </svg>`;
 }
@@ -370,41 +382,50 @@ async function readPublishedPosts() {
   return posts;
 }
 
-async function writePng(filePath, svg) {
-  const png = await sharp(Buffer.from(svg, "utf8")).png({ compressionLevel: 9 }).toBuffer();
-  await fs.writeFile(filePath, png);
+async function writePngToAllTargets(relativePath, svg) {
+  const png = await sharp(Buffer.from(svg, "utf8"))
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  for (const root of OUTPUT_DIRS) {
+    const filePath = path.join(root, relativePath);
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
+    await fs.writeFile(filePath, png);
+  }
 }
 
 async function main() {
   const portrait = await loadPortrait();
   const portraitDataUri = `data:image/jpeg;base64,${portrait.toString("base64")}`;
 
-  await fs.mkdir(POSTS_OG_DIR, { recursive: true });
+  for (const root of OUTPUT_DIRS) {
+    await fs.mkdir(path.join(root, "og"), { recursive: true });
+  }
 
   for (const [lang, copy] of Object.entries(HOME_COPY)) {
     const svg = createHomeSvg(lang, portraitDataUri);
-    const outPath = path.join(PUBLIC_DIR, copy.output);
-    await writePng(outPath, svg);
-    console.log(`OG general (${lang}): ${path.relative(PROJECT_ROOT, outPath)}`);
+    await writePngToAllTargets(copy.output, svg);
+    console.log(`OG general (${lang}): ${copy.output}`);
   }
 
   const posts = await readPublishedPosts();
   const keep = new Set(posts.map((post) => `${post.slug}.png`));
-  for (const existing of await fs.readdir(POSTS_OG_DIR)) {
-    if (existing.endsWith(".png") && !keep.has(existing)) {
-      await fs.unlink(path.join(POSTS_OG_DIR, existing));
+  for (const root of OUTPUT_DIRS) {
+    const ogDir = path.join(root, "og");
+    for (const existing of await fs.readdir(ogDir)) {
+      if (existing.endsWith(".png") && !keep.has(existing)) {
+        await fs.unlink(path.join(ogDir, existing));
+      }
     }
   }
 
   for (const post of posts) {
     const svg = createPostSvg(post, portraitDataUri);
-    const outPath = path.join(POSTS_OG_DIR, `${post.slug}.png`);
-    await writePng(outPath, svg);
-    console.log(`OG artículo: ${path.relative(PROJECT_ROOT, outPath)}`);
+    await writePngToAllTargets(path.join("og", `${post.slug}.png`), svg);
+    console.log(`OG artículo: ${path.join("og", `${post.slug}.png`)}`);
   }
 
   console.log(
-    `OG listas: ${Object.keys(HOME_COPY).length} generales + ${posts.length} artículos (${WIDTH}×${HEIGHT}).`,
+    `OG listas: ${Object.keys(HOME_COPY).length} generales + ${posts.length} artículos (${WIDTH}×${HEIGHT}) en public/ y dist/client/.`,
   );
 }
 

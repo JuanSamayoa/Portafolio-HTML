@@ -78,7 +78,7 @@ const title = "Juan Samayoa | QA Automation Engineer";
 
 ## Contenido
 
-- Español para texto visible; inglés para nombres de tecnología, siglas y términos técnicos.
+- Español para el HTML estático por defecto; los textos visibles se centralizan en `src/data/i18n.ts` con claves ES/EN y atributos `data-i18n` / `data-i18n-attr`. Inglés para nombres de tecnología, siglas y términos técnicos.
 - CTAs y etiquetas en minúsculas con flecha `->` (`ver código ->`, `descargar CV (EN) ->`).
 - Sin emojis en contenido editorial nuevo salvo los iconos ya usados en Toolkit.
 - Fechas en formato legible en español (`marzo 2026 -> actualmente`) o año (`2025`); en el blog, `Intl.DateTimeFormat("es-GT")`.
@@ -114,7 +114,7 @@ const title = "Juan Samayoa | QA Automation Engineer";
 
 ## Definición de terminado
 
-1. **Gate obligatorio:** `pnpm ai:check` ejecutado tras la última modificación y con exit code `0` (audit, `astro check`, `tsc --noEmit`, prebuild OG, build, referencias, `test:links`, `test:artifacts` y `test:e2e`).
+1. **Gate obligatorio:** `pnpm ai:check` ejecutado tras la última modificación y con exit code `0` (audit, `astro check`, `tsc --noEmit`, build + OG postbuild en `dist/client`, referencias, `test:links`, `test:artifacts` y `test:e2e`).
 2. Sin errores, warnings ni hints en `astro check`; build correcto en `dist/client`.
 3. Diff revisado: sin archivos generados versionados, sin cambios colaterales, sin secretos.
 4. Documentación actualizada en `.ai/` si cambió una decisión o un invariante.

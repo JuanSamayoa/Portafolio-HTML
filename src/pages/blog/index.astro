@@ -1,15 +1,15 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
+import { es } from "../../data/i18n";
 
 const posts = await getCollection(
   "blog",
   ({ data }) => data.draft !== true,
 );
 
-const title = "Blog";
-const description =
-  "Notas técnicas sobre arquitectura, automatización y las decisiones que sobreviven a las mediciones.";
+const title = es["meta.blog.title"];
+const description = es["meta.blog.description"];
 const canonicalUrl = "/blog/";
 const siteBase = (Astro.site?.href ?? "https://juan-samayoa.is-a.dev/").replace(/\/+$/, "");
 const previewImage = `${siteBase}/og-image.png`;
@@ -17,8 +17,7 @@ const schemaOrg = {
   "@context": "https://schema.org",
   "@type": "Blog",
   name: "Blog",
-  description:
-    "Notas técnicas sobre arquitectura, automatización y las decisiones que sobreviven a las mediciones.",
+  description,
   url: "https://juan-samayoa.is-a.dev/blog/",
   publisher: {
     "@type": "Organization",
@@ -44,10 +43,16 @@ const ogImageHeight = 630;
   {ogImageHeight}
   {schemaOrg}
   {robots}
+  i18nTitleKey="meta.blog.title"
+  i18nDescriptionKey="meta.blog.description"
 >
-  <nav class="nav-section" aria-label="Breadcrumb">
+  <nav
+    class="nav-section"
+    aria-label={es["blog.breadcrumbAria"]}
+    data-i18n-attr="aria-label:blog.breadcrumbAria"
+  >
     <ol class="breadcrumb">
-      <li><a href="/">Inicio</a></li>
+      <li><a href="/" data-i18n="blog.breadcrumbHome">{es["blog.breadcrumbHome"]}</a></li>
       <li class="separator" aria-hidden="true">/</li>
       <li>
         <a href="/blog/" aria-current="page">Blog</a>
@@ -56,15 +61,24 @@ const ogImageHeight = 630;
   </nav>
 
   <header class="page-header">
-    <span class="page-kicker">Notas técnicas</span>
-    <h1 class="page-header-title">{title}</h1>
-    <p class="page-header-description">{description}</p>
-    <p class="blog-counter" aria-live="polite">
-      {posts.length} {posts.length === 1 ? "artículo" : "artículos"}
+    <span class="page-kicker" data-i18n="blog.kicker">{es["blog.kicker"]}</span>
+    <h1 class="page-header-title" data-i18n="blog.title">{es["blog.title"]}</h1>
+    <p class="page-header-description" data-i18n="blog.description">{es["blog.description"]}</p>
+    <p
+      class="blog-counter"
+      aria-live="polite"
+      data-i18n="blog.counter"
+      data-i18n-count={String(posts.length)}
+    >
+      {es["blog.counter"].replace("{n}", String(posts.length))}
     </p>
   </header>
 
-  <section class="articles-section" aria-label="Artículos">
+  <section
+    class="articles-section"
+    aria-label={es["blog.articlesAria"]}
+    data-i18n-attr="aria-label:blog.articlesAria"
+  >
     <div class="articles-grid">
       {posts
         .sort(
@@ -88,11 +102,13 @@ const ogImageHeight = 630;
                 <time
                   class="post-card-date"
                   datetime={post.data.pubDate.toISOString()}
+                  data-date="short"
                 >
                   {post.data.pubDate.toLocaleDateString("es-GT", {
                     day: "numeric",
                     month: "short",
                     year: "numeric",
+                    timeZone: "UTC",
                   })}
                 </time>
               </header>
@@ -105,8 +121,12 @@ const ogImageHeight = 630;
                     <span class="post-tag">{tag}</span>
                   ))}
                 </span>
-                <span class="post-card-read">
-                  {minutes} min de lectura
+                <span
+                  class="post-card-read"
+                  data-i18n="blog.readTime"
+                  data-i18n-count={String(minutes)}
+                >
+                  {es["blog.readTime"].replace("{n}", String(minutes))}
                 </span>
               </div>
             </article>
@@ -115,13 +135,6 @@ const ogImageHeight = 630;
     </div>
   </section>
 </Layout>
-
-<script>
-  (function () {
-    const html = document.documentElement;
-    if (html) html.setAttribute("lang", "es");
-  })();
-</script>
 
 <style>
   .nav-section {

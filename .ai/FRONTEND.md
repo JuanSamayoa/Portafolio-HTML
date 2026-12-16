@@ -109,7 +109,7 @@ Reglas:
 - `loading="lazy"` en todo excepto la foto del hero (`eager`, `decoding="async"`).
 - El CSS aplica `object-fit: cover` y `transform: scale()` al hover.
 
-El build conserva la URL de Cloudinary transformada para las imágenes de contenido y no emite archivos procesados en `dist/client/assets/`. Las tarjetas OG se generan en prebuild con `sharp` (`scripts/generate-og.mjs`) y se sirven localmente. Si Cloudinary falla en runtime, las imágenes de contenido no cargan; no hay fallback local.
+El build conserva la URL de Cloudinary transformada para las imágenes de contenido y no emite archivos procesados en `dist/client/assets/`. Las tarjetas OG se generan en postbuild con `sharp` directamente en `dist/client/` (`scripts/generate-og.mjs`) y se sirven localmente. Si Cloudinary falla en runtime, las imágenes de contenido no cargan; no hay fallback local.
 
 ## CSS
 

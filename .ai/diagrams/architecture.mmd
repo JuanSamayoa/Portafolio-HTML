@@ -1,22 +1,23 @@
 flowchart TD
     subgraph BUILD["Build — pnpm build"]
         CFG["astro.config.mjs<br/>site · base · output static · adapter Cloudflare static"]
-        OG["scripts/generate-og.mjs<br/>og-image*.png · og/&lt;slug&gt;.png (sharp)"]
-        PAGES["src/pages<br/>index · en/index · blog · en/blog · [slug] · thanks · 404 · toolkit/sql · sitemap.xml · rss.xml"]
-        LAYOUT["src/layouts/Layout.astro<br/>SEO · CSP · hreflang · nav · footer · scripts"]
+        OG["scripts/generate-og.mjs<br/>postbuild: dist/client/og-image*.png · og/&lt;slug&gt;.png (sharp)"]
+        PAGES["src/pages<br/>index · blog · [slug] · thanks · 404 · toolkit/sql · sitemap.xml · rss.xml"]
+        LAYOUT["src/layouts/Layout.astro<br/>SEO · CSP · i18n cliente · nav · footer · scripts"]
         COMP["src/components<br/>13 componentes de sección"]
-        DATA["src/data<br/>personal · projects · certifications"]
+        DATA["src/data<br/>personal · projects · certifications · i18n"]
         CONTENT["src/content/blog<br/>2 artículos Markdown"]
         CONFIG["src/content.config.ts<br/>esquema zod"]
         UTILS["src/utils/cloudinary.ts<br/>f_auto,q_auto"]
         TYPES["src/types/portfolio.ts<br/>contratos"]
         CSS["src/styles/global.css<br/>tokens y reglas"]
-        DIST["dist/client<br/>11 HTML · sitemap.xml · rss.xml · 2 OG generales + 1 por artículo · CSS y JS con hash"]
+        DIST["dist/client<br/>7 HTML · sitemap.xml · rss.xml · 2 OG generales + 1 por artículo · CSS y JS con hash"]
         PORTRAIT["src/assets/og/portrait.jpg<br/>retrato cacheado 560×560"]
     end
 
     subgraph RUNTIME["Runtime — navegador"]
         NAV["Nav activa + reveal<br/>IntersectionObserver"]
+        I18N["Cambio instantáneo ES ↔ EN<br/>localStorage · navigator.language · data-i18n"]
         MODAL["Modal de certificaciones<br/>dialog + CustomEvent"]
         SQLUI["Copiar y descargar SQL<br/>clipboard + Blob"]
         FORM["Formulario de contacto"]
@@ -31,14 +32,15 @@ flowchart TD
     end
 
     CFG --> PAGES
-    OG --> DIST
-    PORTRAIT --> OG
     PAGES --> LAYOUT
     LAYOUT --> DIST
     PAGES --> COMP --> DIST
     PAGES --> CONTENT --> CONFIG
     CONTENT --> OG
+    OG --> DIST
+    PORTRAIT --> OG
     COMP --> DATA --> TYPES
+    LAYOUT --> DATA
     LAYOUT --> CSS --> DIST
     COMP --> UTILS
     DIST --> GHP
@@ -49,6 +51,7 @@ flowchart TD
     FORM -.->|"redirect _next"| PAGES
 
     LAYOUT --> NAV
+    LAYOUT --> I18N
     COMP --> MODAL
     PAGES --> SQLUI
     PAGES --> COPY
@@ -58,5 +61,5 @@ flowchart TD
     classDef runtime fill:#f0efe9,stroke:#5a5955,color:#1a1a18
     classDef third fill:#ffffff,stroke:#a3a199,color:#1a1a18
     class CFG,OG,PAGES,LAYOUT,COMP,DATA,TYPES,CSS,DIST,CONTENT,CONFIG,UTILS,PORTRAIT build
-    class NAV,MODAL,SQLUI,FORM,COPY runtime
+    class NAV,I18N,MODAL,SQLUI,FORM,COPY runtime
     class CLD,GF,FS,GHP third

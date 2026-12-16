@@ -22,7 +22,7 @@ Documentar el modelo de seguridad real del sitio (cabeceras, CSP, supply chain, 
 | Datos personales | Email, CVs y fotografía publicados de forma intencional | `personal.ts`, `public/`, `src/assets/og/portrait.jpg` |
 | Robots | Bloqueo de crawlers de IA; `/assets/cv/`, `/_headers` y `/security.txt` excluidos de rastreo | `robots.txt` |
 | Divulgación | `security.txt` (raíz y `.well-known`), expira `2027-01-31`, contacto `contact@juansamayoa.dev` | `public/` |
-| Tarjetas OG | PNG 1200×630 generados en build (2 generales ES/EN + 1 por artículo) y servidos desde el propio dominio; la generación local no abre orígenes nuevos en la CSP | `scripts/generate-og.mjs`, `src/assets/og/portrait.jpg` |
+| Tarjetas OG | PNG 1200×630 generados en postbuild en `dist/client` (2 generales ES/EN + 1 por artículo) y servidos desde el propio dominio; la generación local no abre orígenes nuevos en la CSP | `scripts/generate-og.mjs`, `src/assets/og/portrait.jpg` |
 
 ## CSP en detalle
 
@@ -58,15 +58,15 @@ La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar 
   - Acciones pinneadas por commit SHA exacto.
   - Caché de pnpm 12.18.0 + Astro.
   - `cancel-in-progress: false` en concurrencia para serializar despliegues.
-  - Pasos: install → playwright install → `pnpm ai:check` (audit, `astro check`, `tsc --noEmit`, prebuild OG, build, `check:links`, `test:links`, `test:artifacts`, `test:e2e`) → upload de `dist/client` a Pages → deploy.
+  - Pasos: install → playwright install → `pnpm ai:check` (audit, `astro check`, `tsc --noEmit`, build + OG postbuild en `dist/client`, `check:links`, `test:links`, `test:artifacts`, `test:e2e`) → upload de `dist/client` a Pages → deploy.
 - Dependabot está configurado en `.github/dependabot.yml`.
 
 ## Generación de tarjetas OG
 
 - `pnpm build` ejecuta `node scripts/generate-og.mjs` antes de `astro build`.
-- El script lee archivos locales (`src/content/blog`, `src/assets/og/portrait.jpg`, `public/`) y `sharp`. Si falta el retrato cacheado, descarga una vez la foto pública de Cloudinary y la guarda; con la caché presente el build es offline.
+- El script lee archivos locales (`src/content/blog`, `src/assets/og/portrait.jpg`, `public/`), `sharp` y escribe en `public/` y `dist/client/`. Si falta el retrato cacheado, descarga una vez la foto pública de Cloudinary y la guarda; con la caché presente el build es offline.
 - No se amplía la CSP porque las tarjetas se sirven como PNG estáticos desde el mismo origen (`/og-image.png`, `/og-image-en.png`, `/og/<slug>.png`).
-- Las salidas `public/og-image.png`, `public/og-image-en.png` y `public/og/` se ignoran en git y se generan en cada build.
+- Las salidas `public/og-image.png`, `public/og-image-en.png`, `public/og/` y sus equivalentes en `dist/client/` se ignoran en git y se generan en cada build.
 
 ## Formulario de contacto
 

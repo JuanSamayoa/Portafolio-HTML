@@ -1,6 +1,6 @@
 flowchart TD
     DEV["Desarrollo local<br/>pnpm dev"] --> EDIT["Cambios en src/, public/ o scripts/"]
-    EDIT --> CHECK["pnpm ai:check<br/>audit · check · tsc · build · links · artifacts · E2E"]
+    EDIT --> CHECK["pnpm ai:check<br/>audit · check · tsc · build · OG postbuild · links · artifacts · E2E"]
     CHECK -->|"fallo (exit != 0)"| FIX["Corregir"]
     FIX --> CHECK
     CHECK -->|"exit 0"| COMMIT["git commit convencional + git push a main<br/>(solo con autorización)"]
@@ -9,19 +9,20 @@ flowchart TD
     WF --> SETUP["checkout · pnpm 12.18.0<br/>Node 22 · caché"]
     SETUP --> INSTALL["pnpm install --frozen-lockfile<br/>--prod=false --ignore-scripts"]
     INSTALL --> PLAYWRIGHT["playwright install<br/>chromium"]
-    PLAYWRIGHT --> AICHECK["pnpm ai:check<br/>audit · check · tsc · prebuild OG<br/>build · links · artifacts 8 · E2E 47"]
+    PLAYWRIGHT --> AICHECK["pnpm ai:check<br/>audit · check · tsc · build + OG postbuild<br/>links · artifacts 8 · E2E 47"]
     AICHECK -->|"fallo"| STOP["Build rojo<br/>sin despliegue"]
-    AICHECK -->|"ok"| ART["upload-pages-artifact<br/>path ./dist/client · 1 día"]
+    AICHECK -->|"ok"| VERIFYOG["Verify OG assets<br/>dist/client/og-image*.png · og/*.png"]
+    VERIFYOG --> ART["upload-pages-artifact<br/>path ./dist/client · 1 día"]
     ART --> DEPLOY["deploy-pages<br/>entorno github-pages"]
     DEPLOY --> LIVE["https://juan-samayoa.is-a.dev<br/>CNAME + .nojekyll"]
 
-    LIVE --> VERIFY["Verificación manual<br/>11 páginas · anclas · formulario · blog · OG"]
+    LIVE --> VERIFY["Verificación manual<br/>7 páginas · idioma ES/EN · anclas · formulario · blog · OG"]
     VERIFY -->|"defecto"| REVERT["Revertir commit en main<br/>y volver a integrar"]
     REVERT --> WF
 
     classDef ok fill:#e1f5ee,stroke:#0f6e56,color:#04342c
     classDef bad fill:#faeeda,stroke:#8c5f14,color:#1a1a18
     classDef live fill:#04342c,stroke:#0f6e56,color:#ffffff
-    class CHECK,COMMIT,AICHECK,ART,DEPLOY ok
+    class CHECK,COMMIT,AICHECK,VERIFYOG,ART,DEPLOY ok
     class STOP,FIX bad
     class LIVE live

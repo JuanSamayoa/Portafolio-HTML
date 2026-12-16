@@ -1,68 +1,60 @@
 ---
+import { es } from "../data/i18n";
 ---
 
 <section id="casos">
   <div class="container">
     <div class="case-header reveal">
       <div>
-        <div class="section-tag">casos de éxito</div>
-        <h2 class="section-title no-margin">Evidencia aplicada en QA</h2>
+        <div class="section-tag" data-i18n="cases.tag">{es["cases.tag"]}</div>
+        <h2 class="section-title no-margin" data-i18n="cases.title">{es["cases.title"]}</h2>
       </div>
-      <p>
-        Ejemplos concretos de problemas resueltos con automatización,
-        validación y criterio de calidad.
-      </p>
+      <p data-i18n="cases.desc">{es["cases.desc"]}</p>
     </div>
 
     <article class="case-card reveal">
-      <div class="case-label">Caso de éxito #1</div>
+      <div class="case-label" data-i18n="cases.0.label">{es["cases.0.label"]}</div>
       <div class="case-content">
         <div>
-          <h3>Automatización de Dashboard QA</h3>
-          <p>
-            Optimización de un proceso operativo de validación que
-            dependía de ejecución manual y consumo repetitivo de tiempo.
-          </p>
+          <h3 data-i18n="cases.0.title">{es["cases.0.title"]}</h3>
+          <p data-i18n="cases.0.desc">{es["cases.0.desc"]}</p>
         </div>
         <div class="case-breakdown">
           <div class="case-point">
-            <span>Problema</span>
-            <p>Proceso manual consumía varias horas.</p>
+            <span data-i18n="cases.problem">{es["cases.problem"]}</span>
+            <p data-i18n="cases.0.problem">{es["cases.0.problem"]}</p>
           </div>
           <div class="case-point">
-            <span>Solución</span>
-            <p>Java + Selenium.</p>
+            <span data-i18n="cases.solution">{es["cases.solution"]}</span>
+            <p data-i18n="cases.0.solution">{es["cases.0.solution"]}</p>
           </div>
           <div class="case-point result">
-            <span>Resultado</span>
-            <p>30% menos tiempo operativo.</p>
+            <span data-i18n="cases.result">{es["cases.result"]}</span>
+            <p data-i18n="cases.0.result">{es["cases.0.result"]}</p>
           </div>
         </div>
       </div>
     </article>
 
     <article class="case-card reveal">
-      <div class="case-label">Caso de éxito #2</div>
+      <div class="case-label" data-i18n="cases.1.label">{es["cases.1.label"]}</div>
       <div class="case-content">
         <div>
-          <h3>Pruebas de flujo backend</h3>
-          <p>
-            Optimización de proceso de prueba por medio de
-            automatización de endpoints por medio de Postman Flows
-          </p>
+          <h3 data-i18n="cases.1.title">{es["cases.1.title"]}</h3>
+          <p data-i18n="cases.1.desc">{es["cases.1.desc"]}</p>
         </div>
         <div class="case-breakdown">
           <div class="case-point">
-            <span>Problema</span>
-            <p>Proceso manual requiere probar una API a la vez.</p>
+            <span data-i18n="cases.problem">{es["cases.problem"]}</span>
+            <p data-i18n="cases.1.problem">{es["cases.1.problem"]}</p>
           </div>
           <div class="case-point">
-            <span>Solución</span>
-            <p>Postman + Postman Flows. Variables globales y uso de scripts pre/post-request.</p>
+            <span data-i18n="cases.solution">{es["cases.solution"]}</span>
+            <p data-i18n="cases.1.solution">{es["cases.1.solution"]}</p>
           </div>
           <div class="case-point result">
-            <span>Resultado</span>
-            <p>60% menos tiempo utilizado en pruebas.</p>
+            <span data-i18n="cases.result">{es["cases.result"]}</span>
+            <p data-i18n="cases.1.result">{es["cases.1.result"]}</p>
           </div>
         </div>
       </div>

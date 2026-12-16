@@ -10,22 +10,22 @@ Aplica a todo el repositorio y a cualquier agente (Claude Code, Codex, OpenCode,
 
 ## Identidad
 
-**Este proyecto es un portafolio profesional estático con blog editorial bilingüe (ES/EN) y publicación en GitHub Pages.** No es una aplicación web, no es un producto SaaS, no tiene backend ni usuarios autenticados.
+**Este proyecto es un portafolio profesional estático con blog editorial y cambio instantáneo de idioma ES/EN en cliente, publicado en GitHub Pages.** No es una aplicación web, no es un producto SaaS, no tiene backend ni usuarios autenticados.
 
 | Rasgo | Evidencia en el código |
 |---|---|
-| **Estático por defecto** | `output: "static"` + adaptador `@astrojs/cloudflare` en modo estático; `pnpm build` genera 11 páginas HTML (ES/EN) y 2 endpoints (`/sitemap.xml`, `/rss.xml`) en `dist/client`; no hay middleware ni SSR en runtime |
+| **Estático por defecto** | `output: "static"` + adaptador `@astrojs/cloudflare` en modo estático; `pnpm build` genera 7 páginas HTML y 2 endpoints (`/sitemap.xml`, `/rss.xml`) en `dist/client`, y escribe las tarjetas OG directamente en `dist/client`; no hay middleware ni SSR en runtime |
 | **Dependencia mínima** | `dependencies`: `astro` y `@astrojs/rss`; el resto es tooling de desarrollo (`package.json`) |
 | **Contenido dirigido por datos** | `src/data/personal.ts`, `projects.ts`, `certifications.ts` tipados por `src/types/portfolio.ts` |
 | **Blog como colección** | `src/content.config.ts` define la colección `blog` (loader `glob`, esquema zod); 2 artículos publicados en `src/content/blog/`; edición vía `.pages.yml` (Pages CMS) |
-| **Tarjetas OG generadas** | `scripts/generate-og.mjs` (versionado) ejecuta antes de `astro build` y escribe `public/og-image.png` (ES), `public/og-image-en.png` (EN) y `public/og/<slug>.png` (por artículo) en 1200×630 con retrato cacheado en `src/assets/og/portrait.jpg` y wrapping dinámico de títulos; las salidas OG están ignoradas en git |
+| **Tarjetas OG generadas** | `scripts/generate-og.mjs` (versionado) ejecuta después de `astro build` y escribe `dist/client/og-image.png` (ES), `dist/client/og-image-en.png` (EN) y `dist/client/og/<slug>.png` (por artículo), además de una copia en `public/`; PNG 1200×630 con retrato cacheado en `src/assets/og/portrait.jpg`, CTA, eslogan y wrapping dinámico de títulos; las salidas OG están ignoradas en git |
 | **Sin framework de cliente** | Interactividad con DOM nativo en `Layout.astro`, `Certifications.astro`, `CertModal.astro`, artículos y `toolkit/sql.astro`; el build emite módulos JS propios pequeños |
-| **CSS centralizado** | `src/styles/global.css` con tokens y reglas de las secciones; páginas de blog, SQL, 404, thanks y home EN añaden bloques encapsulados |
+| **CSS centralizado** | `src/styles/global.css` con tokens y reglas de las secciones; páginas de blog, SQL, 404 y thanks añaden bloques encapsulados |
 | **Imágenes optimizadas en entrega** | `src/utils/cloudinary.ts` inserta `f_auto,q_auto` (y `c_limit,w_*` en portadas) en las URLs de Cloudinary |
 | **Seguridad por defecto** | CSP en meta + `public/_headers`, `security.checkOrigin: true`, `robots.txt` con bloqueo de crawlers de IA; sin service worker ni caché offline |
-| **SEO explícito y automatizado** | Metadatos por página en el Layout; canónicas absolutas; hreflang en rutas bilingües; sitemap y RSS generados desde la colección; autodiscovery del feed |
-| **Calidad automatizada y gate** | `pnpm ai:check` (audit, `astro check`, `tsc`, prebuild OG, build, referencias, 8 pruebas de artefactos, 6 de referencias y 47 E2E) es obligatorio tras cualquier cambio; bloquea CI y despliegue |
-| **Idiomas** | `es` por defecto; home `/en/`, blog `/en/blog/` y artículos EN; `hreflang` en rutas bilingües |
+| **SEO explícito y automatizado** | Metadatos por página en el Layout; canónicas absolutas únicas sobre `/`; sin subrutas `/en/` ni `hreflang`; descripciones ≤120 caracteres; sitemap y RSS generados desde la colección; autodiscovery del feed |
+| **Calidad automatizada y gate** | `pnpm ai:check` (audit, `astro check`, `tsc`, build + OG postbuild en `dist/client`, referencias, 8 pruebas de artefactos, 6 de referencias y 47 E2E) es obligatorio tras cualquier cambio; bloquea CI y despliegue |
+| **Idiomas** | Español por defecto en el HTML estático; cambio instantáneo ES ↔ EN en cliente sobre `/` con `localStorage` o `navigator.language` y diccionario tipado en `src/data/i18n.ts` |
 | **Marca personal** | Todo el contenido describe a Juan Samayoa (QA Automation Engineer, Guatemala); no hay contenido genérico de plantilla |
 | **Estructura limpia** | Sin `sw.js`, `manifest.json` duplicado ni scripts de despliegue manual; `scripts/generate-og.mjs` es el único script versionado; `.wrangler/`, `.freebuff/`, `dist/`, `.astro/`, `public/og/` y `public/og-image*.png` ignorados |
 

@@ -10,8 +10,8 @@
 
 - Sitio estático (Astro 7, TypeScript 6 strict) sin backend; runtime npm: `astro` y `@astrojs/rss`.
 - Contenido en `src/data`, secciones en `src/components`, shell en `src/layouts/Layout.astro`, diseño en `src/styles/global.css`, estáticos en `public/` y generador OG versionado en `scripts/generate-og.mjs` con retrato cacheado en `src/assets/og/portrait.jpg`.
-- 11 páginas HTML: `/`, `/en/`, `/blog/`, `/en/blog/`, `/blog/<slug>/`, `/en/blog/<slug>/`, `/thanks/`, `/404.html`, `/toolkit/sql/` (con 2 artículos publicados), más `/rss.xml`, `/sitemap.xml` e imágenes OG.
-- Suite: 47 pruebas E2E (`tests/phase1.spec.ts`, `phase2.spec.ts`, `phase3.spec.ts`, `blog.spec.ts`, `i18n-og.spec.ts`), 6 pruebas Node de referencias (`tests/local-references.test.mjs`) y 8 de artefactos (`tests/artifacts.test.mjs`, incluye OG 1200×630 y wrapping).
+- 7 páginas HTML: `/`, `/blog/`, `/blog/<slug>/` (2 artículos publicados), `/thanks/`, `/404.html` y `/toolkit/sql/`, más `/rss.xml`, `/sitemap.xml` e imágenes OG. No existen rutas `/en/` ni `/es/`: el cambio de idioma ES ↔ EN es instantáneo en cliente sobre `/` con el diccionario tipado `src/data/i18n.ts` y atributos `data-i18n` / `data-i18n-attr`.
+- Suite: 47 pruebas E2E (`tests/phase1.spec.ts`, `phase2.spec.ts`, `phase3.spec.ts`, `blog.spec.ts`, `i18n-og.spec.ts`), 6 pruebas Node de referencias (`tests/local-references.test.mjs`) y 8 de artefactos (`tests/artifacts.test.mjs`, incluye OG 1200×630 en `dist/client`, descripciones ≤120 y wrapping).
 - Despliegue automático a GitHub Pages desde `main`: el workflow ejecuta `pnpm ai:check` y sube `dist/client`; `public/CNAME` y `public/.nojekyll` se conservan. No hay staging.
 - `public/sw.js` y `public/manifest.json` se eliminaron (sin registro y duplicado); solo existe `public/site.webmanifest`. `.wrangler/` y `.freebuff/` están ignorados en `.gitignore`.
 
@@ -30,7 +30,7 @@
 | `pnpm install --frozen-lockfile` | Instalación reproducible |
 | `pnpm dev` | Desarrollo local |
 | `pnpm check` | `astro check`; paso de diagnóstico |
-| `pnpm build` | Genera OG (`scripts/generate-og.mjs`) y compila a `dist/client` y `dist/server` |
+| `pnpm build` | Compila con Astro a `dist/client` y `dist/server`, y ejecuta `scripts/generate-og.mjs` para escribir las OG también en `dist/client` |
 | `pnpm build:production` | Build desde cero |
 | `pnpm preview` | Verificar `dist/client` |
 | `pnpm clean` | Borrar `dist/` |

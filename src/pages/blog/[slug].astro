@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import { optimizedCloudinary } from "../../utils/cloudinary";
+import { es } from "../../data/i18n";
 
 export async function getStaticPaths() {
   const posts = await getCollection(
@@ -118,18 +119,16 @@ const showToc = h2Count >= 2;
   ogImageHeight={ogImageHeight}
   schemaOrg={schemaOrg}
 >
-  <nav class="nav-section" aria-label="Breadcrumb">
+  <nav
+    class="nav-section"
+    aria-label={es["blog.breadcrumbAria"]}
+    data-i18n-attr="aria-label:blog.breadcrumbAria"
+  >
     <ol class="breadcrumb">
-      <li><a href="/">Inicio</a></li>
+      <li><a href="/" data-i18n="blog.breadcrumbHome">{es["blog.breadcrumbHome"]}</a></li>
       <li class="separator" aria-hidden="true">/</li>
       <li>
         <a href="/blog/">Blog</a>
-      </li>
-      <li class="separator" aria-hidden="true">/</li>
-      <li>
-        <a href={`/en/blog/${post.id}/`} lang="en">
-          English
-        </a>
       </li>
     </ol>
   </nav>
@@ -143,53 +142,61 @@ const showToc = h2Count >= 2;
       <h1 class="post-title">{title}</h1>
       {updatedDate && (
         <p class="post-subtitle">
-          Actualizado:
+          <span data-i18n="article.updated">{es["article.updated"]}</span>{" "}
           <time
             datetime={updatedDate.toISOString()}
             title="Actualizado"
+            data-date="short"
           >
             {updatedDate.toLocaleDateString("es-GT", {
               day: "numeric",
               month: "short",
               year: "numeric",
+              timeZone: "UTC",
             })}
           </time>
         </p>
       )}
       {(pubDate && updatedDate) && (
         <p class="post-subtitle">
-          Originalmente publicado:
+          <span data-i18n="article.original">{es["article.original"]}</span>{" "}
           <time
             datetime={pubDate.toISOString()}
             title="Publicado originalmente"
+            data-date="short"
           >
             {pubDate.toLocaleDateString("es-GT", {
               day: "numeric",
               month: "short",
               year: "numeric",
+              timeZone: "UTC",
             })}
           </time>
         </p>
       )}
       <div class="post-meta-bar">
         <div class="post-meta-item">
-          <span class="post-meta-label">Publicado:</span>
+          <span class="post-meta-label" data-i18n="article.published">{es["article.published"]}</span>
           <time
             class="post-meta-content"
             datetime={pubDate.toISOString()}
+            data-date="long"
           >
             {dateFormatter.format(pubDate)}
           </time>
         </div>
         <div class="post-meta-item">
-          <span class="post-meta-label">Lectura:</span>
-          <span class="post-meta-content">
-            {readingMinutes}
-            {readingMinutes === 1 ? " minuto" : " minutos"}
+          <span class="post-meta-label" data-i18n="article.reading">{es["article.reading"]}</span>
+          <span
+            class="post-meta-content"
+            data-i18n="article.readingTime"
+            data-i18n-count={String(readingMinutes)}
+          >
+            {es["article.readingTime"].replace("{n}", String(readingMinutes))}
           </span>
         </div>
         <div class="post-meta-item">
-          <span class="post-meta-label">Tags:</span>
+          <span class="post-meta-label" data-i18n="article.tags">{es["article.tags"]}</span>
           <span class="post-meta-content post-tags">
             {tags.map((t) => (
               <span class="post-tag">{t}</span>
@@ -220,8 +227,12 @@ const showToc = h2Count >= 2;
 
     <div class="post-layout">
       {showToc && (
-        <aside class="toc" aria-label="Tabla de contenidos">
-          <p class="toc-heading">Tabla de contenidos</p>
+        <aside
+          class="toc"
+          aria-label={es["article.toc"]}
+          data-i18n-attr="aria-label:article.toc"
+        >
+          <p class="toc-heading" data-i18n="article.toc">{es["article.toc"]}</p>
           <nav class="toc-list" id="post-toc">
             {headings
               .filter((h) => h.depth === 2)
@@ -253,21 +264,26 @@ const showToc = h2Count >= 2;
         class="back-link"
         data-copy-link
         type="button"
+        data-i18n="article.copyLink"
       >
-        copiar enlace del artículo
+        {es["article.copyLink"]}
       </button>
-      <a href="/blog/" class="back-to-blog">
-        ← volver al blog
+      <a href="/blog/" class="back-to-blog" data-i18n="article.backToBlog">
+        {es["article.backToBlog"]}
       </a>
     </div>
   </footer>
 
   <div class="related-posts">
     <div class="related-posts-inner">
-      <h2 class="related-posts-title">
+      <h2
+        class="related-posts-title"
+        data-i18n={relatedPosts.length > 0 ? "article.related" : "article.noRelated"}
+        data-i18n-count={String(relatedPosts.length)}
+      >
         {relatedPosts.length > 0
-          ? `Artículos relacionados (${relatedPosts.length})`
-          : "Sin artículos relacionados"}
+          ? es["article.related"].replace("{n}", String(relatedPosts.length))
+          : es["article.noRelated"]}
       </h2>
       {relatedPosts.length > 0 && (
         <ul class="related-posts-list">
@@ -277,9 +293,10 @@ const showToc = h2Count >= 2;
                 href={`/blog/${rp.id}/`}
                 class="related-post-link"
                 aria-label={`${rp.data.title} — ${dateFormatter.format(rp.data.pubDate)}`}
+                data-i18n-aria-title={rp.data.title}
               >
                 <span class="related-post-title">{rp.data.title}</span>
-                <span class="related-post-date">
+                <span class="related-post-date" data-date="long" data-timestamp={rp.data.pubDate.toISOString()}>
                   {dateFormatter.format(rp.data.pubDate)}
                 </span>
               </a>
@@ -293,19 +310,12 @@ const showToc = h2Count >= 2;
 
 <script>
   (function () {
-    const root = document.documentElement;
-    const html = root && root.querySelector("html");
-
-    function applyLang(lang: string) {
-      if (!html) return;
-      const current = html.getAttribute("lang");
-      if (current && current !== lang) {
-        html.setAttribute("lang", lang);
-        html.setAttribute("dir", "ltr");
-      }
-    }
-
-    applyLang("es");
+    const tr = (key: string, fallback: string) => {
+      const api = (
+        window as unknown as { __i18n?: { t: (k: string) => string } }
+      ).__i18n;
+      return api?.t(key) || fallback;
+    };
 
     const progressFill = document.getElementById("progress-fill");
     if (progressFill) {
@@ -333,9 +343,10 @@ const showToc = h2Count >= 2;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "copy-code";
-      button.setAttribute("aria-label", "Copiar código");
+      const labelCopy = () => tr("article.copyCode", "Copiar código");
+      button.setAttribute("aria-label", labelCopy());
       button.setAttribute("aria-live", "polite");
-      button.textContent = "Copiar código";
+      button.textContent = labelCopy();
 
       pre.appendChild(button);
 
@@ -344,42 +355,50 @@ const showToc = h2Count >= 2;
         if (!code) return;
         try {
           await navigator.clipboard.writeText(code.textContent ?? "");
-          const original = button.textContent;
-          button.textContent = "✓ Copiado";
-          button.setAttribute("aria-label", "Código copiado");
+          button.textContent = tr("article.copied", "✓ Copiado");
+          button.setAttribute("aria-label", tr("article.codeCopiedAria", "Código copiado"));
           setTimeout(() => {
-            button.textContent = original;
-            button.setAttribute("aria-label", "Copiar código");
+            button.textContent = labelCopy();
+            button.setAttribute("aria-label", labelCopy());
           }, 1500);
         } catch (error) {
-          button.textContent = "No se pudo copiar";
+          button.textContent = tr("article.copyFailed", "No se pudo copiar");
           setTimeout(() => {
-            button.textContent = "Copiar código";
-            button.setAttribute("aria-label", "Copiar código");
+            button.textContent = labelCopy();
+            button.setAttribute("aria-label", labelCopy());
           }, 1500);
         }
       });
     });
 
-    const copyLinkButton = document.querySelector("button[data-copy-link]");
+    const copyLinkButton = document.querySelector<HTMLButtonElement>("button[data-copy-link]");
     if (copyLinkButton) {
+      const linkLabel = () => tr("article.copyLink", "copiar enlace del artículo");
       copyLinkButton.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(window.location.href);
-          const original = copyLinkButton.textContent;
-          copyLinkButton.textContent = "✓ Copiado";
+          copyLinkButton.textContent = tr("article.copied", "✓ Copiado");
           setTimeout(() => {
-            copyLinkButton.textContent = original;
+            copyLinkButton.textContent = linkLabel();
           }, 1500);
         } catch (error) {
-          const original = copyLinkButton.textContent;
-          copyLinkButton.textContent = "No se pudo copiar";
+          copyLinkButton.textContent = tr("article.copyFailed", "No se pudo copiar");
           setTimeout(() => {
-            copyLinkButton.textContent = original;
+            copyLinkButton.textContent = linkLabel();
           }, 1500);
         }
       });
+      document.addEventListener("i18n:change", () => {
+        copyLinkButton.textContent = linkLabel();
+      });
     }
+
+    document.addEventListener("i18n:change", () => {
+      document.querySelectorAll<HTMLButtonElement>(".copy-code").forEach((button) => {
+        button.textContent = tr("article.copyCode", "Copiar código");
+        button.setAttribute("aria-label", tr("article.copyCode", "Copiar código"));
+      });
+    });
 
     if (window.location.hash) {
       const target = document.getElementById(

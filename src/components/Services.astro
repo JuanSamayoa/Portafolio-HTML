@@ -1,46 +1,34 @@
 ---
+import { es } from "../data/i18n";
 ---
 
 <section id="servicios">
   <div class="container">
     <div class="services-header reveal">
-      <div class="section-tag">servicios profesionales</div>
-      <h2 class="section-title">Especialidades QA para equipos de producto</h2>
+      <div class="section-tag" data-i18n="services.tag">{es["services.tag"]}</div>
+      <h2 class="section-title" data-i18n="services.title">{es["services.title"]}</h2>
     </div>
 
     <div class="services-grid">
       <article class="service-card reveal">
         <span class="service-index">01</span>
-        <h3>QA Manual</h3>
-        <p>
-          Diseño y ejecución de casos funcionales, regresión, smoke
-          testing y reporte de defectos con evidencia clara para negocio
-          y desarrollo.
-        </p>
+        <h3 data-i18n="services.0.title">{es["services.0.title"]}</h3>
+        <p data-i18n="services.0.desc">{es["services.0.desc"]}</p>
       </article>
       <article class="service-card reveal reveal-delay-1">
         <span class="service-index">02</span>
-        <h3>QA Automation</h3>
-        <p>
-          Automatización de flujos repetitivos y críticos con enfoque en
-          mantenibilidad, cobertura útil y ejecución continua.
-        </p>
+        <h3 data-i18n="services.1.title">{es["services.1.title"]}</h3>
+        <p data-i18n="services.1.desc">{es["services.1.desc"]}</p>
       </article>
       <article class="service-card reveal reveal-delay-2">
         <span class="service-index">03</span>
-        <h3>Testing APIs</h3>
-        <p>
-          Validación de endpoints, contratos, respuestas, autenticación y
-          escenarios negativos usando Postman y criterios de integración.
-        </p>
+        <h3 data-i18n="services.2.title">{es["services.2.title"]}</h3>
+        <p data-i18n="services.2.desc">{es["services.2.desc"]}</p>
       </article>
       <article class="service-card reveal reveal-delay-3">
         <span class="service-index">04</span>
-        <h3>Validación SQL</h3>
-        <p>
-          Revisión de integridad de datos, resultados de procesos,
-          consistencia entre sistemas y evidencias mediante consultas SQL.
-        </p>
+        <h3 data-i18n="services.3.title">{es["services.3.title"]}</h3>
+        <p data-i18n="services.3.desc">{es["services.3.desc"]}</p>
       </article>
     </div>
   </div>

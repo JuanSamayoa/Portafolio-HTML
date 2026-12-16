@@ -89,7 +89,7 @@ export const allCertificationsData: Certification[] = [
     category: "featured",
   },
   {
-    title: "Inglés Nivel 12 (Requerido técnico)",
+    title: "Inglés Nivel 12 (requisito técnico)",
     issuer:
       "Centro de Aprendizaje de Lenguas de la Universidad de San Carlos de Guatemala (CALUSAC)",
     image:
@@ -108,7 +108,7 @@ export const allCertificationsData: Certification[] = [
     category: "additional",
   },
   {
-    title: "Programador (Orientado a Objetos)",
+    title: "Programador orientado a objetos",
     issuer: "Capacítate para el Empleo / Fundación Carlos Slim",
     image:
       "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785437307/oo-programmer_gwac92.webp",
@@ -144,7 +144,7 @@ export const allCertificationsData: Certification[] = [
     category: "additional",
   },
   {
-    title: "Control de versiones (git)",
+    title: "Control de versiones (Git)",
     issuer: "Capacítate para el Empleo / Fundación Carlos Slim",
     image:
       "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785437311/version-control_bejywe.webp",

@@ -18,6 +18,37 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 
 ---
 
+## 2026-12-16 · Diagnóstico de `og:image` en producción y blindaje OpenGraph/Twitter
+
+**Agente:** Buffy (Freebuff)
+
+**Resumen:** se auditó producción con `curl`. La home y `og-image.png` responden `200` directo, la imagen es PNG 1200×630 de 173 212 bytes, con `Access-Control-Allow-Origin: *`, sin `Cross-Origin-Resource-Policy` y con `robots.txt` que permite a los scrapers sociales. No hay bloqueo del servidor. OpenGraph.xyz devolvió `429 Too Many Requests` (challenge de Vercel) a la consulta directa, por lo que su vista previa seguía mostrando una lectura antigua; además el CTA medía 15 px, demasiado pequeño para OCR. Se versionaron las URLs con `?v=2`, se completaron los metadatos, se subió el CTA a 30 px bold, se comprimieron los PNG a ~80 KB y se ajustaron `_headers` y `robots.txt`.
+
+**Diagnóstico real (2026-12-16):**
+
+- `curl -I -L https://juan-samayoa.is-a.dev/` → `HTTP/1.1 200 OK`, `text/html`, sin cadena de redirecciones.
+- `curl -I -L https://juan-samayoa.is-a.dev/og-image.png` → `HTTP/1.1 200 OK`, `Content-Type: image/png`, `Content-Length: 173212`, `Access-Control-Allow-Origin: *`, sin `Cross-Origin-Resource-Policy`.
+- `curl -s https://juan-samayoa.is-a.dev/robots.txt` → `User-agent: *` + `Allow: /`; no bloquea `/og-image.png` ni a los scrapers sociales.
+- `curl` con UA `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `WhatsApp` y `Slackbot` → `200 image/png 173212` en todos los casos.
+- `curl` a `https://www.opengraph.xyz/url/https%3A%2F%2Fjuan-samayoa.is-a.dev%2F` → `429 Too Many Requests` con challenge de Vercel; no fue posible inspeccionar su caché interna.
+- **Causa raíz:** no existe fallo de acceso en producción; la evidencia descarta bloqueo de red, MIME, tamaño o robots. El fallo restante está en el scraper: caché de una lectura anterior y OCR sobre un CTA de 15 px. `_headers` declaraba `Cross-Origin-Resource-Policy: same-origin` (GitHub Pages no lo aplica, pero sí hosts compatibles), lo que podía bloquear embeds externos.
+
+**Cambios implementados:**
+
+1. `src/utils/og.ts`: helper `absoluteOgUrl` con `OG_VERSION = "2"`; todas las páginas generan `og:image`, `og:image:url`, `og:image:secure_url` y `twitter:image` con `?v=2`.
+2. `src/layouts/Layout.astro`: se añadió `og:image:url`; el script i18n conserva la URL versionada al cambiar ES/EN y actualiza también `og:image:url`.
+3. `scripts/generate-og.mjs`: CTA a 30 px, peso 700, botón de 60 px de alto y compresión PNG adaptativa (`compressionLevel: 9`, `adaptiveFiltering`, `effort: 10`); salida de 80 238 bytes (ES) y 77 515 bytes (EN).
+4. `public/_headers`: se retiró el CORP `same-origin` global; `/og-image.png`, `/og-image-en.png` y `/og/*.png` declaran `Cross-Origin-Resource-Policy: cross-origin` y `Access-Control-Allow-Origin: *`.
+5. `public/robots.txt`: `Allow: /` explícito para `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `WhatsApp` y `Slackbot`.
+6. `tests/artifacts.test.mjs`: valida `og:image:url`, `og:image:secure_url`, `og:image:type`, `og:image:alt`, `twitter:image:alt`, URLs `?v=2`, peso <300 KB, `Allow` de scrapers y CORP `cross-origin`; `tests/i18n-og.spec.ts` valida URLs versionadas y `Content-Length`; `tests/phase1.spec.ts` actualizado a `?v=2`.
+7. Documentación: `README.md`, `.ai/SECURITY.md`, `.ai/SEO.md`, `.ai/PROJECT_CONTEXT.md` y esta entrada.
+
+**Verificación (2026-12-16):** `pnpm ai:check` con exit code 0: `pnpm audit --audit-level=moderate` sin vulnerabilidades; `astro check` 0 errores / 0 warnings / 0 hints (31 archivos); `tsc --noEmit` OK; build de 7 páginas HTML; OG 2 generales + 2 artículos en `dist/client/` y `public/`; 116 referencias locales en 7 HTML sin roturas; 6/6 pruebas de referencias; 8/8 de artefactos; 48/48 E2E. Revisión visual de `og-image.png` y `og-image-en.png`: CTA grande, alto contraste y sin solapamientos. `curl` de producción documentado arriba.
+
+**Pendientes / no verificado:** OpenGraph.xyz respondió `429` a la consulta directa; no se pudo confirmar su vista previa tras el nuevo deploy. El re-scrape externo queda pendiente y la versión anterior puede permanecer en caché hasta que el scraper vuelva a leer la URL versionada.
+
+---
+
 ## 2026-12-16 · Lumen y MoneyTrack: demos reales, stack final y placeholders fieles a la UI
 
 **Agente:** Buffy (Freebuff)

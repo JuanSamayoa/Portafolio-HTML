@@ -14,8 +14,8 @@ Las 7 páginas HTML, el blog, los endpoints dinámicos, `robots.txt`, `security.
 - `pnpm check:links`: 116 referencias locales en 7 HTML de `dist/client` sin roturas.
 - `sitemap.xml`: 4 `<url>` (home, índice de blog y 2 artículos).
 - `rss.xml`: 2 `<item>` (artículos publicados, sin borradores).
-- `pnpm test:artifacts`: 8 pruebas Node que validan XML, sitemap, RSS, rutas críticas, canónicas sin `hreflang` ni `/en/`, metadatos sociales, descripciones ≤120 caracteres, JSON-LD, archivos públicos, existencia/dimensiones de las imágenes OG en `dist/client/` (1200×630) y wrapping de títulos largos.
-- `tests/i18n-og.spec.ts`: valida el cambio instantáneo ES ↔ EN en `/` (persistencia en `localStorage`, `lang`, textos clave, CV y cero errores de consola), la primera visita con `navigator.language`, la ausencia de `/en/` y que `og-image.png` responda 200 `image/png`.
+- `pnpm test:artifacts`: 8 pruebas Node que validan XML, sitemap, RSS, rutas críticas, canónicas sin `hreflang` ni `/en/`, metadatos sociales completos (`og:image`, `og:image:url`, `og:image:secure_url`, `og:image:type`, `og:image:alt`, `twitter:image`, `twitter:image:alt`), URLs versionadas `?v=2`, descripciones ≤120 caracteres, JSON-LD, archivos públicos, existencia/dimensiones de las imágenes OG en `dist/client/` (1200×630), peso <300 KB y wrapping de títulos largos.
+- `tests/i18n-og.spec.ts`: valida el cambio instantáneo ES ↔ EN en `/` (persistencia en `localStorage`, `lang`, textos clave, CV y cero errores de consola), la primera visita con `navigator.language`, la ausencia de `/en/`, `og:image`/`twitter:image` versionados y que la imagen OG responda 200 `image/png` con `Content-Length`.
 - Sin analítica ni Search Console verificada.
 - Sin páginas de categoría o archivo del blog.
 
@@ -23,12 +23,12 @@ Las 7 páginas HTML, el blog, los endpoints dinámicos, `robots.txt`, `security.
 
 | Ruta | `robots` | JSON-LD | `og:image` / `twitter:image` |
 |---|---|---|---|
-| `/` | `index, follow, max-image-preview:large` | `Person` | `https://juan-samayoa.is-a.dev/og-image.png` (EN en cliente: `og-image-en.png`) |
-| `/blog/` | `index, follow` | `Blog` | `https://juan-samayoa.is-a.dev/og-image.png` |
-| `/blog/<slug>/` | `index, follow, max-image-preview:large` | `Article` | `https://juan-samayoa.is-a.dev/og/<slug>.png` |
-| `/toolkit/sql/` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
-| `/thanks/` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
-| `/404.html` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png` |
+| `/` | `index, follow, max-image-preview:large` | `Person` | `https://juan-samayoa.is-a.dev/og-image.png?v=2` (EN en cliente: `og-image-en.png?v=2`) |
+| `/blog/` | `index, follow` | `Blog` | `https://juan-samayoa.is-a.dev/og-image.png?v=2` |
+| `/blog/<slug>/` | `index, follow, max-image-preview:large` | `Article` | `https://juan-samayoa.is-a.dev/og/<slug>.png?v=2` |
+| `/toolkit/sql/` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png?v=2` |
+| `/thanks/` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png?v=2` |
+| `/404.html` | `noindex, follow` | `WebPage` | `https://juan-samayoa.is-a.dev/og-image.png?v=2` |
 
 Todas las rutas pasan `title`, `description`, `canonicalUrl`, `previewImage` y `schemaOrg` al Layout; `ogImage`, `ogImageType`, `ogImageWidth` y `ogImageHeight` son opcionales con valores por defecto (`image/png`, `1200×630`). Todas las imágenes sociales son URLs absolutas del dominio propio.
 
@@ -39,7 +39,7 @@ El Layout genera automáticamente:
 - `<title>` y `<meta name="description">`.
 - `<link rel="canonical">` con URL absoluta (`https://juan-samayoa.is-a.dev/...`).
 - Sin `hreflang`: el sitio se unifica en `/` y el idioma se cambia en cliente.
-- Open Graph: `og:type`, `og:site_name`, `og:url`, `og:title`, `og:description`, `og:image`, `og:image:secure_url`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`, `og:locale` (`es_419` o `en_US`).
+- Open Graph: `og:type`, `og:site_name`, `og:url`, `og:title`, `og:description`, `og:image`, `og:image:url`, `og:image:secure_url`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`, `og:locale` (`es_419` o `en_US`).
 - Twitter Cards: `twitter:card` (`summary_large_image`), `twitter:site`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`.
 - JSON-LD con el objeto `schemaOrg` pasado por la página.
 - `robots` meta con el valor recibido.
@@ -49,8 +49,9 @@ El Layout genera automáticamente:
 ## Open Graph y Twitter
 
 - **Generación:** `node scripts/generate-og.mjs` se ejecuta después de `astro build` y crea PNG 1200×630 con `sharp` directamente en `dist/client/` (y en `public/` para desarrollo), usando el retrato cacheado en `src/assets/og/portrait.jpg`. Si la caché no existe, descarga una vez la foto de `src/data/personal.ts` con recorte `c_fill,g_face,w_560,h_560` y la guarda; los builds siguientes funcionan offline. Esto elimina la dependencia de que `astro build` copie las OG desde `public/` antes de empaquetar `dist/client/`.
-- **Tarjeta general ES (`/og-image.png`):** fondo oscuro con retícula y acento esmeralda/cian, retrato circular con marco sutil alineado al avatar del Hero, nombre `Juan Samayoa`, rol `QA Automation Engineer`, dominio `juan-samayoa.is-a.dev`, eslogan «Calidad automatizada, entregas sin regresiones» y CTA visual «HABLEMOS DE QA →».
-- **Tarjeta general EN (`/og-image-en.png`):** misma identidad y retrato, con badge en inglés, eslogan «Automated quality, zero-regression releases» y CTA «LET'S TALK QA →». Se usa como `og:image` en `/` al cambiar a inglés en cliente.
+- **Tarjeta general ES (`/og-image.png`):** fondo oscuro con retícula y acento esmeralda/cian, retrato circular con marco sutil alineado al avatar del Hero, nombre `Juan Samayoa`, rol `QA Automation Engineer`, dominio `juan-samayoa.is-a.dev`, eslogan «Calidad automatizada, entregas sin regresiones» y CTA visual «HABLEMOS DE QA →» a 30 px, peso 700 y alto contraste.
+- **Tarjeta general EN (`/og-image-en.png`):** misma identidad y retrato, con badge en inglés, eslogan «Automated quality, zero-regression releases» y CTA «LET'S TALK QA →» a 30 px, peso 700 y alto contraste. Se usa como `og:image` en `/` al cambiar a inglés en cliente.
+- **Caché y peso:** las URLs públicas añaden `?v=2` para forzar una nueva lectura en scrapers; `sharp` usa compresión PNG adaptativa y cada tarjeta queda por debajo de 300 KB.
 - **Tarjetas por artículo (`/og/<slug>.png`):** avatar, nombre y rol, badge con el primer tag del artículo, dominio, etiqueta `QA AUTOMATION` y título con wrapping por palabras y tamaño de fuente dinámico (72→34 px, hasta 4 líneas con elipsis si es extremo). Se generan solo para artículos con `draft !== true`; los PNG obsoletos se eliminan en cada build de ambos destinos.
 - **Metadatos:** las páginas de blog usan su tarjeta `/og/<slug>.png` como `og:image` y `twitter:image` (aunque el artículo tenga portada propia para el cuerpo); home, índice de blog, `/thanks`, `/404` y `/toolkit/sql` usan las tarjetas generales.
 - **CSP:** al servirse desde el propio dominio, las tarjetas solo requieren `img-src 'self'` y no amplían la CSP.
@@ -83,6 +84,7 @@ El Layout genera automáticamente:
 ## robots.txt (`public/robots.txt`)
 
 - `User-agent: *` con `Allow: /`, bloqueo de `/assets/cv/`, `/_headers` y `/security.txt`, y `Sitemap: https://juan-samayoa.is-a.dev/sitemap.xml`.
+- `Allow: /` explícito para `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `WhatsApp` y `Slackbot`.
 - Bloqueo de crawlers de IA (`GPTBot`, `ChatGPT-User`, `CCBot`, `Google-Extended`, `anthropic-ai`, `ClaudeBot`).
 - No bloquea imágenes ni assets públicos.
 
@@ -112,11 +114,11 @@ El Layout genera automáticamente:
 
 ## Ejemplos reales
 
-- Home: `canonicalUrl` construida con `Astro.site` + `Astro.url.pathname`; `schemaOrg` con `Person` y `sameAs`; `og:image = https://juan-samayoa.is-a.dev/og-image.png`.
+- Home: `canonicalUrl` construida con `Astro.site` + `Astro.url.pathname`; `schemaOrg` con `Person` y `sameAs`; `og:image = https://juan-samayoa.is-a.dev/og-image.png?v=2`.
 - Cambio a inglés en `/`: el script actualiza `og:image`, `og:image:secure_url`, `twitter:image`, `og:locale`, `og:image:alt`, `og:title`, `og:description`, `<title>` y `meta[name=description]` con el diccionario ES/EN.
 - Blog: `getCollection("blog", ({ data }) => data.draft !== true)` ordenado por `pubDate` descendente; el mismo filtro se repite en sitemap, RSS y generador OG.
-- Artículo: `ogImage = new URL(\`/og/${post.id}.png\`, siteUrl).href`; `twitter:image` usa la misma URL.
-- `/thanks` y `/404`: `robots="noindex, follow"` y `previewImage="https://juan-samayoa.is-a.dev/og-image.png"`.
+- Artículo: `ogImage = absoluteOgUrl(siteUrl, \`/og/${post.id}.png\`)`; `twitter:image` usa la misma URL versionada.
+- `/thanks` y `/404`: `robots="noindex, follow"` y `previewImage` versionada con `absoluteOgUrl`.
 - `/toolkit/sql`: `robots="noindex, follow"` porque es una herramienta interna.
 
 ## Riesgos conocidos

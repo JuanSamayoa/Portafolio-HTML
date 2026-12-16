@@ -219,9 +219,10 @@ function createHomeSvg(lang, portraitDataUri) {
   );
 
   const portrait = { cx: 956, cy: 286, r: 142 };
+  const ctaFontSize = 30;
   const ctaWidth = Math.min(
-    300,
-    Math.ceil(estimateWidth(copy.cta, 15, 600, true) + 44),
+    400,
+    Math.ceil(estimateWidth(copy.cta, ctaFontSize, 700, true) + 60),
   );
 
   const taglineSvg = copy.tagline
@@ -248,10 +249,10 @@ function createHomeSvg(lang, portraitDataUri) {
 
   ${taglineSvg}
 
-  <line x1="${MARGIN}" y1="524" x2="${WIDTH - MARGIN}" y2="524" stroke="${COLORS.body}" stroke-opacity="0.14" />
-  <circle cx="${MARGIN + 6}" cy="561" r="4" fill="${COLORS.teal}" />
-  <text x="${MARGIN + 20}" y="567" font-family="${FONTS.mono}" font-size="22" font-weight="500" fill="${COLORS.tealSoft}">${SITE}</text>
-  <text x="${MARGIN}" y="598" font-family="${FONTS.mono}" font-size="13" font-weight="400" letter-spacing="1.8" fill="${COLORS.muted}">${escapeXml(copy.stack)}</text>
+  <line x1="${MARGIN}" y1="534" x2="${WIDTH - MARGIN}" y2="534" stroke="${COLORS.body}" stroke-opacity="0.14" />
+  <circle cx="${MARGIN + 6}" cy="566" r="4" fill="${COLORS.teal}" />
+  <text x="${MARGIN + 20}" y="573" font-family="${FONTS.mono}" font-size="24" font-weight="500" fill="${COLORS.tealSoft}">${SITE}</text>
+  <text x="${MARGIN}" y="603" font-family="${FONTS.mono}" font-size="15" font-weight="400" letter-spacing="1.5" fill="${COLORS.muted}">${escapeXml(copy.stack)}</text>
 
   <g transform="translate(${portrait.cx} ${portrait.cy})">
     <circle cx="0" cy="0" r="${portrait.r + 22}" fill="none" stroke="${COLORS.teal}" stroke-opacity="0.16" stroke-width="1.5" />
@@ -260,9 +261,9 @@ function createHomeSvg(lang, portraitDataUri) {
     <circle cx="0" cy="0" r="${portrait.r + 14}" fill="none" stroke="${COLORS.teal}" stroke-opacity="0.35" stroke-width="1.5" />
   </g>
 
-  <g transform="translate(${portrait.cx} 492)">
-    <rect x="${-ctaWidth / 2}" y="-20" width="${ctaWidth}" height="40" rx="20" fill="${COLORS.teal}" />
-    <text x="0" y="5" text-anchor="middle" font-family="${FONTS.mono}" font-size="15" font-weight="600" letter-spacing="0.6" fill="${COLORS.bgTop}">${escapeXml(copy.cta)}</text>
+  <g transform="translate(${portrait.cx} 494)">
+    <rect x="${-ctaWidth / 2}" y="-30" width="${ctaWidth}" height="60" rx="30" fill="${COLORS.teal}" />
+    <text x="0" y="11" text-anchor="middle" font-family="${FONTS.mono}" font-size="${ctaFontSize}" font-weight="700" letter-spacing="0.4" fill="${COLORS.bgTop}">${escapeXml(copy.cta)}</text>
   </g>
 </svg>`;
 }
@@ -384,7 +385,7 @@ async function readPublishedPosts() {
 
 async function writePngToAllTargets(relativePath, svg) {
   const png = await sharp(Buffer.from(svg, "utf8"))
-    .png({ compressionLevel: 9 })
+    .png({ compressionLevel: 9, adaptiveFiltering: true, effort: 10 })
     .toBuffer();
   for (const root of OUTPUT_DIRS) {
     const filePath = path.join(root, relativePath);

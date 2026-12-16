@@ -2,12 +2,16 @@
 import Layout from "../../layouts/Layout.astro";
 import { es, type I18nKey } from "../../data/i18n";
 import { personalInfo } from "../../data/personal";
+import { absoluteOgUrl } from "../../utils/og";
 
 const title = es["meta.toolkit.title"];
 const description = es["meta.toolkit.description"];
 const canonicalUrl = "https://juan-samayoa.is-a.dev/toolkit/sql";
 // Tarjeta social 1200x630 generada en prebuild (scripts/generate-og.mjs).
-const previewImage = "https://juan-samayoa.is-a.dev/og-image.png";
+const previewImage = absoluteOgUrl(
+  "https://juan-samayoa.is-a.dev",
+  "/og-image.png",
+);
 
 const schemaOrg = {
   "@context": "https://schema.org",

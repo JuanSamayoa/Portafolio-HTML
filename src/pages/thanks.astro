@@ -1,11 +1,15 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { es } from "../data/i18n";
+import { absoluteOgUrl } from "../utils/og";
 
 const pageTitle = es["meta.thanks.title"];
 const pageDescription = es["meta.thanks.description"];
 const canonicalUrl = "https://juan-samayoa.is-a.dev/thanks";
-const previewImage = "https://juan-samayoa.is-a.dev/og-image.png";
+const previewImage = absoluteOgUrl(
+  "https://juan-samayoa.is-a.dev",
+  "/og-image.png",
+);
 const schemaOrg = {
   "@context": "https://schema.org",
   "@type": "WebPage",

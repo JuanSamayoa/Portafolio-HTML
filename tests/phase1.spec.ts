@@ -368,7 +368,7 @@ test("recursos corregidos: sin PDF roto ni favicon.svg", async ({
     const image = await page
       .locator('meta[property="og:image"]')
       .getAttribute("content");
-    expect(image).toMatch(/\/og-image\.png$/);
+    expect(image).toMatch(/\/og-image\.png\?v=2$/);
     expect((await page.content()).includes("favicon.svg")).toBe(false);
   }
 });

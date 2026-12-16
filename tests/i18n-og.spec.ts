@@ -42,6 +42,16 @@ test.describe("i18n instantáneo en / y OG", () => {
       "href",
       "/assets/cv/cv-juan-samayoa-en.pdf",
     );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://juan-samayoa.is-a.dev/og-image-en.png?v=2",
+    );
+    await expect(
+      page.locator('meta[property="og:image:secure_url"]'),
+    ).toHaveAttribute(
+      "content",
+      "https://juan-samayoa.is-a.dev/og-image-en.png?v=2",
+    );
     await expect(page.locator("h1")).toContainText("QA Automation Engineer");
     const enDescription = await page
       .locator('meta[name="description"]')
@@ -60,6 +70,10 @@ test.describe("i18n instantáneo en / y OG", () => {
     await expect(page.locator("[data-cv-link]")).toHaveAttribute(
       "href",
       "/assets/cv/cv-juan-samayoa-es.pdf",
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://juan-samayoa.is-a.dev/og-image.png?v=2",
     );
 
     await page.reload();
@@ -107,8 +121,18 @@ test.describe("i18n instantáneo en / y OG", () => {
     const twitterImage = await page
       .locator('meta[name="twitter:image"]')
       .getAttribute("content");
-    expect(ogImage).toBe("https://juan-samayoa.is-a.dev/og-image.png");
-    expect(twitterImage).toBe("https://juan-samayoa.is-a.dev/og-image.png");
+    expect(ogImage).toBe("https://juan-samayoa.is-a.dev/og-image.png?v=2");
+    expect(twitterImage).toBe("https://juan-samayoa.is-a.dev/og-image.png?v=2");
+    await expect(
+      page.locator('meta[property="og:image:secure_url"]'),
+    ).toHaveAttribute(
+      "content",
+      "https://juan-samayoa.is-a.dev/og-image.png?v=2",
+    );
+    await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute(
+      "content",
+      "image/png",
+    );
     await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
       "content",
       "1200",
@@ -123,9 +147,11 @@ test.describe("i18n instantáneo en / y OG", () => {
       .getAttribute("content");
     expect(description?.length ?? 999).toBeLessThanOrEqual(125);
 
-    const response = await request.get("/og-image.png");
+    const ogUrl = new URL(ogImage ?? "");
+    const response = await request.get(`${ogUrl.pathname}${ogUrl.search}`);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("image/png");
+    expect(response.headers()["content-length"] ?? "").toBeTruthy();
 
     const articleImage = await request.get("/og/arquitectura-portafolio-astro.png");
     expect(articleImage.status()).toBe(200);

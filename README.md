@@ -119,7 +119,7 @@ El sitemap se genera desde la colección `blog`: home, índice del blog y una UR
 ## Características
 
 - **Rendimiento:** SSG sin hidratación, CSS y JS con hash, fuentes cargadas sin bloquear el render (`media="print"` + activación al `load`), `preconnect` a Google Fonts y Cloudinary, imágenes optimizadas con `f_auto,q_auto` y dimensiones declaradas.
-- **SEO:** metadatos por ruta, canónicas absolutas, Open Graph, Twitter Cards, JSON-LD (`Person`, `Blog`, `Article`, `WebPage`), sitemap dinámico, RSS con autodiscovery y `robots.txt` con bloqueo de crawlers de IA. Sin subrutas `/en/` ni `hreflang` duplicado. Descripciones ES/EN de hasta 120 caracteres. Todas las rutas usan tarjetas OG propias en el dominio: general ES/EN con retrato, CTA y eslogan de calidad, y una por artículo con avatar, badge de tag y título ajustado con wrapping y tamaño dinámico.
+- **SEO:** metadatos por ruta, canónicas absolutas, Open Graph, Twitter Cards, JSON-LD (`Person`, `Blog`, `Article`, `WebPage`), sitemap dinámico, RSS con autodiscovery y `robots.txt` con bloqueo de crawlers de IA y acceso explícito para scrapers sociales. Sin subrutas `/en/` ni `hreflang` duplicado. Descripciones ES/EN de hasta 120 caracteres. Todas las rutas usan tarjetas OG propias en el dominio con URL versionada `?v=2`: general ES/EN con retrato, CTA de 30 px y eslogan de calidad, y una por artículo con avatar, badge de tag y título ajustado con wrapping y tamaño dinámico. PNG comprimidos por debajo de 300 KB.
 - **Seguridad:** CSP en `<meta>` y en `_headers` restringida a `self`, Cloudinary y FormSubmit; HSTS, `frame-ancestors 'none'`, `Permissions-Policy`, COEP `credentialless`, `security.checkOrigin` y honeypot en el formulario.
 - **PWA:** solo `site.webmanifest` (sin service worker ni caché offline); icono `apple-touch-icon.png` declarado 180×180.
 - **Accesibilidad:** landmarks, skip-link bilingüe, menú móvil con `aria-expanded`, `<dialog>` con trampa de foco, `<details>` nativos, contraste AA, `prefers-reduced-motion` y contenido visible sin JavaScript.
@@ -142,7 +142,7 @@ No hay staging ni previews por PR. `.wrangler/` es residuo local de la herramien
 ## Seguridad
 
 - **CSP dual** — `<meta http-equiv="Content-Security-Policy">` en `Layout.astro` (efectiva en GitHub Pages) y cabecera en `public/_headers` (hosts compatibles), con `img-src` limitado a `https://res.cloudinary.com`.
-- **`_headers`** — HSTS, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` extensa, COOP/CORP, COEP `credentialless` y caché por tipo de archivo. GitHub Pages ignora este archivo.
+- **`_headers`** — HSTS, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` extensa, COOP, COEP `credentialless`, CORP `cross-origin` solo para tarjetas OG y caché por tipo de archivo. GitHub Pages ignora este archivo.
 - **`robots.txt`** — bloquea `/assets/cv/`, `/_headers`, `/security.txt` y a GPTBot, ChatGPT-User, CCBot, Google-Extended, anthropic-ai y ClaudeBot.
 - **`security.txt`** — estándar RFC 9116 en `/security.txt` y `/.well-known/security.txt`.
 - **Formulario** — FormSubmit con `_captcha`, honeypot `_honey` y redirect a `/thanks`; la CSP solo permite `form-action` hacia ese origen.

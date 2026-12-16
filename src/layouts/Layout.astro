@@ -65,6 +65,7 @@ const serializedDictionary = JSON.stringify(dictionaries).replace(/</g, "\\u003c
 const i18nMeta = {
   titleKey: i18nTitleKey ?? "",
   descriptionKey: i18nDescriptionKey ?? "",
+  ogImage: ogImage ?? "",
   ogImageEn: ogImageEn ?? "",
 };
 ---
@@ -150,10 +151,13 @@ const i18nMeta = {
     setMeta('meta[property="og:image:alt"]', alt);
     setMeta('meta[name="twitter:image:alt"]', alt);
     if (meta.ogImageEn) {
-      const image = lang === "en" ? meta.ogImageEn : "https://juan-samayoa.is-a.dev/og-image.png";
-      setMeta('meta[property="og:image"]', image);
-      setMeta('meta[property="og:image:secure_url"]', image);
-      setMeta('meta[name="twitter:image"]', image);
+      const image = lang === "en" ? meta.ogImageEn : meta.ogImage;
+      if (image) {
+        setMeta('meta[property="og:image"]', image);
+        setMeta('meta[property="og:image:url"]', image);
+        setMeta('meta[property="og:image:secure_url"]', image);
+        setMeta('meta[name="twitter:image"]', image);
+      }
     }
 
     document.querySelectorAll("[data-cv-link]").forEach((link) => {
@@ -239,6 +243,7 @@ const i18nMeta = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:url" content={ogImage} />
     <meta property="og:image:secure_url" content={ogImage} />
     <meta property="og:image:type" content={ogImageType} />
     <meta property="og:image:width" content={String(ogImageWidth)} />

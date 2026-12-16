@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import { es } from "../../data/i18n";
+import { absoluteOgUrl } from "../../utils/og";
 
 const posts = await getCollection(
   "blog",
@@ -12,7 +13,7 @@ const title = es["meta.blog.title"];
 const description = es["meta.blog.description"];
 const canonicalUrl = "/blog/";
 const siteBase = (Astro.site?.href ?? "https://juan-samayoa.is-a.dev/").replace(/\/+$/, "");
-const previewImage = `${siteBase}/og-image.png`;
+const previewImage = absoluteOgUrl(siteBase, "/og-image.png");
 const schemaOrg = {
   "@context": "https://schema.org",
   "@type": "Blog",

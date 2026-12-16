@@ -13,7 +13,7 @@
 
   # ── Cross-Origin Isolation ──
   Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Resource-Policy: same-origin
+  # sin CORP global: las tarjetas OG se incrustan desde scrapers y redes externas
   # credentialless permite imágenes de res.cloudinary.com sin CORP propio
   Cross-Origin-Embedder-Policy: credentialless
   X-Permitted-Cross-Domain-Policies: none
@@ -43,6 +43,19 @@
 
 /*.png
   Cache-Control: public, max-age=2592000
+
+# Tarjetas sociales: permitir lectura/embebido desde scrapers y redes externas
+/og-image.png
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+
+/og-image-en.png
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+
+/og/*.png
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
 
 /*.svg
   Cache-Control: public, max-age=86400

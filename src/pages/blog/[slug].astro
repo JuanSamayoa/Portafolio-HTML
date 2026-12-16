@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import { optimizedCloudinary } from "../../utils/cloudinary";
+import { absoluteOgUrl } from "../../utils/og";
 import { es } from "../../data/i18n";
 
 export async function getStaticPaths() {
@@ -62,7 +63,7 @@ const canonicalUrl = `/blog/${post.id}/`;
 const siteUrl = Astro.site?.href ?? "https://juan-samayoa.is-a.dev";
 const canonicalAbsolute = new URL(canonicalUrl, siteUrl).href;
 // Tarjeta OG propia del artículo generada en prebuild (scripts/generate-og.mjs).
-const ogImage = new URL(`/og/${post.id}.png`, siteUrl).href;
+const ogImage = absoluteOgUrl(siteUrl, `/og/${post.id}.png`);
 const previewImage = ogImage;
 const ogImageType = "image/png";
 const ogImageWidth = 1200;

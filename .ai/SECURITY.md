@@ -13,14 +13,14 @@ Documentar el modelo de seguridad real del sitio (cabeceras, CSP, supply chain, 
 | Capa | Implementación | Dónde |
 |---|---|---|
 | CSP en meta | `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; connect-src 'self' https://formsubmit.co; base-uri 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; frame-src 'none'; worker-src 'self'` | `Layout.astro` |
-| Cabeceras HTTP | `_headers` con CSP (idéntica), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: credentialless`, `Cross-Origin-Resource-Policy: same-origin` | `public/_headers` |
+| Cabeceras HTTP | `_headers` con CSP (idéntica), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: credentialless`; sin CORP global y CORP `cross-origin` + `Access-Control-Allow-Origin: *` solo para `/og-image*.png` y `/og/*.png` | `public/_headers` |
 | Cabeceras de desarrollo | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block` | `astro.config.mjs` (Vite) |
 | CSRF | `security.checkOrigin: true` | `astro.config.mjs` |
 | Supply chain | Overrides fijados (`sharp 0.35.6`, `css-what 8.1.0`, `lodash 4.17.23`, `minimatch 9.0.7`, `ajv 8.18.0`, `sucrase 3.35.1`, `fast-uri`, `source-map-js`, `enhanced-resolve 5.26.2`); `minimumReleaseAge` con exclusiones explícitas; `--frozen-lockfile` y `pnpm audit --audit-level=moderate` como primer paso de `pnpm ai:check` | `pnpm-workspace.yaml`, `package.json` |
 | Gate de cambios | Ningún cambio se considera terminado ni se sube sin `pnpm ai:check` en verde (exit 0) | `AGENTS.md`, `.ai/agents/AGENTS.md`, workflow |
 | Formulario | Envío a FormSubmit con redirección a `/thanks`; `required` en campos clave; honeypot `_honey` | `Contact.astro` |
 | Datos personales | Email, CVs y fotografía publicados de forma intencional | `personal.ts`, `public/`, `src/assets/og/portrait.jpg` |
-| Robots | Bloqueo de crawlers de IA; `/assets/cv/`, `/_headers` y `/security.txt` excluidos de rastreo | `robots.txt` |
+| Robots | Bloqueo de crawlers de IA; `Allow: /` explícito para `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `WhatsApp` y `Slackbot`; `/assets/cv/`, `/_headers` y `/security.txt` excluidos de rastreo | `robots.txt` |
 | Divulgación | `security.txt` (raíz y `.well-known`), expira `2027-01-31`, contacto `contact@juansamayoa.dev` | `public/` |
 | Tarjetas OG | PNG 1200×630 generados en postbuild en `dist/client` (2 generales ES/EN + 1 por artículo) y servidos desde el propio dominio; la generación local no abre orígenes nuevos en la CSP | `scripts/generate-og.mjs`, `src/assets/og/portrait.jpg` |
 
@@ -39,7 +39,7 @@ La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar 
 ## COEP y Cloudinary
 
 - `Cross-Origin-Embedder-Policy: credentialless` para compatibilidad con imágenes de Cloudinary sin cabeceras CORP.
-- `Cross-Origin-Resource-Policy: same-origin` en `_headers`.
+- Sin `Cross-Origin-Resource-Policy: same-origin` global: bloqueaba embeds externos en hosts que aplican `_headers`. Las tarjetas OG declaran `Cross-Origin-Resource-Policy: cross-origin` y `Access-Control-Allow-Origin: *` por ruta.
 - `Cross-Origin-Opener-Policy: same-origin`.
 
 ## Service worker y manifests
@@ -63,9 +63,11 @@ La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar 
 
 ## Generación de tarjetas OG
 
-- `pnpm build` ejecuta `node scripts/generate-og.mjs` antes de `astro build`.
+- `pnpm build` ejecuta `astro build` y después `node scripts/generate-og.mjs` (postbuild).
 - El script lee archivos locales (`src/content/blog`, `src/assets/og/portrait.jpg`, `public/`), `sharp` y escribe en `public/` y `dist/client/`. Si falta el retrato cacheado, descarga una vez la foto pública de Cloudinary y la guarda; con la caché presente el build es offline.
 - No se amplía la CSP porque las tarjetas se sirven como PNG estáticos desde el mismo origen (`/og-image.png`, `/og-image-en.png`, `/og/<slug>.png`).
+- El CTA se renderiza a 30 px, peso 700 y alto contraste para legibilidad OCR; la compresión PNG adaptativa mantiene cada tarjeta por debajo de 300 KB.
+- Las URLs públicas de las tarjetas usan `?v=2` para invalidar cachés de scrapers; el archivo físico conserva su nombre.
 - Las salidas `public/og-image.png`, `public/og-image-en.png`, `public/og/` y sus equivalentes en `dist/client/` se ignoran en git y se generan en cada build.
 
 ## Formulario de contacto

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readdir, readFile } from "node:fs/promises";
+import { access, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,7 @@ const PROJECT_ROOT = path.resolve(
 const DIST_DIR = path.join(PROJECT_ROOT, "dist", "client");
 const BLOG_DIR = path.join(PROJECT_ROOT, "src", "content", "blog");
 const SITE_URL = "https://juan-samayoa.is-a.dev";
+const OG_QUERY = "?v=2";
 
 const criticalRoutes = [
   {
@@ -327,16 +328,39 @@ test("rutas críticas y artículos publicados existen con metadatos SEO completo
     for (const key of ["twitter:title", "twitter:description", "twitter:image"]) {
       assert.ok(getMeta(html, "name", key), `${label}: falta ${key}`);
     }
-    const expectedImage = `${SITE_URL}${route.ogImage}`;
+    const expectedImage = `${SITE_URL}${route.ogImage}${OG_QUERY}`;
     assert.equal(
       getMeta(html, "property", "og:image"),
       expectedImage,
       `${label}: og:image`,
     );
     assert.equal(
+      getMeta(html, "property", "og:image:url"),
+      expectedImage,
+      `${label}: og:image:url`,
+    );
+    assert.equal(
+      getMeta(html, "property", "og:image:secure_url"),
+      expectedImage,
+      `${label}: og:image:secure_url`,
+    );
+    assert.equal(
+      getMeta(html, "property", "og:image:type"),
+      "image/png",
+      `${label}: og:image:type`,
+    );
+    assert.ok(
+      getMeta(html, "property", "og:image:alt"),
+      `${label}: og:image:alt`,
+    );
+    assert.equal(
       getMeta(html, "name", "twitter:image"),
       expectedImage,
       `${label}: twitter:image`,
+    );
+    assert.ok(
+      getMeta(html, "name", "twitter:image:alt"),
+      `${label}: twitter:image:alt`,
     );
     assert.equal(
       getMeta(html, "property", "og:image:width"),
@@ -412,6 +436,12 @@ test("imágenes OG están físicamente en dist/client, son PNG 1200×630 y cubre
     const { width, height } = await readPngSize(file);
     assert.equal(width, 1200, `${file}: ancho`);
     assert.equal(height, 630, `${file}: alto`);
+    const { size } = await stat(path.join(DIST_DIR, file));
+    assert.ok(size > 0, `${file}: archivo vacío`);
+    assert.ok(
+      size < 300 * 1024,
+      `${file}: peso ${size} bytes >= 300 KB`,
+    );
   }
 });
 
@@ -454,6 +484,22 @@ test("endpoints y archivos públicos críticos existen", async () => {
   }
   const robots = await readDist("robots.txt");
   assert.match(robots, /Sitemap: https:\/\/juan-samayoa\.is-a\.dev\/sitemap\.xml/);
+  assert.match(robots, /Allow: \//);
+  for (const agent of [
+    "facebookexternalhit",
+    "Twitterbot",
+    "LinkedInBot",
+    "WhatsApp",
+    "Slackbot",
+  ]) {
+    assert.match(
+      robots,
+      new RegExp(`User-agent: ${agent}\\s+Allow: /`),
+      `robots: falta Allow para ${agent}`,
+    );
+  }
   const headers = await readDist("_headers");
   assert.match(headers, /Content-Security-Policy:/);
+  assert.match(headers, /Cross-Origin-Resource-Policy: cross-origin/);
+  assert.doesNotMatch(headers, /Cross-Origin-Resource-Policy: same-origin/);
 });

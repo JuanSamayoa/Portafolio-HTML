@@ -14,6 +14,7 @@ import Toolkit from "../components/Toolkit.astro";
 import { es } from "../data/i18n";
 import { personalInfo } from "../data/personal";
 import Layout from "../layouts/Layout.astro";
+import { absoluteOgUrl } from "../utils/og";
 
 const title = es["meta.home.title"];
 const description = es["meta.home.description"];
@@ -22,8 +23,8 @@ const canonicalUrl = Astro.site
   : "https://juan-samayoa.is-a.dev/";
 // Tarjeta social 1200x630 generada en postbuild directamente en dist/client.
 const siteBase = (Astro.site?.href ?? "https://juan-samayoa.is-a.dev/").replace(/\/+$/, "");
-const ogImage = `${siteBase}/og-image.png`;
-const ogImageEn = `${siteBase}/og-image-en.png`;
+const ogImage = absoluteOgUrl(siteBase, "/og-image.png");
+const ogImageEn = absoluteOgUrl(siteBase, "/og-image-en.png");
 const previewImage = ogImage;
 const ogImageType = "image/png";
 const ogImageWidth = 1200;

@@ -4,6 +4,22 @@ Disallow: /assets/cv/
 Disallow: /_headers
 Disallow: /security.txt
 
+# Scrapers de redes sociales y mensajería: acceso explícito a todo el sitio
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: WhatsApp
+Allow: /
+
+User-agent: Slackbot
+Allow: /
+
 User-agent: GPTBot
 Disallow: /
 

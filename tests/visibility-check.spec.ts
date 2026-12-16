@@ -79,15 +79,25 @@ test("revisión de motion: contenido visible y sin errores tras el scroll", asyn
     expect(value).not.toMatch(/\./);
   }
 
-  // Las 7 tarjetas de Proyectos: opacity 1 cuando están en viewport.
+  // Las 7 tarjetas de Proyectos: opacity 1 y transform final al estar en viewport.
   const cards = page.locator("#proyectos .project-card");
   await expect(cards).toHaveCount(7);
   for (let i = 0; i < 7; i++) {
     const card = cards.nth(i);
-    await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1400);
-    const opacity = await card.evaluate((el) => getComputedStyle(el).opacity);
-    expect(opacity, `tarjeta ${i} no visible`).toBe("1");
+    await card.evaluate((el) => {
+      const top = window.scrollY + el.getBoundingClientRect().top;
+      window.scrollTo({ top: top - window.innerHeight * 0.3, behavior: "instant" });
+    });
+    await page.waitForTimeout(500);
+    const style = await card.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { opacity: s.opacity, transform: s.transform };
+    });
+    expect(style.opacity, `tarjeta ${i} no visible`).toBe("1");
+    expect(
+      ["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(style.transform),
+      `tarjeta ${i} con transform inesperado: ${style.transform}`,
+    ).toBe(true);
   }
 
   // Sin desbordamiento horizontal en tarjetas del Hero e Impact.
@@ -119,18 +129,30 @@ test("scroll bidireccional: entrada al bajar y reverso al subir", async ({ page 
 
   // Bajar hasta Servicios: entra con opacity 1.
   await scrollToSection(page, "servicios");
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(600);
   expect(await card.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
+
+  // Posición intermedia: el progreso es proporcional al scroll (ni 0 ni 1).
+  await page.evaluate(() => {
+    const el = document.querySelector("#servicios .service-card") as HTMLElement | null;
+    if (!el) return;
+    const top = window.scrollY + el.getBoundingClientRect().top;
+    window.scrollTo({ top: top - window.innerHeight * 0.8, behavior: "instant" });
+  });
+  await page.waitForTimeout(300);
+  const midOpacity = await card.evaluate((el) => Number(getComputedStyle(el).opacity));
+  expect(midOpacity).toBeGreaterThan(0.25);
+  expect(midOpacity).toBeLessThan(0.95);
 
   // Subir por encima de la sección (al Hero): el elemento sale y se repliega.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(600);
   const afterExit = await card.evaluate((el) => Number(getComputedStyle(el).opacity));
   expect(afterExit).toBeLessThan(0.5);
 
   // Volver a bajar: se vuelve a animar hasta opacity 1.
   await scrollToSection(page, "servicios");
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(600);
   expect(await card.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
 
   // Recorrer hasta el final y volver al top sin errores.
@@ -166,6 +188,12 @@ for (const vp of viewports) {
       return document.documentElement.scrollWidth <= window.innerWidth;
     });
     expect(noOverflow, `overflow horizontal en ${vp.name}`).toBe(true);
+
+    // El conmutador ES | EN permanece visible en la barra superior.
+    await expect(
+      page.locator(".site-nav .lang-picker-desktop"),
+      `ES | EN oculto en ${vp.name}`,
+    ).toBeVisible();
 
     // Todas las imágenes de tarjetas de proyecto tienen la misma altura.
     const imageHeights = await page.evaluate(() => {

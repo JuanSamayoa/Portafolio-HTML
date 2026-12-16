@@ -446,3 +446,11 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 **Archivos:** `src/scripts/motion-engine.ts`, `src/styles/global.css`, `src/layouts/Layout.astro`, `src/components/Nav.astro`, `tests/visibility-check.spec.ts`, `tests/motion-check.spec.ts`, `tests/phase1.spec.ts`.
 
 **Verificación:** `pnpm ai:check` con exit code 0 (55 tests E2E pasan).
+
+## 2026-12-16 · Scroll-scrubbing continuo y header a 960 px
+
+**Resumen:** se reemplazó el revelado binario `inView` por animaciones vinculadas al scroll con `scroll(animate(...))` (scrubbing continuo y bidireccional) para encabezados, tarjetas en grid, Casos, Sobre mí/Contacto, Experiencia y `.reveal` restantes, con mínimo `opacity: 0.15`/`0.2` y desactivación total con `prefers-reduced-motion`. Se añadió `overflow-x: clip` en secciones para contener los transforms laterales sin scroll horizontal. El header bajó su breakpoint a 960 px, mantiene ES|EN visible en `.nav-actions` en todos los anchos, alinea la hamburguesa a la derecha en móvil y compacta tipografía/gaps entre 961 y 1120 px. Se actualizaron las pruebas de colisión del header, ES|EN visible y scrubbing bidireccional. `pnpm ai:check` termina con exit code 0 (56 tests).
+
+**Archivos:** `src/scripts/motion-engine.ts`, `src/styles/global.css`, `src/layouts/Layout.astro`, `tests/visibility-check.spec.ts`, `tests/motion-check.spec.ts`, `tests/phase1.spec.ts`, `.ai/DECISIONS.md`.
+
+**Verificación:** `pnpm ai:check` con exit code 0 (56 tests E2E pasan).

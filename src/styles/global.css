@@ -94,8 +94,8 @@ p {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(16px, 2.5vw, 36px);
-  padding: 0 48px;
+  gap: clamp(12px, 1.8vw, 28px);
+  padding: 0 clamp(16px, 2.5vw, 48px);
   background: rgba(248, 248, 246, 0.86);
   border-bottom: 1px solid var(--gray-200);
   backdrop-filter: blur(12px);
@@ -169,7 +169,7 @@ p {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.6vw, 24px);
+  gap: clamp(10px, 1.4vw, 22px);
   flex-wrap: nowrap;
   list-style: none;
   min-width: 0;
@@ -189,7 +189,7 @@ p {
   position: relative;
   white-space: nowrap;
   color: var(--gray-600);
-  font-size: 12px;
+  font-size: 0.8rem;
   transition: color 0.2s ease;
 }
 
@@ -250,7 +250,7 @@ p {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -366,6 +366,7 @@ html:not(.js) .nav-lang-mobile {
 
 section {
   padding: var(--section-space) 0;
+  overflow-x: clip;
 }
 
 .container {
@@ -2020,33 +2021,67 @@ html.js .reveal.visible {
   }
 }
 
-@media (max-width: 1180px) {
+/* Ajuste compacto para portátiles medianos (961–1120 px): todo cabe con holgura. */
+@media (min-width: 961px) and (max-width: 1120px) {
   .site-nav {
-    padding: 0 22px;
+    padding-inline: 18px;
+    gap: 12px;
   }
 
-  .lang-picker-desktop {
-    display: none;
+  .nav-links {
+    gap: 10px;
   }
 
-  .nav-lang-mobile {
-    display: block;
-    padding-top: 8px;
+  .nav-logo {
+    font-size: 16px;
   }
 
-  .lang-picker-mobile {
-    background: #fff;
+  .nav-actions {
+    gap: 10px;
   }
 
-  .lang-picker-mobile .lang-btn {
-    min-width: 44px;
-    min-height: 40px;
-    padding: 0 14px;
-    font-size: 12px;
+  .nav-cta {
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 960px) {
+  .site-nav {
+    padding: 0 16px;
+    gap: 10px;
   }
 
   html.js .nav-toggle {
     display: inline-flex;
+  }
+
+  /* Orden móvil: marca a la izquierda; acciones y hamburguesa a la derecha. */
+  .nav-logo {
+    order: 1;
+    margin-right: auto;
+    font-size: 15px;
+  }
+
+  .nav-actions {
+    order: 2;
+    gap: 10px;
+  }
+
+  .nav-toggle {
+    order: 3;
+  }
+
+  .nav-links {
+    order: 4;
+  }
+
+  /* El blog pasa al menú desplegable en móvil. */
+  .nav-blog {
+    display: none;
+  }
+
+  .nav-lang-mobile {
+    display: none;
   }
 
   .nav-links {
@@ -2082,6 +2117,41 @@ html.js .reveal.visible {
 
   .nav-links a::after {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-nav {
+    padding: 0 12px;
+  }
+
+  .nav-logo {
+    font-size: 15px;
+  }
+
+  .nav-cta {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+
+  .lang-picker-desktop .lang-btn {
+    min-width: 28px;
+    padding: 0 5px;
+  }
+
+  .nav-toggle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 400px) {
+  .nav-logo {
+    font-size: 14px;
+  }
+
+  .nav-cta {
+    padding: 5px 7px;
   }
 }
 
@@ -2153,15 +2223,15 @@ html.js .reveal.visible {
   }
 
   .nav-logo {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .nav-cta {
-    padding-inline: 12px;
+    padding-inline: 9px;
   }
 
   .nav-actions {
-    gap: 12px;
+    gap: 10px;
   }
 
   .hero-title {
@@ -2318,7 +2388,7 @@ html:not(.js) .cert-card {
   cursor: default;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 960px) {
   html:not(.js) nav {
     position: static;
     height: auto;

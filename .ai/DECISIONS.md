@@ -400,3 +400,11 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 - **Evidencia:** `src/components/Hero.astro`, `src/components/Impact.astro` (atributos data-count-*), `src/scripts/motion-engine.ts` (animateCounters), `src/styles/global.css` (font-variant-numeric: tabular-nums).
 - **Consecuencias:** contadores siempre enteros limpios; no se anima texto no numérico; se evitan saltos horizontales durante el conteo.
 - **Estado:** Aceptada.
+
+## D-16 — Scrubbing de scroll continuo con `scroll(animate(...))` y header a 960 px
+
+- **Decisión:** las secciones bajo el Hero se revelan con animaciones vinculadas al progreso del scroll (`scroll(animate(el, ...), { target: el, offset })`) en lugar de disparos binarios con `inView`. Así la entrada y la salida al subir son continuas y proporcionales al scroll. El menú hamburguesa entra a 960 px y el conmutador ES|EN permanece siempre visible en `.nav-actions`.
+- **Contexto:** `inView` producía reinicios bruscos al volver a subir; además, en 1024–1180 px el botón hamburguesa quedaba centrado y ES|EN desaparecía de la barra al ocultarse el selector de escritorio.
+- **Evidencia:** `src/scripts/motion-engine.ts` (`revealSections` con `scrub` y `scroll`), `src/styles/global.css` (breakpoint `max-width: 960px`, `.nav-blog` oculto en móvil, `overflow-x: clip` en secciones), `src/layouts/Layout.astro` (`matchMedia` 961 px), `tests/visibility-check.spec.ts`.
+- **Consecuencias:** el contenido nunca baja de `opacity: 0.15` durante el scrubbing; con `prefers-reduced-motion: reduce` no se registra `scroll()` y todo queda en `opacity: 1; transform: none`. Los transforms laterales se recortan con `overflow-x: clip` en cada sección para no crear scroll horizontal.
+- **Estado:** Aceptada.

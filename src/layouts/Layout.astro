@@ -492,7 +492,7 @@ const i18nMeta = {
       const menu = nav?.querySelector<HTMLElement>(
         "#primary-navigation",
       );
-      const desktop = window.matchMedia("(min-width: 1181px)");
+      const desktop = window.matchMedia("(min-width: 961px)");
       let menuOpen = false;
 
       function setMenu(
@@ -530,7 +530,7 @@ const i18nMeta = {
         link.href = blogLink.getAttribute("href") ?? "/blog/";
         link.textContent = "blog";
         link.setAttribute("data-i18n", "nav.blog");
-        menu.appendChild(link);
+        item.appendChild(link);
         menu.appendChild(item);
       }
 

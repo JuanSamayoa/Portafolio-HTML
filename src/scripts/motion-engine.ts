@@ -226,10 +226,18 @@ const setupScrollEffects = () => {
 // ============================================================
 
 const revealSections = () => {
-  if (REDUCED) return;
+  // Movimiento reducido: sin scrubbing ni ocultamiento; todo visible y sin transform.
+  if (REDUCED) {
+    document
+      .querySelectorAll<HTMLElement>('.reveal, .section-tag, .section-title, .contact-title')
+      .forEach((el) => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+    return;
+  }
 
-  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-  const isDesktop = () => window.matchMedia('(min-width: 941px)').matches;
+  const isDesktop = () => window.matchMedia('(min-width: 961px)').matches;
   const inHero = (el: HTMLElement) => Boolean(el.closest('#hero'));
 
   const siblingIndex = (el: HTMLElement, selector: string) => {
@@ -243,36 +251,21 @@ const revealSections = () => {
 
   const bound = new WeakSet<HTMLElement>();
 
-  const register = (
+  // Vincula la animación directamente al progreso del scroll (scrubbing continuo).
+  const scrub = (
     el: HTMLElement,
-    enter: () => Record<string, any>,
-    exit: () => Record<string, any>,
-    delay = 0,
+    keyframes: Record<string, any>,
+    offset: [string, string],
   ) => {
     if (bound.has(el) || inHero(el)) return;
     bound.add(el);
     el.style.transition = 'none';
-    el.style.opacity = '0';
-
-    inView(
-      el,
-      () => {
-        animate(el, {
-          opacity: [0, 1],
-          ...enter(),
-          transition: { duration: 0.65, ease: EASE, delay },
-        });
-        return () => {
-          animate(el, {
-            ...exit(),
-            opacity: [1, 0],
-            transition: { duration: 0.45, ease: EASE },
-          });
-        };
-      },
-      { amount: 0.15 },
-    );
+    const controls = animate(el, keyframes as any);
+    scroll(controls as any, { target: el, offset: offset as any });
   };
+
+  const HEADER_OFFSET: [string, string] = ['start 95%', 'start 68%'];
+  const CARD_OFFSET: [string, string] = ['start 96%', 'start 65%'];
 
   // 1. Encabezados con wrapper .reveal: slide-up + unmask, sin scale.
   const headerWrappers = Array.from(
@@ -281,50 +274,39 @@ const revealSections = () => {
     ),
   );
   for (const el of headerWrappers) {
-    register(el, () => ({ y: [28, 0] }), () => ({ y: [0, 22] }));
+    scrub(el, { opacity: [0.15, 1], y: [36, 0] }, HEADER_OFFSET);
   }
 
-  // 2. Encabezados sueltos (.section-tag / .section-title / .contact-title) fuera de un wrapper animado.
+  // 2. Encabezados sueltos fuera de un wrapper animado o de una columna split.
   const skipHeaderSelector =
-    '.impact-header, .services-header, .stack-header, .case-header, .sobre-grid .reveal, .contact-grid .reveal, .case-card';
+    '.impact-header, .services-header, .stack-header, .case-header, .sobre-grid > .reveal, .contact-grid > .reveal, .case-card';
   const standaloneHeaders = Array.from(
-    document.querySelectorAll<HTMLElement>('.section-tag, .section-title'),
+    document.querySelectorAll<HTMLElement>('.section-tag, .section-title, .contact-title'),
   ).filter((el) => !inHero(el) && !el.closest(skipHeaderSelector));
   for (const el of standaloneHeaders) {
-    register(el, () => ({ y: [28, 0] }), () => ({ y: [0, 22] }));
+    scrub(el, { opacity: [0.15, 1], y: [36, 0] }, HEADER_OFFSET);
   }
 
-  // 3. Tarjetas en grid: cascada con elevación y escala.
+  // 3. Tarjetas en grid: desplazamiento y escala sutil vinculados al scroll.
   const cardSelector =
     '.impact-card, .service-card, .project-card, .toolkit-card, .stack-category, .cert-card, .faq-item';
   const cards = Array.from(document.querySelectorAll<HTMLElement>(cardSelector));
   for (const el of cards) {
     if (inHero(el)) continue;
-    const index = siblingIndex(el, cardSelector);
-    const delay = Math.min(index, 6) * 0.08;
     el.style.transformOrigin = 'center center';
-    register(
-      el,
-      () => ({ y: [40, 0], scale: [0.94, 1] }),
-      () => ({ y: [0, 28], scale: [1, 0.96] }),
-      delay,
-    );
+    scrub(el, { opacity: [0.2, 1], y: [44, 0], scale: [0.95, 1] }, CARD_OFFSET);
   }
 
-  // 4. Casos de éxito: entrada lateral alternada con profundidad.
+  // 4. Casos de éxito: desplazamiento lateral alternado vinculado al scroll.
   const caseCards = Array.from(document.querySelectorAll<HTMLElement>('.case-card'));
   caseCards.forEach((el) => {
     if (inHero(el)) return;
     const index = siblingIndex(el, '.case-card');
     const fromX = index % 2 === 0 ? -48 : 48;
-    register(
-      el,
-      () => ({ x: [fromX, 0], y: [32, 0], scale: [0.95, 1] }),
-      () => ({ x: [0, fromX * 0.5], y: [0, 24], scale: [1, 0.97] }),
-    );
+    scrub(el, { opacity: [0.2, 1], x: [fromX, 0] }, ['start 95%', 'start 60%']);
   });
 
-  // 5. Sobre mí y Contacto: split slide en dos columnas (y: slide-up en móvil).
+  // 5. Sobre mí y Contacto: split-slide opuesto (desktop) o slide-up (móvil).
   const splitColumns = Array.from(
     document.querySelectorAll<HTMLElement>('.sobre-grid > .reveal, .contact-grid > .reveal'),
   );
@@ -332,23 +314,22 @@ const revealSections = () => {
     if (inHero(el)) return;
     const index = siblingIndex(el, '.reveal');
     const dir = index % 2 === 0 ? -1 : 1;
-    register(
-      el,
-      () => (isDesktop() ? { x: [dir * 32, 0] } : { y: [28, 0] }),
-      () => (isDesktop() ? { x: [0, dir * 20] } : { y: [0, 20] }),
-    );
+    const keyframes = isDesktop()
+      ? { opacity: [0.15, 1], x: [dir * 36, 0] }
+      : { opacity: [0.15, 1], y: [36, 0] };
+    scrub(el, keyframes, ['start 95%', 'start 62%']);
   });
 
-  // 6. Experiencia: ítems con slide-in desde la derecha.
+  // 6. Experiencia: deslizamiento horizontal vinculado al scroll.
   const expItems = Array.from(document.querySelectorAll<HTMLElement>('.exp-item'));
   for (const el of expItems) {
-    register(el, () => ({ x: [30, 0] }), () => ({ x: [0, 24] }));
+    scrub(el, { opacity: [0.25, 1], x: [32, 0] }, HEADER_OFFSET);
   }
 
   // 7. Cualquier .reveal restante: slide-up suave.
   const remaining = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
   for (const el of remaining) {
-    register(el, () => ({ y: [28, 0] }), () => ({ y: [0, 22] }));
+    scrub(el, { opacity: [0.15, 1], y: [36, 0] }, HEADER_OFFSET);
   }
 };
 

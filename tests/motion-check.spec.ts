@@ -47,7 +47,8 @@ test("motion: sistema de animaciones ejecutado sin errores ni CSP", async ({ pag
   const cardStyles = await page.evaluate(() => {
     const cards = [...document.querySelectorAll("#proyectos .project-card")].filter((c) => {
       const rect = c.getBoundingClientRect();
-      return rect.top < window.innerHeight && rect.bottom > 0;
+      // Tarjeta ya asentada: su borde superior pasó el umbral de entrada (65%).
+      return rect.top < window.innerHeight * 0.6 && rect.bottom > 0;
     });
     return cards.map((c) => {
       const style = getComputedStyle(c);
@@ -62,7 +63,7 @@ test("motion: sistema de animaciones ejecutado sin errores ni CSP", async ({ pag
   for (const card of cardStyles) {
     expect(card.opacity).toBe("1");
     expect(card.visibility).toBe("visible");
-    expect(card.transform).toBe("none");
+    expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(card.transform);
   }
 
   // Sin errores de consola ni violaciones de CSP

@@ -514,16 +514,14 @@ const i18nMeta = {
           ? "hidden"
           : "";
         if (open) {
-          menu
-            .querySelector<HTMLAnchorElement>("a")
-            ?.focus();
+          const firstLink = menu.querySelector("a");
+          firstLink?.focus();
         } else if (returnFocus) {
           toggle.focus();
         }
       }
 
-      const blogLink =
-        nav?.querySelector<HTMLAnchorElement>(".nav-blog");
+      const blogLink = nav && nav.querySelector(".nav-blog");
       if (menu && blogLink && !desktop.matches) {
         const item = document.createElement("li");
         item.className = "nav-blog-mobile";
@@ -541,7 +539,8 @@ const i18nMeta = {
       );
 
       menu?.addEventListener("click", (event) => {
-        if ((event.target as Element).closest("a"))
+        const target = event.target;
+        if (target instanceof Element && target.closest("a"))
           setMenu(false);
       });
 

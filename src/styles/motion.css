@@ -1,0 +1,167 @@
+/* ============================================================
+   Motion system — sistemas de revelado, stagger y microinteracciones.
+   No añade nuevos orígenes; todo es CSS y scripts inline del Layout.
+   ============================================================ */
+
+:root {
+  /* Easing y duraciones del sistema */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-reveal: 0.7s;
+  --dur-hover: 0.25s;
+}
+
+/* ---------- Barra de progreso de scroll (header) ---------- */
+
+.site-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--teal-400), var(--teal-200));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+  transition: none;
+  z-index: 21;
+}
+
+html[data-scroll] .site-nav::after {
+  transform: scaleX(var(--scroll-progress, 0));
+  transition: transform 0.1s var(--ease-spring);
+}
+
+html[data-scroll="false"] .site-nav::after,
+html:not(.js) .site-nav::after {
+  display: none;
+}
+
+/* ---------- Reveal: sistema de entrada escalonada ---------- */
+
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  will-change: transform, opacity;
+  transition:
+    opacity var(--dur-reveal) var(--ease-reveal),
+    transform var(--dur-reveal) var(--ease-reveal);
+}
+
+html.js .reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger por columna de retardo */
+
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-4 { transition-delay: 0.32s; }
+.reveal-delay-5 { transition-delay: 0.40s; }
+.reveal-delay-6 { transition-delay: 0.48s; }
+.reveal-delay-7 { transition-delay: 0.56s; }
+.reveal-delay-8 { transition-delay: 0.64s; }
+
+/* Variantes de dirección para secciones */
+
+.reveal-up {
+  transform: translateY(28px);
+}
+html.js .reveal-up.visible {
+  transform: translateY(0);
+}
+
+.reveal-scale {
+  transform: scale(0.96);
+}
+html.js .reveal-scale.visible {
+  transform: scale(1);
+}
+
+/* Sin JavaScript: el contenido se muestra siempre */
+
+html:not(.js) .reveal,
+html:not(.js) .reveal.visible {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Movimiento reducido: reveales estáticos, sin delay */
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal,
+  html.js .reveal.visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .reveal-delay-1,
+  .reveal-delay-2,
+  .reveal-delay-3,
+  .reveal-delay-4,
+  .reveal-delay-5,
+  .reveal-delay-6,
+  .reveal-delay-7,
+  .reveal-delay-8 {
+    transition-delay: 0s;
+  }
+}
+
+/* ---------- Animación de líneas del 히어로 titular (word-by-word) ---------- */
+
+.hero-title-line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.hero-title-word {
+  display: inline-block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html.js[data-hero-anim="true"] .hero-title-word {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.45s var(--ease-reveal),
+    transform 0.45s var(--ease-reveal);
+}
+
+/* Paralaje del fondo del 히어로: solo se aplica cuando JS lo habilita */
+
+.hero-bg-grid {
+  transition: transform 0.05s linear;
+}
+html[data-hero-parallax="true"] .hero-bg-grid {
+  will-change: transform;
+}
+
+/* ---------- Microinteracciones de hover ---------- */
+
+.project-img img {
+  transition: transform 0.35s var(--ease-spring), filter 0.35s var(--ease-spring);
+}
+
+/* ---------- Contadores (Impact) ---------- */
+
+.metric-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sin JS: los números ya están en el DOM con su valor final */
+
+html:not(.js) .metric-num,
+html[data-counters="false"] .metric-num {
+  transition: none;
+}

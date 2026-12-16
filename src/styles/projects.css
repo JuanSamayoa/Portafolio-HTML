@@ -1,0 +1,180 @@
+/* ============================================================
+   Proyectos — tarjetas estandarizadas.
+   Contenedor 16/9 fijo, cuerpo flex, pie de tarjeta alineado.
+   Aplica solo a #proyectos / .projects-grid.
+   ============================================================ */
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--dur-hover) var(--ease-spring),
+    box-shadow var(--dur-hover) var(--ease-spring);
+}
+
+.project-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Contenedor de imagen proporcional fijo 16/9 */
+
+.project-img {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--gray-100);
+  display: grid;
+  place-items: center;
+}
+
+.project-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.92) contrast(1.02);
+}
+
+.project-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(26, 26, 24, 0.34), transparent 58%),
+    linear-gradient(135deg, rgba(29, 158, 117, 0.12), transparent 54%);
+  pointer-events: none;
+}
+
+.project-type-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.badge-pro {
+  background: var(--teal-400);
+  color: white;
+}
+
+.badge-personal {
+  background: var(--teal-50);
+  color: var(--teal-600);
+}
+
+/* Cuerpo interno en flex vertical */
+
+.project-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 22px;
+}
+
+/* Título con clamping a 2 líneas */
+
+.project-title {
+  margin-bottom: 10px;
+  font-size: 19px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(1.25em * 2);
+}
+
+/* Descripción con clamping a 4 líneas */
+
+.project-desc {
+  color: var(--gray-600);
+  font-size: 14px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  min-height: calc(1.55em * 4);
+  margin-top: 4px;
+}
+
+/* Bloque de tags con espacio reservado equivalente a 2 filas de chips */
+
+.project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  min-height: 34px;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--gray-100);
+  align-items: center;
+  min-height: 30px;
+}
+
+.project-link,
+.cert-verify {
+  color: var(--teal-600);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.project-link:hover,
+.cert-verify:hover {
+  color: var(--teal-400);
+}
+
+.project-link.muted,
+.cert-verify.muted {
+  color: var(--gray-600);
+}
+
+/* Mismo alineamiento en todas las tarjetas: el pie de página mantiene altura */
+
+.project-card .project-link,
+.project-card .project-link.muted {
+  line-height: 1;
+}
+
+/* ---------- Responsive: tablet 2 columnas, móvil 1 columna ---------- */
+
+@media (max-width: 940px) {
+  .projects-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

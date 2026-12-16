@@ -264,7 +264,7 @@ const revealSections = () => {
     scroll(controls as any, { target: el, offset: offset as any });
   };
 
-  const HEADER_OFFSET: [string, string] = ['start 92%', 'start 42%'];
+  const HEADER_OFFSET: [string, string] = ['start 92%', 'start 54%'];
 
   // 1. Encabezados con wrapper .reveal: slide-up + unmask, sin scale.
   const headerWrappers = Array.from(
@@ -294,7 +294,7 @@ const revealSections = () => {
     if (inHero(el)) continue;
     const index = siblingIndex(el, cardSelector);
     // Desfase escalonado en el offset según la columna dentro de la fila.
-    const endOffset = 38 - (index % 3) * 3;
+    const endOffset = 54 - (index % 3) * 3;
     const offset: [string, string] = ['start 94%', `start ${endOffset}%`];
     el.style.transformOrigin = 'center center';
     scrub(el, { opacity: [0, 1], y: [84, 0], scale: [0.9, 1] }, offset);
@@ -310,7 +310,7 @@ const revealSections = () => {
     scrub(
       el,
       { opacity: [0, 1], x: [fromX, 0], scale: [0.92, 1] },
-      ['start 92%', 'start 36%'],
+      ['start 92%', 'start 52%'],
     );
   });
 
@@ -325,13 +325,13 @@ const revealSections = () => {
     const keyframes = isDesktop()
       ? { opacity: [0, 1], x: [dir * 72, 0] }
       : { opacity: [0, 1], y: [72, 0] };
-    scrub(el, keyframes, ['start 92%', 'start 38%']);
+    scrub(el, keyframes, ['start 92%', 'start 54%']);
   });
 
   // 6. Experiencia: deslizamiento horizontal vinculado al scroll.
   const expItems = Array.from(document.querySelectorAll<HTMLElement>('.exp-item'));
   for (const el of expItems) {
-    scrub(el, { opacity: [0, 1], x: [68, 0] }, ['start 92%', 'start 40%']);
+    scrub(el, { opacity: [0, 1], x: [68, 0] }, ['start 92%', 'start 55%']);
   }
 
   // 7. Cualquier .reveal restante: slide-up suave.

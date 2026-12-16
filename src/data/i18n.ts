@@ -208,10 +208,10 @@ export const es = {
     "Proyecto musical que utiliza autómatas finitos, expresiones regulares y gramáticas para generar melodías y ritmos de forma programática.",
   "projects.5.title": "Lumen",
   "projects.5.desc":
-    "Reproductor multimedia multipropósito con interfaz moderna y fluida, enfocado en rendimiento y experiencia de usuario.",
+    "Reproductor web minimalista 100 % cliente para listas M3U/M3U8, streams HLS con guía EPG y archivos locales. Incluye soporte PiP, subtítulos SRT/VTT, búsqueda difusa, temas claro/oscuro, PWA offline y respaldo JSON.",
   "projects.6.title": "MoneyTrack",
   "projects.6.desc":
-    "Rastreador de gastos personales offline-first con gestión de metas de ahorro, gráficas interactivas, importación/exportación de datos y persistencia en LocalStorage.",
+    "Aplicación web offline-first para control de finanzas personales con CRUD de movimientos, presupuestos mensuales con alertas, metas de ahorro, estadísticas interactivas con Chart.js, movimientos recurrentes e importación/exportación CSV y JSON.",
 
   // Skills
   "skills.tag": "mi stack profesional",
@@ -601,10 +601,10 @@ export const en: Record<I18nKey, string> = {
     "Music project that uses finite automata, regular expressions and grammars to generate melodies and rhythms programmatically.",
   "projects.5.title": "Lumen",
   "projects.5.desc":
-    "Multipurpose media player with a modern, fluid interface focused on performance and user experience.",
+    "100% client-side minimalist web player for M3U/M3U8 playlists, HLS streams with EPG guide, and local videos. Features PiP, SRT/VTT subtitles, fuzzy search, light/dark themes, offline PWA support, and JSON backups.",
   "projects.6.title": "MoneyTrack",
   "projects.6.desc":
-    "Offline-first personal expense tracker featuring savings goals, interactive charts, data import/export, and LocalStorage persistence.",
+    "Offline-first personal finance web app featuring transaction CRUD, monthly budgets with alerts, savings goals, interactive Chart.js analytics, recurring entries, and CSV/JSON import and export.",
 
   "skills.tag": "my professional stack",
   "skills.title": "How I build quality",

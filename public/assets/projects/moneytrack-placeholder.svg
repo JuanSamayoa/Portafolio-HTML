@@ -1,92 +1,162 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-labelledby="moneytrack-title moneytrack-desc">
   <title id="moneytrack-title">MoneyTrack — vista previa pendiente</title>
-  <desc id="moneytrack-desc">Ilustración minimalista de un panel de finanzas personales: saldo, gráfica de gastos, meta de ahorro y movimientos recientes.</desc>
+  <desc id="moneytrack-desc">Interfaz oscura de MoneyTrack: sidebar con Dashboard, Movimientos, Presupuestos, Metas de ahorro y Estadísticas; tarjeta de saldo disponible con ingresos, gastos y ahorro; gráfico donut por categoría y gráfica de líneas de ingresos vs gastos.</desc>
   <defs>
     <linearGradient id="money-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0d1412"/>
-      <stop offset="1" stop-color="#10231d"/>
-    </linearGradient>
-    <linearGradient id="money-area" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#10b981" stop-opacity="0.34"/>
-      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+      <stop offset="0" stop-color="#0d1420"/>
+      <stop offset="1" stop-color="#0f1928"/>
     </linearGradient>
     <radialGradient id="money-glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#10b981" stop-opacity="0.26"/>
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.16"/>
       <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="income-area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
   <rect width="800" height="450" fill="url(#money-bg)"/>
-  <circle cx="150" cy="380" r="190" fill="url(#money-glow)"/>
+  <circle cx="724" cy="54" r="230" fill="url(#money-glow)"/>
 
-  <g opacity="0.22" stroke="#10b981" stroke-width="1">
-    <path d="M0 90h800M0 180h800M0 270h800M0 360h800"/>
-    <path d="M100 0v450M200 0v450M300 0v450M400 0v450M500 0v450M600 0v450M700 0v450"/>
+  <!-- Sidebar izquierda -->
+  <rect width="172" height="450" fill="#0b111c"/>
+  <rect x="171" width="1" height="450" fill="#1c2a3f"/>
+
+  <rect x="18" y="24" width="28" height="28" rx="8" fill="#10b981"/>
+  <rect x="25" y="38" width="4" height="8" rx="1.5" fill="#06231b"/>
+  <rect x="31" y="33" width="4" height="13" rx="1.5" fill="#06231b"/>
+  <rect x="37" y="29" width="4" height="17" rx="1.5" fill="#06231b"/>
+  <text x="54" y="41" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">MoneyTrack</text>
+  <text x="54" y="54" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.5" letter-spacing="0.8">FINANZAS PERSONALES</text>
+
+  <!-- Navegación -->
+  <rect x="12" y="88" width="148" height="34" rx="8" fill="#16263d"/>
+  <rect x="12" y="96" width="3" height="18" rx="1.5" fill="#10b981"/>
+  <rect x="26" y="99" width="12" height="12" rx="3" fill="none" stroke="#34d399" stroke-width="1.4"/>
+  <path d="M29 105h6M29 108h4" stroke="#34d399" stroke-width="1.3" stroke-linecap="round"/>
+  <text x="46" y="108" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600">Dashboard</text>
+
+  <path d="M27 137h10M32 132v10" stroke="#64748b" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="46" y="144" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Movimientos</text>
+
+  <rect x="27" y="162" width="10" height="12" rx="2" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <path d="M27 166h10M32 162v12" stroke="#64748b" stroke-width="1.2"/>
+  <text x="46" y="172" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Presupuestos</text>
+
+  <circle cx="32" cy="196" r="5.5" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <path d="M32 193v3l2 1.5" stroke="#64748b" stroke-width="1.3" stroke-linecap="round"/>
+  <text x="46" y="200" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Metas de ahorro</text>
+
+  <path d="M27 225l4-4 3 3 5-6" fill="none" stroke="#64748b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="46" y="228" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Estadísticas</text>
+
+  <rect x="16" y="398" width="140" height="30" rx="8" fill="#101b2c" stroke="#1c2a3f"/>
+  <circle cx="29" cy="413" r="3" fill="#10b981"/>
+  <text x="38" y="416" fill="#7c8aa3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7">Offline-first · LocalStorage</text>
+
+  <!-- Encabezado -->
+  <text x="196" y="52" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Dashboard</text>
+  <text x="196" y="68" fill="#7c8aa3" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="9">Resumen financiero</text>
+  <rect x="692" y="40" width="92" height="24" rx="12" fill="#111d30" stroke="#22324a"/>
+  <text x="738" y="55.5" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" text-anchor="middle">Este mes</text>
+
+  <!-- Tarjeta de resumen -->
+  <rect x="196" y="84" width="588" height="94" rx="12" fill="#111a2b" stroke="#22324a"/>
+  <text x="216" y="108" fill="#7c8aa3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" letter-spacing="1">SALDO DISPONIBLE</text>
+  <text x="216" y="140" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="25" font-weight="700">Q 12,480.00</text>
+  <text x="216" y="159" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7">Actualizado hoy · 3 cuentas</text>
+
+  <rect x="410" y="102" width="1" height="58" fill="#1f2e45"/>
+
+  <!-- Métricas: ingresos / gastos / ahorro -->
+  <circle cx="438" cy="113" r="3" fill="#10b981"/>
+  <text x="446" y="116" fill="#7c8aa3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" letter-spacing="0.6">INGRESOS</text>
+  <text x="430" y="140" fill="#10b981" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">+Q 8,250</text>
+
+  <circle cx="542" cy="113" r="3" fill="#f87171"/>
+  <text x="550" y="116" fill="#7c8aa3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" letter-spacing="0.6">GASTOS</text>
+  <text x="534" y="140" fill="#f87171" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">-Q 3,420</text>
+
+  <circle cx="646" cy="113" r="3" fill="#fbbf24"/>
+  <text x="654" y="116" fill="#7c8aa3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" letter-spacing="0.6">AHORRO</text>
+  <text x="638" y="140" fill="#fbbf24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Q 1,850</text>
+  <text x="768" y="160" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7" text-anchor="end">+14.8% vs mes anterior</text>
+
+  <!-- Panel donut por categoría -->
+  <rect x="196" y="192" width="270" height="226" rx="12" fill="#111a2b" stroke="#22324a"/>
+  <text x="214" y="216" fill="#e2e8f0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">Gastos por categoría</text>
+  <g transform="rotate(-90 266 312)" fill="none" stroke-width="16">
+    <circle cx="266" cy="312" r="44" stroke="#10b981" stroke-dasharray="105 171.46" stroke-dashoffset="0"/>
+    <circle cx="266" cy="312" r="44" stroke="#38bdf8" stroke-dasharray="66.35 210.11" stroke-dashoffset="-105"/>
+    <circle cx="266" cy="312" r="44" stroke="#fbbf24" stroke-dasharray="58.06 218.40" stroke-dashoffset="-171.35"/>
+    <circle cx="266" cy="312" r="44" stroke="#f87171" stroke-dasharray="47.05 229.41" stroke-dashoffset="-229.41"/>
+  </g>
+  <text x="266" y="307" fill="#7c8aa3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7" text-anchor="middle" letter-spacing="0.6">TOTAL</text>
+  <text x="266" y="323" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Q 3,420</text>
+
+  <g font-family="Inter, Segoe UI, Arial, sans-serif" font-size="8.5">
+    <circle cx="350" cy="278" r="3.5" fill="#10b981"/>
+    <text x="360" y="281" fill="#cbd5e1">Comida</text>
+    <text x="448" y="281" fill="#94a3b8" text-anchor="end">38%</text>
+
+    <circle cx="350" cy="305" r="3.5" fill="#38bdf8"/>
+    <text x="360" y="308" fill="#cbd5e1">Transporte</text>
+    <text x="448" y="308" fill="#94a3b8" text-anchor="end">24%</text>
+
+    <circle cx="350" cy="332" r="3.5" fill="#fbbf24"/>
+    <text x="360" y="335" fill="#cbd5e1">Hogar</text>
+    <text x="448" y="335" fill="#94a3b8" text-anchor="end">21%</text>
+
+    <circle cx="350" cy="359" r="3.5" fill="#f87171"/>
+    <text x="360" y="362" fill="#cbd5e1">Ocio</text>
+    <text x="448" y="362" fill="#94a3b8" text-anchor="end">17%</text>
   </g>
 
-  <!-- Ventana del dashboard -->
-  <rect x="96" y="54" width="608" height="342" rx="18" fill="#0d1412" stroke="#26352f" stroke-width="2"/>
-  <rect x="96" y="54" width="608" height="44" rx="18" fill="#111d19"/>
-  <rect x="96" y="80" width="608" height="18" fill="#111d19"/>
-  <circle cx="124" cy="76" r="5" fill="#ef4444" opacity="0.8"/>
-  <circle cx="142" cy="76" r="5" fill="#f59e0b" opacity="0.8"/>
-  <circle cx="160" cy="76" r="5" fill="#10b981" opacity="0.9"/>
-  <text x="666" y="81" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="2" opacity="0.45" text-anchor="end">MONEYTRACK</text>
+  <!-- Panel gráfica de líneas -->
+  <rect x="480" y="192" width="304" height="226" rx="12" fill="#111a2b" stroke="#22324a"/>
+  <text x="498" y="216" fill="#e2e8f0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">Ingresos vs gastos</text>
+  <circle cx="684" cy="213" r="3" fill="#10b981"/>
+  <text x="691" y="216" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="7">Ingresos</text>
+  <circle cx="733" cy="213" r="3" fill="#f87171"/>
+  <text x="740" y="216" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="7">Gastos</text>
 
-  <!-- Saldo -->
-  <rect x="122" y="122" width="238" height="92" rx="12" fill="#111d19" stroke="#26352f"/>
-  <text x="142" y="148" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" letter-spacing="1.5" opacity="0.55">SALDO DISPONIBLE</text>
-  <text x="142" y="180" fill="#e2e8f0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="27" font-weight="700">Q 8,420.50</text>
-  <text x="142" y="199" fill="#10b981" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" letter-spacing="0.8">+12.4% ESTE MES</text>
-
-  <!-- Meta de ahorro -->
-  <rect x="376" y="122" width="302" height="92" rx="12" fill="#111d19" stroke="#26352f"/>
-  <text x="396" y="148" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" letter-spacing="1.5" opacity="0.55">META DE AHORRO · VIAJE</text>
-  <rect x="396" y="164" width="202" height="8" rx="4" fill="#26352f"/>
-  <rect x="396" y="164" width="142" height="8" rx="4" fill="#10b981"/>
-  <text x="658" y="172" fill="#10b981" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" text-anchor="end">70%</text>
-  <text x="396" y="196" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" opacity="0.45">Q 3,500 / Q 5,000</text>
-
-  <!-- Gráfica -->
-  <rect x="122" y="232" width="384" height="140" rx="12" fill="#111d19" stroke="#26352f"/>
-  <text x="142" y="257" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" letter-spacing="1.5" opacity="0.55">GASTOS POR SEMANA</text>
-  <g stroke="#26352f" stroke-width="1">
-    <path d="M142 290h344M142 318h344M142 346h344"/>
-  </g>
-  <path d="M142 340L188 322L234 330L280 298L326 310L372 278L418 286L464 264L486 270V350H142Z" fill="url(#money-area)"/>
-  <path d="M142 340L188 322L234 330L280 298L326 310L372 278L418 286L464 264L486 270" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#0d1412" stroke="#10b981" stroke-width="2">
-    <circle cx="188" cy="322" r="3.5"/>
-    <circle cx="280" cy="298" r="3.5"/>
-    <circle cx="372" cy="278" r="3.5"/>
-    <circle cx="464" cy="264" r="3.5"/>
-  </g>
-  <g fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" opacity="0.42" text-anchor="middle">
-    <text x="164" y="364">S1</text>
-    <text x="244" y="364">S2</text>
-    <text x="326" y="364">S3</text>
-    <text x="408" y="364">S4</text>
-    <text x="480" y="364">S5</text>
+  <!-- Retícula -->
+  <g stroke="#1e2d44" stroke-width="1">
+    <path d="M504 256h256M504 284h256M504 312h256M504 340h256M504 368h256"/>
   </g>
 
-  <!-- Movimientos -->
-  <rect x="522" y="232" width="156" height="140" rx="12" fill="#111d19" stroke="#26352f"/>
-  <text x="540" y="257" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" letter-spacing="1.5" opacity="0.55">MOVIMIENTOS</text>
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9">
-    <circle cx="546" cy="282" r="4" fill="#10b981"/>
-    <rect x="558" y="277" width="58" height="5" rx="2.5" fill="#e2e8f0" opacity="0.72"/>
-    <rect x="558" y="287" width="38" height="4" rx="2" fill="#e2e8f0" opacity="0.26"/>
-    <text x="660" y="285" fill="#10b981" text-anchor="end">+Q 250</text>
-    <circle cx="546" cy="318" r="4" fill="#e2e8f0" opacity="0.35"/>
-    <rect x="558" y="313" width="48" height="5" rx="2.5" fill="#e2e8f0" opacity="0.5"/>
-    <rect x="558" y="323" width="34" height="4" rx="2" fill="#e2e8f0" opacity="0.22"/>
-    <text x="660" y="321" fill="#e2e8f0" opacity="0.65" text-anchor="end">-Q 64</text>
-    <circle cx="546" cy="354" r="4" fill="#e2e8f0" opacity="0.35"/>
-    <rect x="558" y="349" width="52" height="5" rx="2.5" fill="#e2e8f0" opacity="0.5"/>
-    <rect x="558" y="359" width="30" height="4" rx="2" fill="#e2e8f0" opacity="0.22"/>
-    <text x="660" y="357" fill="#e2e8f0" opacity="0.65" text-anchor="end">-Q 32</text>
+  <!-- Área y líneas -->
+  <path d="M516 350L562 338L608 320L654 318L700 290L746 276L746 372L516 372Z" fill="url(#income-area)"/>
+  <path d="M516 350L562 338L608 320L654 318L700 290L746 276" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M516 358L562 352L608 340L654 348L700 324L746 316" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g fill="#111a2b" stroke="#10b981" stroke-width="1.8">
+    <circle cx="516" cy="350" r="2.8"/>
+    <circle cx="562" cy="338" r="2.8"/>
+    <circle cx="608" cy="320" r="2.8"/>
+    <circle cx="654" cy="318" r="2.8"/>
+    <circle cx="700" cy="290" r="2.8"/>
+    <circle cx="746" cy="276" r="2.8"/>
+  </g>
+  <g fill="#111a2b" stroke="#f87171" stroke-width="1.8">
+    <circle cx="516" cy="358" r="2.6"/>
+    <circle cx="562" cy="352" r="2.6"/>
+    <circle cx="608" cy="340" r="2.6"/>
+    <circle cx="654" cy="348" r="2.6"/>
+    <circle cx="700" cy="324" r="2.6"/>
+    <circle cx="746" cy="316" r="2.6"/>
+  </g>
+
+  <g fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7" text-anchor="middle">
+    <text x="516" y="394">Ene</text>
+    <text x="562" y="394">Feb</text>
+    <text x="608" y="394">Mar</text>
+    <text x="654" y="394">Abr</text>
+    <text x="700" y="394">May</text>
+    <text x="746" y="394">Jun</text>
   </g>
 
   <!-- Etiqueta temporal -->
-  <text x="764" y="422" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1" opacity="0.48" text-anchor="end">Preview pendiente / Preview pending</text>
+  <text x="776" y="437" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" letter-spacing="0.6" opacity="0.45" text-anchor="end">Preview pendiente / Preview pending</text>
 </svg>

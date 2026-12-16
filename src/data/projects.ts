@@ -63,13 +63,15 @@ export const projectsData: Project[] = [
   {
     title: "Lumen",
     description:
-      "Reproductor multimedia multipropósito con interfaz moderna y fluida, enfocado en rendimiento y experiencia de usuario.",
+      "Reproductor web minimalista 100 % cliente para listas M3U/M3U8, streams HLS con guía EPG y archivos locales. Incluye soporte PiP, subtítulos SRT/VTT, búsqueda difusa, temas claro/oscuro, PWA offline y respaldo JSON.",
     image: "/assets/projects/lumen-placeholder.svg",
     tags: [
       { text: "Svelte" },
-      { text: "JavaScript" },
-      { text: "HTML5" },
-      { text: "CSS3" },
+      { text: "Vite" },
+      { text: "Video.js" },
+      { text: "HLS / M3U8" },
+      { text: "PWA" },
+      { text: "LocalStorage" },
     ],
     github: "https://github.com/JuanSamayoa/Lumen",
     link: "https://lumen-tawny-theta.vercel.app/",
@@ -77,7 +79,7 @@ export const projectsData: Project[] = [
   {
     title: "MoneyTrack",
     description:
-      "Rastreador de gastos personales offline-first con gestión de metas de ahorro, gráficas interactivas, importación/exportación de datos y persistencia en LocalStorage.",
+      "Aplicación web offline-first para control de finanzas personales con CRUD de movimientos, presupuestos mensuales con alertas, metas de ahorro, estadísticas interactivas con Chart.js, movimientos recurrentes e importación/exportación CSV y JSON.",
     image: "/assets/projects/moneytrack-placeholder.svg",
     tags: [
       { text: "JavaScript ES" },
@@ -89,7 +91,6 @@ export const projectsData: Project[] = [
       { text: "GitHub Actions" },
     ],
     github: "https://github.com/JuanSamayoa/MoneyTrack",
-    // Sin demo desplegada aparte: la UI evita duplicar el botón de repositorio.
-    link: "https://github.com/JuanSamayoa/MoneyTrack",
+    link: "https://juansamayoa.github.io/MoneyTrack/",
   },
 ];

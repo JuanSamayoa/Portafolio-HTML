@@ -158,7 +158,7 @@ test.describe("i18n instantáneo en / y OG", () => {
     expect(errors, "console errors").toEqual([]);
   });
 
-  test("proyectos: 7 tarjetas, Lumen y MoneyTrack traducen con placeholders locales y sin demo duplicada", async ({
+  test("proyectos: 7 tarjetas, Lumen y MoneyTrack muestran demo y GitHub, traducen y usan placeholders SVG válidos", async ({
     page,
     request,
   }) => {
@@ -182,8 +182,16 @@ test.describe("i18n instantáneo en / y OG", () => {
     await expect(moneyTrack).toHaveCount(1);
 
     await expect(lumen.locator(".project-desc")).toHaveText(
-      "Reproductor multimedia multipropósito con interfaz moderna y fluida, enfocado en rendimiento y experiencia de usuario.",
+      "Reproductor web minimalista 100 % cliente para listas M3U/M3U8, streams HLS con guía EPG y archivos locales. Incluye soporte PiP, subtítulos SRT/VTT, búsqueda difusa, temas claro/oscuro, PWA offline y respaldo JSON.",
     );
+    await expect(lumen.locator(".stack-chip")).toHaveText([
+      "Svelte",
+      "Vite",
+      "Video.js",
+      "HLS / M3U8",
+      "PWA",
+      "LocalStorage",
+    ]);
     await expect(lumen.locator("img")).toHaveAttribute(
       "src",
       "/assets/projects/lumen-placeholder.svg",
@@ -195,13 +203,26 @@ test.describe("i18n instantáneo en / y OG", () => {
     await expect(
       lumen.locator('a[href="https://github.com/JuanSamayoa/Lumen"]'),
     ).toHaveCount(1);
+    await expect(lumen.locator(".project-actions a")).toHaveCount(2);
     await expect(
-      lumen.locator('a[href="https://lumen-tawny-theta.vercel.app/"]'),
-    ).toHaveCount(1);
+      lumen.locator('a[data-i18n="projects.demo"]'),
+    ).toHaveAttribute("href", "https://lumen-tawny-theta.vercel.app/");
+    await expect(
+      lumen.locator('a[data-i18n="projects.demo"]'),
+    ).toHaveText("ver demo ->");
 
-    await expect(moneyTrack.locator(".project-desc")).toContainText(
-      "Rastreador de gastos personales offline-first",
+    await expect(moneyTrack.locator(".project-desc")).toHaveText(
+      "Aplicación web offline-first para control de finanzas personales con CRUD de movimientos, presupuestos mensuales con alertas, metas de ahorro, estadísticas interactivas con Chart.js, movimientos recurrentes e importación/exportación CSV y JSON.",
     );
+    await expect(moneyTrack.locator(".stack-chip")).toHaveText([
+      "JavaScript ES",
+      "HTML5",
+      "CSS3",
+      "Chart.js",
+      "LocalStorage",
+      "Vite",
+      "GitHub Actions",
+    ]);
     await expect(moneyTrack.locator("img")).toHaveAttribute(
       "src",
       "/assets/projects/moneytrack-placeholder.svg",
@@ -213,34 +234,79 @@ test.describe("i18n instantáneo en / y OG", () => {
     await expect(
       moneyTrack.locator('a[href="https://github.com/JuanSamayoa/MoneyTrack"]'),
     ).toHaveCount(1);
-    await expect(moneyTrack.locator(".project-actions a")).toHaveCount(1);
+    await expect(moneyTrack.locator(".project-actions a")).toHaveCount(2);
     await expect(
       moneyTrack.locator('a[data-i18n="projects.demo"]'),
-    ).toHaveCount(0);
+    ).toHaveAttribute("href", "https://juansamayoa.github.io/MoneyTrack/");
+    await expect(
+      moneyTrack.locator('a[data-i18n="projects.demo"]'),
+    ).toHaveText("ver demo ->");
 
-    for (const asset of [
+    const lumenSvg = await request.get(
       "/assets/projects/lumen-placeholder.svg",
-      "/assets/projects/moneytrack-placeholder.svg",
+    );
+    expect(lumenSvg.status()).toBe(200);
+    expect(lumenSvg.headers()["content-type"]).toContain("image/svg+xml");
+    const lumenMarkup = await lumenSvg.text();
+    expect(lumenMarkup).toContain('<svg xmlns="http://www.w3.org/2000/svg"');
+    expect(lumenMarkup).toContain('width="800" height="450"');
+    for (const label of [
+      "REPRODUCTOR M3U",
+      "+ Añadir lista",
+      "Selecciona un canal para empezar",
+      "TODOS",
+      "FAVORITOS",
+      "RECIENTES",
+      "Buscar canales...",
+      "Preview pendiente / Preview pending",
     ]) {
-      const response = await request.get(asset);
-      expect(response.status(), asset).toBe(200);
-      expect(response.headers()["content-type"], asset).toContain(
-        "image/svg+xml",
-      );
+      expect(lumenMarkup, label).toContain(label);
+    }
+
+    const moneySvg = await request.get(
+      "/assets/projects/moneytrack-placeholder.svg",
+    );
+    expect(moneySvg.status()).toBe(200);
+    expect(moneySvg.headers()["content-type"]).toContain("image/svg+xml");
+    const moneyMarkup = await moneySvg.text();
+    expect(moneyMarkup).toContain('<svg xmlns="http://www.w3.org/2000/svg"');
+    expect(moneyMarkup).toContain('width="800" height="450"');
+    for (const label of [
+      "MoneyTrack",
+      "Dashboard",
+      "Movimientos",
+      "Presupuestos",
+      "Metas de ahorro",
+      "Estadísticas",
+      "SALDO DISPONIBLE",
+      "INGRESOS",
+      "GASTOS",
+      "AHORRO",
+      "Gastos por categoría",
+      "Ingresos vs gastos",
+      "Preview pendiente / Preview pending",
+    ]) {
+      expect(moneyMarkup, label).toContain(label);
     }
 
     await page.locator('.lang-picker-desktop [data-set-lang="en"]').click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(lumen.locator(".project-desc")).toHaveText(
-      "Multipurpose media player with a modern, fluid interface focused on performance and user experience.",
+      "100% client-side minimalist web player for M3U/M3U8 playlists, HLS streams with EPG guide, and local videos. Features PiP, SRT/VTT subtitles, fuzzy search, light/dark themes, offline PWA support, and JSON backups.",
     );
+    await expect(
+      lumen.locator('a[data-i18n="projects.demo"]'),
+    ).toHaveText("view demo ->");
     await expect(lumen.locator("img")).toHaveAttribute(
       "alt",
       "Preview of Lumen",
     );
     await expect(moneyTrack.locator(".project-desc")).toHaveText(
-      "Offline-first personal expense tracker featuring savings goals, interactive charts, data import/export, and LocalStorage persistence.",
+      "Offline-first personal finance web app featuring transaction CRUD, monthly budgets with alerts, savings goals, interactive Chart.js analytics, recurring entries, and CSV/JSON import and export.",
     );
+    await expect(
+      moneyTrack.locator('a[data-i18n="projects.demo"]'),
+    ).toHaveText("view demo ->");
     await expect(moneyTrack.locator("img")).toHaveAttribute(
       "alt",
       "Preview of MoneyTrack",

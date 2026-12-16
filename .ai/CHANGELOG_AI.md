@@ -18,6 +18,28 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 
 ---
 
+## 2026-12-16 · Lumen y MoneyTrack: demos reales, stack final y placeholders fieles a la UI
+
+**Agente:** Buffy (Freebuff)
+
+**Resumen:** se actualizaron Lumen y MoneyTrack con sus descripciones, stack, URLs de demo y repositorio finales. MoneyTrack ahora muestra su demo real en GitHub Pages junto al repositorio. Los placeholders SVG 800×450 se rediseñaron para reflejar la interfaz real de cada app: Lumen con barra superior, reproductor central y panel lateral de canales; MoneyTrack con sidebar, resumen financiero, donut por categoría y gráfica de líneas. Se actualizaron las pruebas E2E y la documentación.
+
+**Cambios implementados:**
+
+1. `src/data/projects.ts`: Lumen con tags `Svelte`, `Vite`, `Video.js`, `HLS / M3U8`, `PWA` y `LocalStorage` y descripción ES final; MoneyTrack con `link` `https://juansamayoa.github.io/MoneyTrack/` y descripción ES final; ambos conservan `github`.
+2. `src/data/i18n.ts`: descripciones finales ES/EN de `projects.5.desc` (Lumen) y `projects.6.desc` (MoneyTrack).
+3. `public/assets/projects/lumen-placeholder.svg`: layout oscuro `#09090f`, barra `Lumen · REPRODUCTOR M3U` con botón índigo `+ Añadir lista`, área central `Selecciona un canal para empezar`, panel lateral con pestañas `TODOS`, `FAVORITOS`, `RECIENTES` y buscador de canales.
+4. `public/assets/projects/moneytrack-placeholder.svg`: layout oscuro `#0d1420`, sidebar con `MoneyTrack`, `Dashboard`, `Movimientos`, `Presupuestos`, `Metas de ahorro` y `Estadísticas`, tarjeta `Saldo disponible` con ingresos/gastos/ahorro en esmeralda/rojo/ámbar, donut por categoría y gráfica de líneas ingresos vs gastos.
+5. `src/components/Projects.astro`: sin cambios de lógica; la guarda `link !== github` ahora permite mostrar los dos botones (demo y repositorio) en Lumen y MoneyTrack.
+6. `tests/i18n-og.spec.ts`: la prueba de proyectos verifica 7 tarjetas, descripciones y tags ES/EN, enlace de demo de Lumen (`https://lumen-tawny-theta.vercel.app/`) y de MoneyTrack (`https://juansamayoa.github.io/MoneyTrack/`), enlaces de GitHub, botón de demo traducido, SVG 200 `image/svg+xml` con etiquetas de interfaz y etiqueta temporal.
+7. Documentación: `README.md` sin cambios de conteo; `.ai/PROJECT_CONTEXT.md`, `.ai/DECISIONS.md` (D-42 actualizada) y esta entrada de `CHANGELOG_AI.md`.
+
+**Verificación (2026-12-16):** `pnpm ai:check` con exit code 0: `pnpm audit --audit-level=moderate` sin vulnerabilidades; `astro check` 0 errores / 0 warnings / 0 hints (30 archivos); `tsc --noEmit` OK; build de 7 páginas HTML; OG 2 generales + 2 artículos en `dist/client/` y `public/`; 116 referencias locales en 7 HTML sin roturas; 6/6 pruebas de referencias; 8/8 de artefactos; 48/48 E2E. Revisión visual de ambos SVG renderizados a PNG: sin solapamientos, con la composición solicitada y etiqueta temporal visible. Prueba dirigida de proyectos en verde.
+
+**Pendientes / no verificado:** sustituir los placeholders SVG por capturas reales cuando estén disponibles; previsualización en el sitio desplegado tras el push.
+
+---
+
 ## 2026-12-16 · Proyectos Lumen y MoneyTrack con placeholders SVG locales
 
 **Agente:** Buffy (Freebuff)

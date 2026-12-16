@@ -325,7 +325,7 @@ const i18nMeta = {
       data-i18n-attr="aria-label:nav.aria"
     >
       <a
-        class="nav-logo"
+        class="nav-logo brand"
         href={isHome ? "#hero" : base}
         aria-label={es["nav.logoAria"]}
         data-i18n-attr="aria-label:nav.logoAria"
@@ -492,7 +492,7 @@ const i18nMeta = {
       const menu = nav?.querySelector<HTMLElement>(
         "#primary-navigation",
       );
-      const desktop = window.matchMedia("(min-width: 1025px)");
+      const desktop = window.matchMedia("(min-width: 1181px)");
       let menuOpen = false;
 
       function setMenu(

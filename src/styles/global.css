@@ -94,6 +94,7 @@ p {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: clamp(16px, 2.5vw, 36px);
   padding: 0 48px;
   background: rgba(248, 248, 246, 0.86);
   border-bottom: 1px solid var(--gray-200);
@@ -167,7 +168,9 @@ p {
 
 .nav-links {
   display: flex;
-  gap: 24px;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 24px);
+  flex-wrap: nowrap;
   list-style: none;
   min-width: 0;
 }
@@ -247,7 +250,7 @@ p {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   flex-shrink: 0;
 }
 
@@ -2017,7 +2020,7 @@ html.js .reveal.visible {
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   .site-nav {
     padding: 0 22px;
   }
@@ -2315,7 +2318,7 @@ html:not(.js) .cert-card {
   cursor: default;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   html:not(.js) nav {
     position: static;
     height: auto;

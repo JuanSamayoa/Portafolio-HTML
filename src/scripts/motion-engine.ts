@@ -228,69 +228,128 @@ const setupScrollEffects = () => {
 const revealSections = () => {
   if (REDUCED) return;
 
-  const sections = Array.from(document.querySelectorAll<HTMLElement>('section[id]'));
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('.project-card, .service-card, .case-card, .impact-card, .stack-item, .cert-card, .toolkit-item, .faq-question, .exp-item'))
-    .filter((el) => el.closest('section') && el.closest('section')?.getAttribute('id'));
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const isDesktop = () => window.matchMedia('(min-width: 941px)').matches;
+  const inHero = (el: HTMLElement) => Boolean(el.closest('#hero'));
 
-  const done = new WeakSet<HTMLElement>();
-
-  const runSectionAnim = (el: HTMLElement) => {
-    if (done.has(el)) return;
-    done.add(el);
-    animate(el, { opacity: [0, 1], y: [24, 0], transition: { duration: 0.7, ease: 'cubic-bezier(0.22, 1, 0.36, 1)' } });
+  const siblingIndex = (el: HTMLElement, selector: string) => {
+    const parent = el.parentElement;
+    if (!parent) return 0;
+    const matches = Array.from(parent.children).filter((child) =>
+      (child as HTMLElement).matches(selector),
+    );
+    return Math.max(0, matches.indexOf(el));
   };
 
-  const revealSection = (el: HTMLElement) => {
-    inView(el, () => runSectionAnim(el), { amount: 0.15 });
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 100) runSectionAnim(el);
+  const bound = new WeakSet<HTMLElement>();
+
+  const register = (
+    el: HTMLElement,
+    enter: () => Record<string, any>,
+    exit: () => Record<string, any>,
+    delay = 0,
+  ) => {
+    if (bound.has(el) || inHero(el)) return;
+    bound.add(el);
+    el.style.transition = 'none';
+    el.style.opacity = '0';
+
+    inView(
+      el,
+      () => {
+        animate(el, {
+          opacity: [0, 1],
+          ...enter(),
+          transition: { duration: 0.65, ease: EASE, delay },
+        });
+        return () => {
+          animate(el, {
+            ...exit(),
+            opacity: [1, 0],
+            transition: { duration: 0.45, ease: EASE },
+          });
+        };
+      },
+      { amount: 0.15 },
+    );
   };
 
-  const runCardAnim = (el: HTMLElement, delay: number) => {
-    if (done.has(el)) return;
-    done.add(el);
+  // 1. Encabezados con wrapper .reveal: slide-up + unmask, sin scale.
+  const headerWrappers = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      '.impact-header, .services-header, .stack-header, .case-header',
+    ),
+  );
+  for (const el of headerWrappers) {
+    register(el, () => ({ y: [28, 0] }), () => ({ y: [0, 22] }));
+  }
+
+  // 2. Encabezados sueltos (.section-tag / .section-title / .contact-title) fuera de un wrapper animado.
+  const skipHeaderSelector =
+    '.impact-header, .services-header, .stack-header, .case-header, .sobre-grid .reveal, .contact-grid .reveal, .case-card';
+  const standaloneHeaders = Array.from(
+    document.querySelectorAll<HTMLElement>('.section-tag, .section-title'),
+  ).filter((el) => !inHero(el) && !el.closest(skipHeaderSelector));
+  for (const el of standaloneHeaders) {
+    register(el, () => ({ y: [28, 0] }), () => ({ y: [0, 22] }));
+  }
+
+  // 3. Tarjetas en grid: cascada con elevación y escala.
+  const cardSelector =
+    '.impact-card, .service-card, .project-card, .toolkit-card, .stack-category, .cert-card, .faq-item';
+  const cards = Array.from(document.querySelectorAll<HTMLElement>(cardSelector));
+  for (const el of cards) {
+    if (inHero(el)) continue;
+    const index = siblingIndex(el, cardSelector);
+    const delay = Math.min(index, 6) * 0.08;
     el.style.transformOrigin = 'center center';
-    animate(el, { opacity: [0, 1], y: [30, 0], scale: [0.97, 1], transition: { duration: 0.6, ease: 'cubic-bezier(0.22, 1, 0.36, 1)', delay } });
-  };
-
-  const revealCard = (el: HTMLElement, delay: number) => {
-    inView(el, () => runCardAnim(el, delay), { amount: 0.15 });
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 100) runCardAnim(el, delay);
-  };
-
-  for (const el of sections) {
-    if (!el) continue;
-    revealSection(el);
+    register(
+      el,
+      () => ({ y: [40, 0], scale: [0.94, 1] }),
+      () => ({ y: [0, 28], scale: [1, 0.96] }),
+      delay,
+    );
   }
 
-  for (let i = 0; i < cards.length; i++) {
-    const el = cards[i];
-    if (!el) continue;
-    revealCard(el, i * 0.08);
+  // 4. Casos de éxito: entrada lateral alternada con profundidad.
+  const caseCards = Array.from(document.querySelectorAll<HTMLElement>('.case-card'));
+  caseCards.forEach((el) => {
+    if (inHero(el)) return;
+    const index = siblingIndex(el, '.case-card');
+    const fromX = index % 2 === 0 ? -48 : 48;
+    register(
+      el,
+      () => ({ x: [fromX, 0], y: [32, 0], scale: [0.95, 1] }),
+      () => ({ x: [0, fromX * 0.5], y: [0, 24], scale: [1, 0.97] }),
+    );
+  });
+
+  // 5. Sobre mí y Contacto: split slide en dos columnas (y: slide-up en móvil).
+  const splitColumns = Array.from(
+    document.querySelectorAll<HTMLElement>('.sobre-grid > .reveal, .contact-grid > .reveal'),
+  );
+  splitColumns.forEach((el) => {
+    if (inHero(el)) return;
+    const index = siblingIndex(el, '.reveal');
+    const dir = index % 2 === 0 ? -1 : 1;
+    register(
+      el,
+      () => (isDesktop() ? { x: [dir * 32, 0] } : { y: [28, 0] }),
+      () => (isDesktop() ? { x: [0, dir * 20] } : { y: [0, 20] }),
+    );
+  });
+
+  // 6. Experiencia: ítems con slide-in desde la derecha.
+  const expItems = Array.from(document.querySelectorAll<HTMLElement>('.exp-item'));
+  for (const el of expItems) {
+    register(el, () => ({ x: [30, 0] }), () => ({ x: [0, 24] }));
   }
 
-  // Re-evaluar en scroll para revelar elementos que entran al viewport.
-  let scrollTicking = false;
-  const onScrollReveal = () => {
-    if (scrollTicking) return;
-    scrollTicking = true;
-    window.requestAnimationFrame(() => {
-      for (const el of sections) {
-        if (!el || done.has(el)) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight + 100) runSectionAnim(el);
-      }
-      for (let i = 0; i < cards.length; i++) {
-        const el = cards[i];
-        if (!el || done.has(el)) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight + 100) runCardAnim(el, i * 0.09);
-      }
-      scrollTicking = false;
-    });
-  };
-  window.addEventListener('scroll', onScrollReveal, { passive: true });
+  // 7. Cualquier .reveal restante: slide-up suave.
+  const remaining = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+  for (const el of remaining) {
+    register(el, () => ({ y: [28, 0] }), () => ({ y: [0, 22] }));
+  }
 };
 
 // ============================================================

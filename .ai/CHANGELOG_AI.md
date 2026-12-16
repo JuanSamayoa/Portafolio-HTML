@@ -438,3 +438,11 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 **Archivos:** `src/styles/global.css`, `src/styles/counters.css`, `src/components/Faq.astro`, `src/layouts/Layout.astro`, `src/scripts/motion-engine.ts`, `tests/visibility-check.spec.ts`, `tests/phase1.spec.ts`.
 
 **Verificación:** `pnpm ai:check` con exit code 0 (53 tests E2E pasan).
+
+## 2026-12-16 · Header sin colisiones y animaciones de scroll bidireccionales
+
+**Resumen:** se añadió separación explícita en el header (`gap` en `.site-nav`, `.nav-links` y `.nav-actions`) y se adelantó el menú hamburguesa a 1180 px (CSS, `matchMedia` y pruebas). Se reescribió el revelado de `motion-engine.ts` con `inView` bidireccional que anima la entrada al bajar y el reverso al salir del viewport, diferenciado por componente: encabezados (slide-up sin scale), tarjetas en grid (cascada con escala y `stagger(0.08)`), Casos (lateral alternado con profundidad), Sobre mí y Contacto (split slide en desktop, slide-up en móvil) y Experiencia (slide-in lateral). Se respeta `prefers-reduced-motion`. Se añadieron pruebas de no-colisión geométrica del header (`boundingBox`, separación >= 10 px) en 5 viewports y una prueba de scroll bidireccional. `pnpm ai:check` termina con exit code 0 (55 tests).
+
+**Archivos:** `src/scripts/motion-engine.ts`, `src/styles/global.css`, `src/layouts/Layout.astro`, `src/components/Nav.astro`, `tests/visibility-check.spec.ts`, `tests/motion-check.spec.ts`, `tests/phase1.spec.ts`.
+
+**Verificación:** `pnpm ai:check` con exit code 0 (55 tests E2E pasan).

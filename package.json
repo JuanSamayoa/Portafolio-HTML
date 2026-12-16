@@ -4,30 +4,35 @@
   "version": "2.2.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/generate-og.mjs && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "deploy": "pnpm run build",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "build:production": "pnpm run clean && pnpm run build",
     "check": "astro check",
-    "check:links": "node tools/check-local-references.mjs",
+    "check:links": "node tools/check-local-references.mjs --dist dist/client",
     "test:links": "node --test tests/local-references.test.mjs",
-    "test:e2e": "playwright test"
+    "test:artifacts": "node --test tests/artifacts.test.mjs",
+    "test:e2e": "playwright test",
+    "ai:check": "pnpm audit --audit-level=moderate && pnpm check && pnpm exec tsc --noEmit && pnpm build && pnpm check:links && pnpm test:links && pnpm test:artifacts && pnpm test:e2e"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
-    "astro": "^7.4.11"
+    "@astrojs/rss": "^4.0.20",
+    "astro": "^7.5.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^14.4.10",
     "@playwright/test": "1.65.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
-    "postcss": "^8.5.32",
-    "sharp": "0.32.6",
+    "@types/node": "^26.6.11",
+    "gray-matter": "^4.0.3",
+    "postcss": "^8.5.35",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.0"
+    "typescript": "^6.0.3"
   },
   "packageManager": "pnpm@12.18.0"
 }

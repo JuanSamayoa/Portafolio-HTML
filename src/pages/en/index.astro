@@ -1,59 +1,131 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import Hero from "../../components/Hero.astro";
-import About from "../../components/About.astro";
-import Services from "../../components/Services.astro";
-import Experience from "../../components/Experience.astro";
-import Projects from "../../components/Projects.astro";
-import Skills from "../../components/Skills.astro";
-import Certifications from "../../components/Certifications.astro";
-import Impact from "../../components/Impact.astro";
-import { personalInfo } from "../../data/personal";
 
-const lang = Astro.locale ?? "en";
-const langPrefix = lang === "en" ? "/en" : "";
-const site = Astro.site ?? new URL("https://juan-samayoa.is-a.dev");
+const i18nParam = Astro.url.pathname.startsWith("/en") ? "en" : "es";
+const lang = i18nParam === "en" ? "en" : "es";
+const isEn = lang === "en";
 
-const title = "Juan Samayoa — Software engineering and architecture";
-const description =
-  "Portfolio of Juan Samayoa: software engineering, architecture and production systems. Technical decisions behind real projects.";
-const canonicalUrl = new URL(`${langPrefix}/`, site).toString();
+const titleShort = isEn
+  ? "Juan Samayoa — Software Engineer"
+  : "Juan Samayoa — Ingeniero de Software";
+const description = isEn
+  ? "Software Engineer based in Guatemala. I build and test high-quality software with a focus on architecture, automation, and long-term maintainability."
+  : "Ingeniero de Software basado en Guatemala. Construyo y pruebo software de alta calidad enfocado en arquitectura, automatización y mantenibilidad a largo plazo.";
+const canonicalBase = (
+  Astro.site?.href ?? "https://juan-samayoa.is-a.dev/"
+).replace(/\/+$/, "");
+const canonical = `${canonicalBase}/en/`;
 const previewImage =
-  "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785553053/og-image_vonu7x.png";
+  "https://res.cloudinary.com/df3b2ec0h/image/upload/v1753231210/og-image-preview.png";
+
+const ogImage = previewImage;
+const ogImageType = "image/png";
+const ogImageWidth = 1200;
+const ogImageHeight = 630;
 
 const schemaOrg = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Juan Samayoa",
-  headline: title,
-  description,
-  url: canonicalUrl,
+  url: canonical,
+  image: previewImage,
   sameAs: [
-    personalInfo.linkedin,
-    personalInfo.github,
+    "https://github.com/juan-samayoa",
+    "https://linkedin.com/in/juan-samayoa",
+    "https://twitter.com/juansamayoa_",
   ],
-  inLanguage: "en",
-  author: {
-    "@type": "Person",
-    name: "Juan Samayoa",
-    url: canonicalUrl,
-  },
+  jobTitle: isEn ? "Software Engineer" : "Ingeniero de Software",
+  description,
+  nationality: "GT",
+  alumniOf: [
+    { "@type": "CollegeOrUniversity", name: "Universidad del Istmo" },
+    { "@type": "CollegeOrUniversity", name: "Universidad Rafael Landívar" },
+  ],
 };
+const robots = "index, follow, max-image-preview:large";
 ---
 
 <Layout
-  {title}
-  {description}
-  {canonicalUrl}
-  {previewImage}
-  {schemaOrg}
+  title={titleShort}
+  description={description}
+  canonicalUrl={canonical}
+  previewImage={previewImage}
+  ogImage={ogImage}
+  ogImageType={ogImageType}
+  ogImageWidth={ogImageWidth}
+  ogImageHeight={ogImageHeight}
+  schemaOrg={schemaOrg}
+  robots={robots}
 >
-  <Hero />
-  <About />
-  <Services />
-  <Experience />
-  <Projects />
-  <Skills />
-  <Certifications />
-  <Impact />
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <span class="tag-line">{lang}</span>
+        <h1 class="hero-title">
+          {isEn ? "Engineer" : "Ingeniero"}
+        </h1>
+        <p class="hero-subtitle">
+          {isEn ? "Software Engineer" : "Ingeniero de Software"}
+        </p>
+        <p class="hero-description">
+          {isEn
+            ? "Senior Software Engineer focused on performance, systems thinking, and building products that last."
+            : "Ingeniero de Software sénior enfocado en el rendimiento, pensamiento sistémico y construir productos que duren."}
+        </p>
+      </div>
+    </section>
+  </main>
 </Layout>
+
+<script>
+  (function () {
+    const html = document.documentElement;
+    if (html) {
+      const pathname = window.location.pathname;
+      const isEnglish = pathname.startsWith("/en");
+      html.setAttribute("lang", isEnglish ? "en" : "es");
+    }
+  })();
+</script>
+
+<style>
+  .hero {
+    padding: 4rem 1rem;
+    background: var(--color-bg-body);
+  }
+
+  .hero-content {
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-title {
+    font-size: 2.5rem;
+    margin: 1rem 0 0.5rem;
+    color: var(--color-text-heading);
+  }
+
+  .hero-subtitle {
+    font-size: 1.5rem;
+    color: var(--color-text-muted);
+    margin: 0 0 1rem;
+  }
+
+  .hero-description {
+    color: var(--color-text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .tag-line {
+    display: inline-block;
+    background: var(--color-accent);
+    color: white;
+    padding: 0.2rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+</style>

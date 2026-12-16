@@ -43,10 +43,10 @@ Dar a **Juan Samayoa**, QA Automation Engineer en Ciudad de Guatemala, una prese
 
 Los criterios que el código **permite verificar**:
 
-- Las 6 rutas HTML y los 2 endpoints construyen sin errores (`pnpm build`).
-- `pnpm check` termina con 0 errores, 0 warnings y 0 hints.
-- `pnpm check:links` no encuentra referencias locales roturas y `pnpm test:e2e` aprueba las 32 pruebas.
-- El sitemap contiene la home, el índice del blog y cada artículo publicado; el RSS contiene los mismos artículos.
+- Las 11 páginas HTML (ES/EN) y los 2 endpoints construyen sin errores (`pnpm build`).
+- `pnpm ai:check` termina con exit code 0: audit sin vulnerabilidades, `astro check` con 0 errores/warnings/hints, `tsc --noEmit` OK, build correcto, referencias locales sin roturas, pruebas de artefactos (XML, rutas, metadatos, OG) y 47 E2E en verde.
+- El sitemap contiene home ES/EN, índices de blog ES/EN y cada artículo publicado en ambos idiomas; el RSS contiene los artículos publicados.
+- Cada artículo tiene una tarjeta OpenGraph 1200×630 servida desde el dominio propio.
 - El visitante puede contactar por al menos 3 vías independientes (formulario, email, LinkedIn) y descargar CV en 2 idiomas.
 - Toda certificación renderizada tiene emisor, fecha e imagen; las que tienen URL muestran "verificar".
 - La home expone 12 secciones navegables por anclas.
@@ -65,7 +65,7 @@ No son requisitos rechazados formalmente, sino límites observados del alcance a
 
 - Autenticación, cuentas o área privada.
 - Comercio electrónico o pagos.
-- Multi-idioma con enrutamiento (`/en`, `/es`); solo hay copy bilingüe puntual.
+- Traducción completa de todas las secciones: existen home EN de portada, blog ES/EN y copy bilingüe puntual; el resto de la home sigue en español.
 - Panel de administración propio o base de datos: el blog se edita con Pages CMS sobre el repositorio.
 - Analítica, cookies de seguimiento o personalización.
 - Comentarios, buscador o newsletter con backend.

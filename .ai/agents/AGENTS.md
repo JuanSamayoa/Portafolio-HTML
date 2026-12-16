@@ -2,13 +2,18 @@
 
 > Fuente de verdad: [`../IDENTITY.md`](../IDENTITY.md). Este es el único protocolo operativo; las guías por herramienta solo añaden diferencias. Las reglas sustantivas están en `../PRINCIPLES.md`, `../STANDARDS.md` y `../SECURITY.md`; no las repitas aquí.
 
+## Regla de Oro: gate obligatorio
+
+**Ningún cambio se considera terminado ni se sube a GitHub sin ejecutar y pasar al 100% `pnpm ai:check` con exit code `0`.** La barrera se ejecuta después de **cualquier** modificación de código, configuración, contenido, assets o documentación que afecte al build. Si falla, se corrige y se vuelve a ejecutar; no se reporta éxito ni se hace commit/push mientras esté en rojo. Cuando el pedido incluya publicar, tras cada bloque validado en verde se hace `git commit` con mensaje convencional claro y `git push` antes de iniciar la siguiente tarea.
+
 ## Contexto verificable
 
-- Sitio estático (Astro 7, TypeScript strict) sin backend; runtime npm único: `astro`.
-- Contenido en `src/data`, secciones en `src/components`, shell en `src/layouts/Layout.astro`, diseño en `src/styles/global.css`, estáticos en `public/`.
-- 6 rutas: `/`, `/blog/`, `/blog/<slug>/`, `/thanks`, `/404`, `/toolkit/sql`.
-- Suite E2E con 32 pruebas (`tests/phase1.spec.ts`, `phase2.spec.ts`, `phase3.spec.ts`) más 6 pruebas Node de referencias (`tests/local-references.test.mjs`).
-- Despliegue automático a GitHub Pages desde `main`; no hay staging.
+- Sitio estático (Astro 7, TypeScript 6 strict) sin backend; runtime npm: `astro` y `@astrojs/rss`.
+- Contenido en `src/data`, secciones en `src/components`, shell en `src/layouts/Layout.astro`, diseño en `src/styles/global.css`, estáticos en `public/` y generador OG versionado en `scripts/generate-og.mjs`.
+- 11 páginas HTML: `/`, `/en/`, `/blog/`, `/en/blog/`, `/blog/<slug>/`, `/en/blog/<slug>/`, `/thanks/`, `/404.html`, `/toolkit/sql/` (con 2 artículos publicados), más `/rss.xml`, `/sitemap.xml` e imágenes OG.
+- Suite: 47 pruebas E2E (`tests/phase1.spec.ts`, `phase2.spec.ts`, `phase3.spec.ts`, `blog.spec.ts`, `i18n-og.spec.ts`), 6 pruebas Node de referencias (`tests/local-references.test.mjs`) y 6 de artefactos (`tests/artifacts.test.mjs`).
+- Despliegue automático a GitHub Pages desde `main`: el workflow ejecuta `pnpm ai:check` y sube `dist/client`; `public/CNAME` y `public/.nojekyll` se conservan. No hay staging.
+- `public/sw.js` y `public/manifest.json` se eliminaron (sin registro y duplicado); solo existe `public/site.webmanifest`. `.wrangler/` y `.freebuff/` están ignorados en `.gitignore`.
 
 ## Orden de lectura
 
@@ -24,32 +29,34 @@
 |---|---|
 | `pnpm install --frozen-lockfile` | Instalación reproducible |
 | `pnpm dev` | Desarrollo local |
-| `pnpm check` | Obligatorio tras cualquier cambio |
-| `pnpm build` | Obligatorio si afecta render, estilos, assets o configuración |
+| `pnpm check` | `astro check`; paso de diagnóstico |
+| `pnpm build` | Genera OG (`scripts/generate-og.mjs`) y compila a `dist/client` y `dist/server` |
 | `pnpm build:production` | Build desde cero |
-| `pnpm preview` | Verificar `dist/` |
+| `pnpm preview` | Verificar `dist/client` |
 | `pnpm clean` | Borrar `dist/` |
-| `pnpm check:links` | Verificar referencias locales del HTML |
+| `pnpm check:links` | Verificar referencias locales del HTML en `dist/client` |
 | `pnpm test:links` | Pruebas Node del comprobador |
+| `pnpm test:artifacts` | Pruebas Node de `rss.xml`, `sitemap.xml`, rutas, metadatos y OG |
 | `pnpm test:e2e` | Suite E2E de Playwright |
+| `pnpm ai:check` | **Gate obligatorio**: audit, check, tsc, build, referencias, artefactos y E2E |
 
 `pnpm deploy` solo compila. No existen `pnpm test` ni `pnpm lint`.
+
+## Validación obligatoria
+
+```bash
+pnpm ai:check; echo "AI_CHECK_EXIT=$?"
+```
+
+Debe terminar con `AI_CHECK_EXIT=0`. No se considera terminado ningún cambio sin esta evidencia. Después, según el alcance, revisa manualmente las rutas afectadas en 320/375/768/1024/1280/1440 px, enlaces internos, metadatos y foco por teclado. No afirmar pruebas no ejecutadas.
 
 ## Archivos que no se modifican
 
 - `dist/`, `.astro/`, `node_modules/` (generados).
+- `.wrangler/`, `.freebuff/`, `test-results/`, `public/og/` (residuos o salida generada).
 - `src/`, `public/` y configuración del proyecto durante auditorías documentales.
 - `public/CNAME`, `site`/`base` de `astro.config.mjs`, canónicas y endpoint/`_next` de FormSubmit sin pedido explícito.
 - `package.json` (dependencias y overrides) y `pnpm-lock.yaml` sin aprobación.
-
-## Validación
-
-```bash
-pnpm check; echo "CHECK_EXIT=$?"
-pnpm build; echo "BUILD_EXIT=$?"
-```
-
-Además, según el cambio: revisar las 6 rutas en 320/375/768/1024/1280/1440 px, comprobar enlaces internos, metadatos y foco por teclado. No afirmar pruebas no ejecutadas.
 
 ## Mensajes de commit
 
@@ -58,12 +65,13 @@ Prohibido incluir firmas, pies de página o trailers de coautoría de herramient
 - Formato: Conventional Commits (`tipo(ámbito): resumen`), una o dos frases sobre el motivo del cambio.
 - Sin `Co-Authored-By` de ninguna herramienta, sin emojis de atribución y sin línea de "Generated with".
 - Si el mensaje ya viene redactado en el pedido, se usa tal cual, sin añadir pies.
+- Solo se hace commit/push cuando el pedido lo autoriza y el gate está en verde.
 
 ## Cuándo detenerse y reportar
 
 - Falta un dato que solo el autor posee (contenido, decisión comercial, asset).
 - El pedido exige una dependencia, backend o rediseño fuera de alcance.
-- `pnpm check` o `pnpm build` falla por una causa no relacionada con el cambio.
+- `pnpm ai:check` falla por una causa no relacionada con el cambio y no es subsanable dentro del alcance.
 - La documentación y el código se contradicen y no hay evidencia para resolverlo.
 - Un cambio afectaría seguridad, SEO o accesibilidad sin criterio definido.
 

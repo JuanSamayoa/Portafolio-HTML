@@ -14,9 +14,10 @@
 
 Detente ante decisiones de producto (nueva dependencia, backend, rediseño), contenido que solo el autor puede aportar, o contradicciones entre `.ai/` y el código.
 
-## Validación
+## Gate y validación
+
+Ningún cambio se considera terminado ni se sube a GitHub sin ejecutar y pasar al 100% `pnpm ai:check` (exit `0`). Es obligatorio tras cualquier modificación y antes de reportar éxito, hacer commit o push.
 
 ```bash
-pnpm check; echo "CHECK_EXIT=$?"
-pnpm build; echo "BUILD_EXIT=$?"
+pnpm ai:check; echo "AI_CHECK_EXIT=$?"
 ```

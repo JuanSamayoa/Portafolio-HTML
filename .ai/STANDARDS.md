@@ -109,16 +109,17 @@ const title = "Juan Samayoa | QA Automation Engineer";
 - Un commit = un propósito. No incluir `dist/`, `.astro/` ni `node_modules/`.
 - No añadir firmas, pies ni trailers de herramientas de IA en los mensajes (`AGENTS.md`, `pnpm-workspace.yaml` no aplican aquí; la regla vive en `.ai/agents/AGENTS.md`).
 - `main` publica en producción de inmediato tras pasar el workflow.
-- No hacer `commit`, `push` ni force-push sin pedido explícito.
+- No hacer `commit`, `push` ni force-push sin pedido explícito; cuando el pedido lo autorice, se hace solo tras `pnpm ai:check` en verde.
+- Gate obligatorio: ningún cambio se considera terminado ni se sube a GitHub sin `pnpm ai:check` al 100% (exit 0).
 
 ## Definición de terminado
 
-1. `pnpm check` sin errores, warnings ni hints.
-2. `pnpm build` correcto si el cambio afecta render, contenido, assets, estilos o configuración.
-3. `pnpm check:links` sin roturas y `pnpm test:e2e` en verde si cambió markup, rutas o comportamiento.
-4. Diff revisado: sin archivos generados, sin cambios colaterales, sin secretos.
-5. Documentación actualizada en `.ai/` si cambió una decisión o un invariante.
-6. Reporte final con comandos ejecutados y limitaciones.
+1. **Gate obligatorio:** `pnpm ai:check` ejecutado tras la última modificación y con exit code `0` (audit, `astro check`, `tsc --noEmit`, prebuild OG, build, referencias, `test:links`, `test:artifacts` y `test:e2e`).
+2. Sin errores, warnings ni hints en `astro check`; build correcto en `dist/client`.
+3. Diff revisado: sin archivos generados versionados, sin cambios colaterales, sin secretos.
+4. Documentación actualizada en `.ai/` si cambió una decisión o un invariante.
+5. Reporte final con comandos ejecutados, exit codes y limitaciones.
+6. Si el pedido autoriza publicar: `git commit` convencional y `git push` únicamente después del gate en verde.
 
 ## Ejemplos reales de incumplimiento detectado
 
@@ -126,7 +127,7 @@ const title = "Juan Samayoa | QA Automation Engineer";
 |---|---|---|
 | 5 ejemplos SQL, SEO, markup, JS y CSS en 628 líneas | `toolkit/sql.astro` | Separación datos/presentación |
 | Estilos de página en `<style>` local | `toolkit/sql.astro`, `thanks.astro`, `404.astro`, `blog/*` | Excepción permitida, no extender |
-| Dos manifests idénticos | `public/` | Duplicación |
+| Dos manifests idénticos (`manifest.json` y `site.webmanifest`) | `public/` | Duplicación (resuelto: `manifest.json` eliminado en limpieza 2026-12-15) |
 | `--gray-400` sobre fondos claros | `global.css` | Contraste (corregido: hoy solo sobre fondos oscuros) |
 | Selectores de elemento (`nav`, `footer`) que alcanzaban HTML de página | `global.css` | Especificidad y encapsulación (corregido con `.site-nav` y `.site-footer`) |
 

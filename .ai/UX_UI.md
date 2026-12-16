@@ -19,7 +19,7 @@ Home, `/blog/`, `/blog/<slug>/`, `/thanks`, `/404` y `/toolkit/sql`. Los criteri
 | Acento | `--teal-400` / `--teal-600` `#0f6e56` | `global.css` |
 | Acento claro | `--teal-200` `#5dcaa5`, `--teal-50` `#e1f5ee` | `global.css` |
 | Foco | `--focus-ring: 2px solid #1d9e75` | `global.css` |
-| Tema del navegador | `#0f6e56` | `Layout.astro`, `manifest.json`, `site.webmanifest` |
+| Tema del navegador | `#0f6e56` | `Layout.astro`, `site.webmanifest` |
 | Selección de texto | Fondo `--teal-400`, texto blanco | `global.css` |
 
 ### Paleta completa

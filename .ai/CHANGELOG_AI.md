@@ -18,6 +18,42 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 
 ---
 
+## 2026-12-15 · Fase 1: limpieza del repositorio, gate obligatorio `ai:check` y sincronización documental
+
+**Agente:** Buffy (Freebuff)
+
+**Resumen:** auditoría del árbol de trabajo y limpieza de restos de plataformas y herramientas. Se retiraron `public/sw.js` (sin registro), `public/manifest.json` (duplicado), scripts locales de despliegue y temporales; se versionó `scripts/generate-og.mjs`, se corrigió el workflow para publicar `dist/client` y se documentó la Regla de Oro: ningún cambio se considera terminado ni se sube sin `pnpm ai:check` al 100% (exit 0).
+
+**Cambios implementados:**
+
+1. Eliminados: `public/sw.js`, `public/manifest.json`, `scripts/deploy-github.sh`, `scripts/deploy-github.ps1`, `test-error.mjs`, `test-sharp-svg.mjs`, `test-results/`, `.wrangler/` y `public/og/` (salida generada).
+2. `.gitignore`: añadidos `.freebuff/`, `.wrangler/` y `/public/og/`; retirado `scripts/` para versionar el generador OG.
+3. `public/robots.txt` sin `Disallow: /sw.js`; `public/site.webmanifest` declara `apple-touch-icon.png` como `180x180`.
+4. Workflow: `upload-pages-artifact` publica `./dist/client` (salida real del adaptador estático).
+5. Regla de Oro en `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `.ai/agents/AGENTS.md` y guías por herramienta; validación obligatoria con `pnpm ai:check`.
+6. Documentación sincronizada en `README.md` y `.ai/` (arquitectura, despliegue, scripts, estructura, SEO, seguridad, rendimiento, decisiones D-39 y diagramas).
+
+**Verificación (2026-12-15):** `pnpm ai:check` con exit code 0: `pnpm audit --audit-level=moderate` sin vulnerabilidades; `astro check` con 0 errores / 0 warnings / 0 hints (35 archivos); `tsc --noEmit` OK; build con 11 páginas HTML, `sitemap.xml`, `rss.xml` y 2 tarjetas OG; 208 referencias locales en 11 HTML de `dist/client` sin roturas; 6/6 pruebas de referencias; 6/6 de artefactos; 47/47 E2E. `git diff --check` sin errores.
+
+---
+
+## 2026-12-15 · Actualización de dependencias y barrera integral `ai:check`
+
+**Agente:** Buffy (Freebuff)
+
+**Resumen:** actualización controlada de dependencias con auditoría en cero. Se añadió `pnpm ai:check` (audit, `astro check`, `tsc --noEmit`, build, referencias, pruebas de artefactos y E2E), se corrigieron referencias y metadatos preexistentes y se actualizaron dependencias de seguridad. TypeScript 7.0.2 no se puede adoptar porque `astro check` lo rechaza explícitamente; se mantiene 6.0.3.
+
+**Cambios implementados:**
+
+1. Dependencias: `astro` 7.5.1, `@astrojs/rss` 4.0.20, `@astrojs/cloudflare` 14.4.11, `@types/node` 26.6.12, `postcss` 8.5.35, `sharp` 0.35.6 (también override) y override `css-what` 8.1.0.
+2. Nuevas barreras: `pnpm ai:check`, `pnpm test:artifacts`; `pnpm check:links` apunta a `dist/client`. Workflow usa `pnpm ai:check`.
+3. Correcciones: enlaces `href` con `${post.id}` literal en artículos, hreflang inválido y canónicas relativas/dobles, variables sin uso en índices de blog y `en/index.astro`, y expectativa obsoleta de host en `tests/blog.spec.ts`.
+4. Pruebas nuevas: `tests/artifacts.test.mjs` (6 pruebas de XML, sitemap, RSS, rutas y metadatos).
+
+**Verificación (2026-12-15):** `pnpm audit --audit-level=moderate` sin vulnerabilidades; `pnpm ai:check` en verde: `astro check` 0 errores / 0 warnings / 0 hints (35 archivos), `tsc --noEmit` OK, build estático completo, 208 referencias locales sin roturas, 6/6 pruebas de referencias, 6/6 de artefactos y 47/47 E2E. TypeScript 7.0.2 se probó y `astro check` lo rechazó; se restauró 6.0.3.
+
+---
+
 ## 2026-11-11 · Fase 2: foco, CI, referencias, no-JS y movimiento reducido
 
 **Agente:** Buffy (Freebuff)

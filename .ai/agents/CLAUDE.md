@@ -14,11 +14,12 @@
 
 Detente antes de aplicar un plan que requiera dependencias nuevas, cambios de arquitectura o modificar más de 4 archivos no relacionados. Presenta el plan y espera confirmación.
 
-## Validación
+## Gate y validación
+
+Ningún cambio se considera terminado ni se sube a GitHub sin ejecutar y pasar al 100% `pnpm ai:check` (exit `0`). Es obligatorio tras cualquier modificación y antes de reportar éxito, hacer commit o push.
 
 ```bash
-pnpm check; echo "CHECK_EXIT=$?"
-pnpm build; echo "BUILD_EXIT=$?"
+pnpm ai:check; echo "AI_CHECK_EXIT=$?"
 ```
 
-Reporta siempre ambos exit codes cuando se ejecuten.
+Reporta siempre el exit code real cuando se ejecute.

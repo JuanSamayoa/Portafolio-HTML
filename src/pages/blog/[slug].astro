@@ -4,7 +4,10 @@ import Layout from "../../layouts/Layout.astro";
 import { optimizedCloudinary } from "../../utils/cloudinary";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) => data.draft !== true);
+  const posts = await getCollection(
+    "blog",
+    ({ data }) => data.draft !== true,
+  );
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -15,10 +18,14 @@ interface Props {
   post: CollectionEntry<"blog">;
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post: postProp } = Astro.props;
 
-const allPosts = await getCollection("blog", ({ data }) => data.draft !== true);
+const post = postProp as CollectionEntry<"blog">;
+
+const allPosts = await getCollection(
+  "blog",
+  ({ data }) => data.draft !== true,
+);
 const otherPosts = allPosts.filter((p) => p.id !== post.id);
 
 const relatedPosts = (() => {
@@ -26,7 +33,10 @@ const relatedPosts = (() => {
     p.data.tags.some((tag) => post.data.tags.includes(tag)),
   );
   return shared
-    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+    .sort(
+      (a, b) =>
+        b.data.pubDate.getTime() - a.data.pubDate.getTime(),
+    )
     .slice(0, 2)
     .map((p) => {
       const words = (p.body ?? "").trim().split(/\s+/).filter(Boolean).length;
@@ -45,30 +55,44 @@ const relatedPosts = (() => {
 
 const { title, description, pubDate, updatedDate, cover, coverAlt, tags } =
   post.data;
+const { Content, headings } = await render(post);
 
-const site = Astro.site ?? new URL("https://juan-samayoa.is-a.dev");
-const lang = Astro.locale ?? "es";
-const langPrefix = lang === "en" ? "/en" : "";
-const canonicalUrl = new URL(`${langPrefix}/blog/${post.id}/`, site).toString();
+const canonicalUrl = `/blog/${post.id}/`;
+const siteUrl = Astro.site?.href ?? "https://juan-samayoa.is-a.dev";
+const canonicalAbsolute = new URL(canonicalUrl, siteUrl).href;
+const previewImage =
+  post.data.cover
+    ? `https://res.cloudinary.com/df3b2ec0h/image/upload/f_auto,q_auto,c_limit,w_1200,fl_progressive,q_80/v1753231210/${post.data.cover}`
+    : "https://res.cloudinary.com/df3b2ec0h/image/upload/v1753231210/og-image-preview.png";
 
-const absoluteCover = cover
-  ? optimizedCloudinary(
-      new URL(cover, site).toString(),
-      "f_auto,q_auto,c_limit,w_1200",
-    )
-  : undefined;
-
-const ogFromCover = absoluteCover ?? undefined;
-const ogFallback = "https://res.cloudinary.com/df3b2ec0h/image/upload/v1785553053/og-image_vonu7x.png";
-const previewImage = absoluteCover ?? ogFallback;
-const isPostCoverDefined = Boolean(cover);
-
-const ogImage = isPostCoverDefined ? ogFromCover : undefined;
+const ogImage =
+  post.data.cover !== undefined
+    ? previewImage
+    : "/og/arquitectura-portafolio-astro.png";
 const ogImageType = "image/png";
 const ogImageWidth = 1200;
 const ogImageHeight = 630;
 
-const pageTitle = `${title} | Blog — Juan Samayoa`;
+const schemaOrg = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  image: ogImage,
+  url: canonicalAbsolute,
+  inLanguage: "es-419",
+  datePublished: pubDate ? pubDate.toISOString() : new Date().toISOString(),
+  dateModified:
+    updatedDate ?? pubDate
+      ? pubDate.toISOString()
+      : new Date().toISOString(),
+  author: { "@type": "Person", name: "Juan Samayoa" },
+  publisher: { "@type": "Organization", name: "Juan Samayoa" },
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": canonicalAbsolute,
+  },
+};
 
 const dateFormatter = new Intl.DateTimeFormat("es-GT", {
   day: "numeric",
@@ -76,865 +100,815 @@ const dateFormatter = new Intl.DateTimeFormat("es-GT", {
   year: "numeric",
 });
 
-const words = (post.body ?? "").trim().split(/\s+/).filter(Boolean).length;
-const minutes = Math.max(1, Math.round(words / 200));
-
-const schemaOrg = {
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  headline: title,
-  description,
-  url: canonicalUrl,
-  mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
-  datePublished: pubDate.toISOString(),
-  dateModified: (updatedDate ?? pubDate).toISOString(),
-  inLanguage: lang === "en" ? "en" : "es-419",
-  image: previewImage,
-  keywords: tags.join(", "),
-  author: {
-    "@type": "Person",
-    name: "Juan Samayoa",
-    url: new URL(langPrefix, site).toString(),
-  },
-  publisher: { "@type": "Person", name: "Juan Samayoa" },
+const readTime = (body: string | undefined) => {
+  const words = (body ?? "").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
 };
+
+const readingMinutes = readTime(post.body);
+
+const h2Count = headings.filter(
+  (h) => h.depth === 2,
+).length;
+const showToc = h2Count >= 2;
 ---
 
 <Layout
-  title={pageTitle}
-  {description}
-  {canonicalUrl}
-  {previewImage}
-  {ogImage}
-  {ogImageType}
-  {ogImageWidth}
-  {ogImageHeight}
-  {schemaOrg}
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  previewImage={previewImage}
+  ogImage={ogImage}
+  ogImageType={ogImageType}
+  ogImageWidth={ogImageWidth}
+  ogImageHeight={ogImageHeight}
+  schemaOrg={schemaOrg}
 >
+  <nav class="nav-section" aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li><a href="/">Inicio</a></li>
+      <li class="separator" aria-hidden="true">/</li>
+      <li>
+        <a href="/blog/">Blog</a>
+      </li>
+      <li class="separator" aria-hidden="true">/</li>
+      <li>
+        <a href={`/en/blog/${post.id}/`} lang="en">
+          English
+        </a>
+      </li>
+    </ol>
+  </nav>
+
+  <div class="progress-bar">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+
   <article class="post">
     <header class="post-header">
-      <div class="container post-header-inner">
-        <a
-          class="back-link"
-          href={lang === "en" ? "/en/blog/" : "/blog/"}
-        >
-          {lang === "en" ? "← back to blog" : "← volver al blog"}
-        </a>
-
-        <div class="post-header-meta">
-          <time datetime={pubDate.toISOString()}>
+      <h1 class="post-title">{title}</h1>
+      {updatedDate && (
+        <p class="post-subtitle">
+          Actualizado:
+          <time
+            datetime={updatedDate.toISOString()}
+            title="Actualizado"
+          >
+            {updatedDate.toLocaleDateString("es-GT", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
+          </time>
+        </p>
+      )}
+      {(pubDate && updatedDate) && (
+        <p class="post-subtitle">
+          Originalmente publicado:
+          <time
+            datetime={pubDate.toISOString()}
+            title="Publicado originalmente"
+          >
+            {pubDate.toLocaleDateString("es-GT", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
+          </time>
+        </p>
+      )}
+      <div class="post-meta-bar">
+        <div class="post-meta-item">
+          <span class="post-meta-label">Publicado:</span>
+          <time
+            class="post-meta-content"
+            datetime={pubDate.toISOString()}
+          >
             {dateFormatter.format(pubDate)}
           </time>
-          <span aria-hidden="true">·</span>
-          <span>{minutes} min de lectura</span>
-          {
-            updatedDate && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {lang === "en" ? "updated on" : "actualizado el"}
-                  {" "}
-                  {dateFormatter.format(updatedDate)}
-                </span>
-              </>
-            )
-          }
         </div>
-
-        <h1 class="post-title" data-title={title}>{title}</h1>
-        <p class="post-lead">{description}</p>
-
-        {
-          tags.length > 0 && (
-            <ul class="post-tags">
-              {tags.map((tag) => (
-                <li class="tag tag-primary">{tag}</li>
-              ))}
-            </ul>
-          )
-        }
+        <div class="post-meta-item">
+          <span class="post-meta-label">Lectura:</span>
+          <span class="post-meta-content">
+            {readingMinutes}
+            {readingMinutes === 1 ? " minuto" : " minutos"}
+          </span>
+        </div>
+        <div class="post-meta-item">
+          <span class="post-meta-label">Tags:</span>
+          <span class="post-meta-content post-tags">
+            {tags.map((t) => (
+              <span class="post-tag">{t}</span>
+            ))}
+          </span>
+        </div>
       </div>
     </header>
 
-    {
-      cover && (
-        <figure class="post-cover">
-          <div class="container">
-            <img
-              src={absoluteCover}
-              alt={coverAlt ?? title}
-              width="1200"
-              height="675"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </div>
-        </figure>
-      )
-    }
+    {cover && (
+      <figure class="post-cover">
+        <img
+          src={optimizedCloudinary(
+            cover,
+            "f_auto,q_auto,c_limit,w_1200,fl_progressive,q_80",
+          )}
+          alt={coverAlt ?? ""}
+          width="1200"
+          height="630"
+          loading="lazy"
+          decoding="async"
+        />
+        {coverAlt && (
+          <figcaption class="post-cover-alt">{coverAlt}</figcaption>
+        )}
+      </figure>
+    )}
 
-    <div class="container post-layout">
-      <div class="prose">
+    <div class="post-layout">
+      {showToc && (
+        <aside class="toc" aria-label="Tabla de contenidos">
+          <p class="toc-heading">Tabla de contenidos</p>
+          <nav class="toc-list" id="post-toc">
+            {headings
+              .filter((h) => h.depth === 2)
+              .map((h, i) => {
+                const id = `toc-${i}`;
+                return (
+                  <a
+                    class="toc-link"
+                    href={`#${id}`}
+                    id={`toc-ref-${i}`}
+                  >
+                    {h.text}
+                  </a>
+                );
+              })}
+          </nav>
+        </aside>
+      )}
+
+      <div class="post-content prose" id="post-content">
         <Content />
       </div>
-
-      <div class="reader-progress" data-reader-progress aria-hidden="true">
-        <div class="reader-progress__bar" data-reader-progress-bar></div>
-      </div>
-
-      <footer class="post-footer">
-        <button class="copy-link" type="button" data-copy-link>
-          {lang === "en" ? "copy article link" : "copiar enlace del artículo"}
-        </button>
-        <a
-          class="post-footer-back"
-          href={lang === "en" ? "/en/blog/" : "/blog/"}
-        >
-          {lang === "en" ? "← all articles" : "← todos los artículos"}
-        </a>
-      </footer>
-
-      {
-        relatedPosts.length > 0 && (
-          <section class="related-posts" aria-labelledby="related-title">
-            <h2 class="related-title" id="related-title">
-              {lang === "en" ? "Related articles" : "Artículos relacionados"}
-            </h2>
-            <div class="related-grid">
-              {relatedPosts.map((related) => (
-                <article class="related-card">
-                  <a
-                    href={`${lang === "en" ? "/en/blog/" : "/blog/"}${related.id}/`}
-                  >
-                    <div class="related-body">
-                      <div class="related-meta">
-                        <time
-                          datetime={related.data.pubDate.toISOString()}
-                        >
-                          {related.dateFormatter.format(
-                            related.data.pubDate,
-                          )}
-                        </time>
-                        <span aria-hidden="true">·</span>
-                        <span>{related.minutes} min de lectura</span>
-                      </div>
-                      <h3 class="related-title">
-                        <a
-                          href={`${lang === "en" ? "/en/blog/" : "/blog/"}${related.id}/`}
-                        >
-                          {related.data.title}
-                        </a>
-                      </h3>
-                      <p class="related-desc">{related.data.description}</p>
-                      {
-                        related.data.tags.length > 0 && (
-                          <ul class="related-tags">
-                            {related.data.tags.map((tag) => (
-                              <li class="tag">{tag}</li>
-                            ))}
-                          </ul>
-                        )
-                      }
-                    </div>
-                  </a>
-                </article>
-              ))}
-            </div>
-          </section>
-        )
-      }
     </div>
   </article>
+
+  <footer class="post-footer">
+    <div class="post-footer-inner">
+      <button
+        class="back-link"
+        data-copy-link
+        type="button"
+      >
+        copiar enlace del artículo
+      </button>
+      <a href="/blog/" class="back-to-blog">
+        ← volver al blog
+      </a>
+    </div>
+  </footer>
+
+  <div class="related-posts">
+    <div class="related-posts-inner">
+      <h2 class="related-posts-title">
+        {relatedPosts.length > 0
+          ? `Artículos relacionados (${relatedPosts.length})`
+          : "Sin artículos relacionados"}
+      </h2>
+      {relatedPosts.length > 0 && (
+        <ul class="related-posts-list">
+          {relatedPosts.map((rp) => (
+            <li>
+              <a
+                href={`/blog/${rp.id}/`}
+                class="related-post-link"
+                aria-label={`${rp.data.title} — ${dateFormatter.format(rp.data.pubDate)}`}
+              >
+                <span class="related-post-title">{rp.data.title}</span>
+                <span class="related-post-date">
+                  {dateFormatter.format(rp.data.pubDate)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
 </Layout>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>("[data-copy-link]");
+  (function () {
+    const root = document.documentElement;
+    const html = root && root.querySelector("html");
 
-  if (button) {
-    const label = button.textContent ?? "";
-    let resetTimer = 0;
-
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        button.textContent =
-          lang === "en" ? "✓ article link copied" : "✓ enlace copiado";
-        button.classList.add("is-copied");
-      } catch {
-        button.textContent =
-          lang === "en" ? "could not copy" : "no se pudo copiar";
+    function applyLang(lang: string) {
+      if (!html) return;
+      const current = html.getAttribute("lang");
+      if (current && current !== lang) {
+        html.setAttribute("lang", lang);
+        html.setAttribute("dir", "ltr");
       }
-      window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
-        button.textContent = label;
-        button.classList.remove("is-copied");
-      }, 2000);
+    }
+
+    applyLang("es");
+
+    const progressFill = document.getElementById("progress-fill");
+    if (progressFill) {
+      const update = () => {
+        const scrollHeight =
+          document.documentElement.scrollHeight -
+          document.documentElement.clientHeight;
+        const scrolled =
+          window.scrollY || document.documentElement.scrollTop;
+        const ratio = scrollHeight > 0 ? scrolled / scrollHeight : 0;
+        progressFill.style.transform = `scaleX(${Math.min(1, ratio)})`;
+      };
+      update();
+      window.addEventListener(
+        "scroll",
+        update,
+        { passive: true },
+      );
+    }
+
+    const codeBlocks = document.querySelectorAll("pre");
+    codeBlocks.forEach((pre) => {
+      if (!pre.querySelector("code")) return;
+      pre.setAttribute("data-copy-code", "");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy-code";
+      button.setAttribute("aria-label", "Copiar código");
+      button.setAttribute("aria-live", "polite");
+      button.textContent = "Copiar código";
+
+      pre.appendChild(button);
+
+      button.addEventListener("click", async () => {
+        const code = pre.querySelector("code");
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? "");
+          const original = button.textContent;
+          button.textContent = "✓ Copiado";
+          button.setAttribute("aria-label", "Código copiado");
+          setTimeout(() => {
+            button.textContent = original;
+            button.setAttribute("aria-label", "Copiar código");
+          }, 1500);
+        } catch (error) {
+          button.textContent = "No se pudo copiar";
+          setTimeout(() => {
+            button.textContent = "Copiar código";
+            button.setAttribute("aria-label", "Copiar código");
+          }, 1500);
+        }
+      });
     });
-  }
 
-  // Barra de progreso de lectura — fina, fija y ligera; construida en build
-  // pero activada en cliente con requestAnimationFrame y
-  // `prefers-reduced-motion: reduce`.
-  const readerProgress =
-    document.querySelector<HTMLElement>("[data-reader-progress]");
-  const readerProgressBar =
-    document.querySelector<HTMLElement>("[data-reader-progress-bar]");
+    const copyLinkButton = document.querySelector("button[data-copy-link]");
+    if (copyLinkButton) {
+      copyLinkButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          const original = copyLinkButton.textContent;
+          copyLinkButton.textContent = "✓ Copiado";
+          setTimeout(() => {
+            copyLinkButton.textContent = original;
+          }, 1500);
+        } catch (error) {
+          const original = copyLinkButton.textContent;
+          copyLinkButton.textContent = "No se pudo copiar";
+          setTimeout(() => {
+            copyLinkButton.textContent = original;
+          }, 1500);
+        }
+      });
+    }
 
-  if (
-    readerProgress &&
-    readerProgressBar &&
-    typeof window !== "undefined" &&
-    "requestAnimationFrame" in window
-  ) {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    let ticking = false;
-
-    const update = () => {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
-      const progress =
-        max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-
-      if (reduceMotion.matches) {
-        readerProgressBar.style.transform = `scaleX(${progress / 100})`;
-      } else {
-        readerProgressBar.style.transform = `scaleX(${progress / 100})`;
+    if (window.location.hash) {
+      const target = document.getElementById(
+        window.location.hash.slice(1),
+      );
+      if (target) {
+        const top = target.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top, behavior: "auto" });
       }
-
-      ticking = false;
-    };
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(update);
-      },
-      { passive: true },
-    );
-  }
-
-  // Botones de copiar código en bloques pre del artículo — inyectados una sola
-  // vez, en el servidor, con su texto inicial en el atributo data-copy-original,
-  // para respetar la CSP y el patrón existente de copiar enlaces.
-  const allPre = document.querySelectorAll<HTMLPreElement>(
-    ".prose :global(pre[data-copy-code])",
-  );
-  allPre.forEach((pre) => {
-    const code = pre.querySelector<HTMLElement>("code");
-    const source = code?.textContent ?? pre.textContent ?? "";
-    if (source.trim().length === 0) return;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "copy-code";
-    btn.setAttribute("aria-label", lang === "en" ? "Copy code" : "Copiar código");
-    btn.textContent = lang === "en" ? "Copy code" : "Copiar código";
-    btn.dataset.copyOriginal = lang === "en" ? "Copy code" : "Copiar código";
-    pre.appendChild(btn);
-  });
-
-  const copyButtons = Array.from(
-    document.querySelectorAll<HTMLButtonElement>(".copy-code"),
-  );
-
-  copyButtons.forEach((button) => {
-    const pre = button.previousElementSibling as HTMLElement | null;
-    const label =
-      button.dataset.copyOriginal ??
-      (lang === "en" ? "Copy code" : "Copiar código");
-    let resetTimer: ReturnType<typeof setTimeout> = 0;
-
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(
-          pre?.querySelector<HTMLPreElement>("code")?.textContent ?? "",
-        );
-        button.textContent = lang === "en" ? "✓ Copied" : "✓ Copiado";
-        button.classList.add("is-copied");
-      } catch {
-        button.textContent = lang === "en" ? "Copy failed" : "No se pudo copiar";
-        button.classList.remove("is-copied");
-      }
-
-      window.clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => {
-        button.textContent = label;
-        button.classList.remove("is-copied");
-      }, 2000);
-    });
-  });
+    }
+  })();
 </script>
 
 <style>
-  .post-header {
-    padding: 132px 0 40px;
-    background: var(--gray-50);
+  :global(body) {
+    background-color: var(--bg-page);
+    color: var(--color-text);
+    font-family: var(--font-body-family);
+    font-size: var(--font-body-size);
+    line-height: var(--font-body-line);
   }
 
-  .post-header-inner {
-    max-width: 1080px;
+  :global(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    line-height: var(--font-heading-line);
+    letter-spacing: var(--font-heading-spacing);
+    color: var(--color-heading);
+    margin: 0;
   }
 
-  .back-link {
+  :global(h1) {
+    font-size: clamp(32px, 5.2vw, 72px);
+    line-height: 1.04;
+  }
+
+  :global(h2) {
+    font-size: clamp(22px, 3.6vw, 44px);
+  }
+
+  :global(h3) {
+    font-size: clamp(18px, 2.6vw, 30px);
+  }
+
+  :global(p) {
+    margin: 0 0 1.25em;
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  :global(a) {
+    color: var(--color-link);
+    text-decoration-color: var(--color-link);
+    text-underline-offset: 0.18em;
+    transition: color 0.25s ease, text-decoration-color 0.25s ease;
+  }
+
+  :global(a:hover) {
+    color: var(--color-link-hover);
+  }
+
+  :global(a:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+    z-index: 30;
+  }
+
+  .progress-bar-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--teal-600);
+    transform: scaleX(0);
+    transform-origin: left;
+    will-change: transform;
+  }
+
+  .nav-section {
+    padding: 1rem 0;
+  }
+
+  .breadcrumb {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--gray-600);
+  }
+
+  .breadcrumb li {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 26px;
-    color: var(--teal-600);
-    font-family: var(--mono);
-    font-size: 12px;
+  }
+
+  .breadcrumb li.separator {
+    color: var(--gray-400);
+  }
+
+  .breadcrumb a {
+    color: var(--gray-700);
     text-decoration: none;
-    transition: color 0.2s ease;
   }
 
-  .back-link:hover {
-    color: var(--teal-400);
+  .breadcrumb a:hover {
+    text-decoration: underline;
   }
 
-  .post-header-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    color: var(--gray-600);
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+  .post {
+    max-width: 72ch;
+    margin: 0 auto;
+    padding: 2rem 1rem 0;
+  }
+
+  .post-header {
+    margin-bottom: 2rem;
   }
 
   .post-title {
-    max-width: 22ch;
-    margin: 16px 0 18px;
-    font-family: var(--display);
-    font-size: clamp(34px, 5vw, 60px);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    color: var(--gray-900);
-    text-wrap: balance;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.1;
+    margin-bottom: 1rem;
   }
 
-  .post-lead {
-    max-width: 64ch;
+  .post-subtitle {
     color: var(--gray-600);
-    font-size: 18px;
-    line-height: 1.65;
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
   }
 
-  .post-tags {
+  .post-subtitle time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-meta-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 22px;
-    list-style: none;
+    gap: 1.25rem 2rem;
+    font-size: 0.9rem;
+    color: var(--gray-600);
+    margin-top: 1rem;
+  }
+
+  .post-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .post-meta-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+  }
+
+  .post-meta-content {
+    font-size: 0.9rem;
+    color: var(--gray-700);
+  }
+
+  .post-meta-content.post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 0.2rem;
+  }
+
+  .post-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    background: white;
+    color: var(--gray-600);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
   }
 
   .post-cover {
-    margin: 0;
-    padding: 40px 0 0;
-    background: var(--gray-50);
+    margin: 0 0 2rem;
   }
 
   .post-cover img {
     width: 100%;
     height: auto;
-    border: 1px solid var(--gray-200);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+    border-radius: 8px;
+    display: block;
+  }
+
+  .post-cover-alt {
+    margin-top: 0.5rem;
+    color: var(--gray-600);
+    font-size: 0.85rem;
   }
 
   .post-layout {
-    padding-top: 44px;
-    padding-bottom: var(--section-space);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .post-layout {
+      grid-template-columns: 200px 1fr;
+      align-items: start;
+    }
+  }
+
+  .toc {
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 1rem;
+    background: white;
+    position: sticky;
+    top: 96px;
+  }
+
+  .toc-heading {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin: 0 0 0.75rem;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .toc-link {
+    color: var(--gray-700);
+    text-decoration: none;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    display: block;
+    padding: 0.2rem 0;
+    border-left: 2px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .toc-link:hover {
+    color: var(--teal-600);
+    border-left-color: var(--teal-600);
   }
 
   .prose {
-    max-width: 72ch;
-    font-size: 17px;
-    line-height: 1.78;
-    color: var(--gray-900);
+    max-width: 100%;
   }
 
-  .prose > * + * {
-    margin-top: 1.15em;
+  .prose :global(h2) {
+    margin: 2.5rem 0 1rem;
+    scroll-margin-top: 100px;
   }
 
-  .prose h2 {
-    margin-top: 2.2em;
-    padding-top: 0.2em;
-    font-family: var(--display);
-    font-size: clamp(26px, 3vw, 34px);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-    color: var(--gray-900);
-    text-wrap: balance;
+  .prose :global(h2[id]) {
+    scroll-margin-top: 100px;
   }
 
-  .prose h3 {
-    margin-top: 1.9em;
-    font-family: var(--display);
-    font-size: 23px;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--gray-900);
+  .prose :global(h3) {
+    margin: 2rem 0 0.75rem;
   }
 
-  .prose p,
-  .prose li {
-    color: var(--gray-600);
-    text-wrap: pretty;
+  .prose :global(p) {
+    margin: 0 0 1.25rem;
   }
 
-  .prose ul,
-  .prose ol {
-    padding-left: 1.3em;
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 1.25rem;
+    padding-left: 1.5rem;
   }
 
-  .prose li + li {
-    margin-top: 0.45em;
+  .prose :global(li) {
+    margin: 0 0 0.4rem;
   }
 
-  .prose a {
-    color: var(--teal-600);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    transition: color 0.2s ease;
+  .prose :global(ul li) {
+    list-style-type: disc;
   }
 
-  .prose a:hover {
-    color: var(--teal-400);
+  .prose :global(ol li) {
+    list-style-type: decimal;
   }
 
-  .prose strong {
-    color: var(--gray-900);
+  .prose :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 0.75rem 1.25rem;
+    border-left: 3px solid var(--teal-600);
+    background: var(--gray-50);
+    border-radius: 4px;
+    color: var(--gray-700);
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--gray-200);
+  }
+
+  .prose :global(th) {
+    background: var(--gray-50);
     font-weight: 600;
   }
 
-  .prose blockquote {
-    margin-top: 1.6em;
-    padding: 4px 0 4px 20px;
-    border-left: 2px solid var(--teal-400);
-    color: var(--gray-600);
-    font-style: italic;
-  }
-
-  .prose hr {
-    margin: 2.4em 0;
+  .prose :global(hr) {
     border: 0;
-    height: 1px;
-    background: var(--gray-200);
-  }
-
-  .prose code {
-    padding: 2px 6px;
-    border: 1px solid var(--gray-200);
-    border-radius: 4px;
-    background: var(--gray-100);
-    color: var(--teal-800);
-    font-family: var(--mono);
-    font-size: 0.86em;
-  }
-
-  .prose pre {
-    overflow-x: auto;
-    margin-top: 1.6em;
-    padding: 20px;
-    border-radius: var(--radius-md);
-    background: var(--gray-900);
-    border: 1px solid rgba(13, 148, 136, 0.08);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    line-height: 1.7;
-    -webkit-overflow-scrolling: touch;
-    position: relative;
-  }
-
-  .prose pre[data-copy-code] {
-    /* Estilo inicial idéntico; el botón se posiciona desde la esquina superior
-       derecha sin empujar el código. */
-  }
-
-  .prose .copy-code {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 2;
-    min-width: 92px;
-    padding: 5px 9px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 6px;
-    background: rgba(15, 23, 42, 0.78);
-    backdrop-filter: blur(6px);
-    color: rgba(255, 255, 255, 0.92);
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    transition:
-      border-color 0.2s var(--ease-out),
-      background 0.2s var(--ease-out),
-      color 0.2s var(--ease-out);
-  }
-
-  .prose .copy-code:hover {
-    border-color: rgba(13, 148, 136, 0.7);
-    background: rgba(15, 23, 42, 0.92);
-    color: #e6fffa;
-  }
-
-  .prose .copy-code:focus-visible {
-    outline: 2px solid var(--teal-400);
-    outline-offset: 2px;
-  }
-
-  .prose .copy-code.is-copied {
-    background: var(--teal-600);
-    border-color: var(--teal-600);
-    color: #ffffff;
-  }
-
-  .post-cover {
-    aspect-ratio: 16 / 9;
-    width: 100%;
-    border-radius: var(--radius-lg);
-    background: var(--gray-200);
-    overflow: hidden;
-    position: relative;
-
-    img {
-      height: 100%;
-      object-fit: cover;
-    }
-
-    figcaption {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 12px 16px;
-      background: linear-gradient(to top, var(--gray-900) 0%, transparent 100%);
-      color: var(--gray-100);
-      font-size: 0.875rem;
-
-      a {
-        color: var(--gray-100);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-
-        &:hover {
-          text-decoration-thickness: 2px;
-        }
-      }
-    }
-  }
-
-  #primary-navigation {
-    border-radius: var(--radius-md);
-    border: 1px solid var(--divider);
-    box-shadow: 0 1px 0 var(--divider);
-  }
-
-  .post-title {
-    font-size: clamp(2rem, 5vw, 3rem);
-    &:hover {
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-    }
-  }
-
-  .post-tag {
-    color: var(--gray-500);
-    font-weight: 500;
-    font-size: 0.875rem;
-
-    a {
-      color: var(--gray-500);
-      background: var(--gray-100);
-      border-radius: var(--radius-md);
-      padding: 4px 12px;
-      font-size: 0.875rem;
-      font-weight: 500;
-      line-height: 1.25;
-      text-decoration: none;
-      transition: background-color 200ms ease, color 200ms ease;
-
-      &:hover {
-        background: var(--teal-50);
-        color: var(--teal-700);
-      }
-    }
-  }
-
-  .post-footer {
     border-top: 1px solid var(--gray-200);
-    margin-top: 80px;
-    padding-top: 20px;
-    justify-content: space-between;
-    font-size: 0.875rem;
-
-    a {
-      color: var(--gray-600);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      transition: text-decoration-color 200ms ease;
-
-      &:hover {
-        text-decoration-color: var(--teal-600);
-      }
-    }
+    margin: 2rem 0;
   }
 
-  .post-content {
-    max-width: 720px;
-    margin: 0 auto;
-  }
-
-  ::marker {
-    color: var(--teal-600);
-  }
-
-  code:not(.astro-code):not(code[class]) {
-    font-family: ui-monospace, "SF Mono", "Fira Code", Menlo, Consolas,
-      monospace;
-    font-size: 0.875em;
-    background: var(--gray-100);
-    border-radius: 4px;
-    padding: 0.2em 0.4em;
-  }
-
-  a code {
-    color: var(--teal-700);
-    background: transparent;
-    border-radius: 0;
-    padding: 0;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  pre {
-    padding: 0;
-    margin: 32px 0;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    border: 1px solid var(--divider);
-    background: var(--gray-900);
-  }
-
-  pre > code {
-    font-size: 0.875rem;
-    line-height: 1.6;
-    background: transparent;
-    padding: 16px;
-    overflow-x: auto;
-    white-space: pre;
-  }
-
-  pre[data-copy-code] {
+  .prose :global(pre) {
+    margin: 0 0 1.75rem;
     position: relative;
+    background-color: var(--color-code-bg);
+    border: 1px solid var(--color-code-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-code-border) transparent;
+  }
 
-    code[class] {
-      border-radius: 0;
-      border-right: 0;
-      border-left: 0;
-    }
+  .prose :global(pre code) {
+    display: block;
+    padding: var(--space-md);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-code-border) transparent;
+    font-family: var(--font-mono);
+    font-size: var(--font-code-size);
+    line-height: var(--font-code-line);
+    color: var(--color-code);
+    background: transparent;
+    border: 0;
+    counter-reset: line-number var(--space-lg);
+    tab-size: 2;
+  }
+
+  .prose :global(pre::before) {
+    content: counter(line-number);
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    padding: 0 var(--space-sm);
+    background-color: var(--color-code-bg);
+    color: var(--color-code-muted);
+    font-family: var(--font-mono);
+    font-size: 0.725rem;
+    line-height: var(--font-code-line);
+    border-right: 1px solid var(--color-code-border);
+    pointer-events: none;
+    user-select: none;
+    display: none;
+  }
+
+  .prose :global(pre[data-copy-code]) {
+    padding-right: 3.2rem;
+  }
+
+  .prose :global(pre[data-copy-code]::after) {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 3rem;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-code-bg) 20%
+    );
+    pointer-events: none;
   }
 
   .copy-code {
     position: absolute;
-    top: 12px;
-    right: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: var(--radius-md);
-    background: var(--gray-700);
-    color: var(--gray-100);
-    font-size: 0.75rem;
-    font-weight: 500;
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.3rem 0.6rem;
+    background: var(--gray-100);
+    border: 1px solid var(--gray-200);
+    border-radius: 4px;
+    color: var(--gray-700);
+    font-family: var(--mono);
+    font-size: 11px;
     cursor: pointer;
-    border: 1px solid var(--divider);
-    transition: background-color 200ms ease, color 200ms ease;
+    transition: background 0.2s ease, color 0.2s ease;
   }
 
   .copy-code:hover {
-    background: var(--teal-600);
-    color: var(--gray-100);
-  }
-
-  .copy-code:focus-visible {
-    outline: 2px solid var(--teal-600);
-    outline-offset: 2px;
-  }
-
-  .copy-code.is-copied {
-    background: var(--teal-600);
-    color: var(--gray-100);
-    border-color: var(--teal-600);
-  }
-
-  .reader-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--gray-200);
-    z-index: 100;
-  }
-
-  .reader-progress__bar {
-    height: 100%;
-    background: var(--teal-600);
-    width: 0%;
-    transform-origin: left center;
-    transition: transform 100ms linear;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .reader-progress__bar {
-      transition: none;
-    }
-  }
-
-  .post-cta {
-    border: 1px solid var(--divider);
-    border-radius: var(--radius-lg);
-    padding: 16px 20px;
-    background: var(--gray-50);
-    flex: 1;
-    font-size: 0.95rem;
-  }
-
-  .post-cta {
-    border: 1px solid var(--divider);
-    border-radius: var(--radius-lg);
-    padding: 16px 20px;
-    background: var(--gray-50);
-    flex: 1;
-    font-size: 0.95rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    color: var(--gray-700);
-    text-decoration: none;
-    transition: background-color 200ms ease, border-color 200ms ease;
-
-    svg {
-      flex-shrink: 0;
-    }
-
-    &:hover {
-      background: var(--teal-50);
-      border-color: var(--teal-500);
-    }
-  }
-
-  .related-posts {
-    margin-top: 80px;
-    padding-top: 24px;
-    border-top: 1px solid var(--gray-200);
-  }
-
-  .related-title {
-    margin: 0 0 18px;
-    font-family: var(--display);
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--gray-900);
-  }
-
-  .related-grid {
-    display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    gap: 18px;
-  }
-
-  .related-card {
-    border: 1px solid var(--gray-200);
-    border-radius: var(--radius-lg);
-    background: var(--gray-50);
-    overflow: hidden;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .related-card:hover {
-    border-color: var(--teal-300);
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  .related-card a {
-    display: block;
-    padding: 16px;
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .related-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    color: var(--gray-600);
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-
-  .related-meta > span {
-    color: var(--gray-500);
-  }
-
-  .related-title {
-    margin: 0 0 8px;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.25;
-    color: var(--gray-900);
-    text-wrap: balance;
-    transition: color 0.2s ease;
-  }
-
-  .related-card a:hover .related-title {
+    background: var(--teal-50);
     color: var(--teal-600);
   }
 
-  .related-desc {
-    margin: 0 0 12px;
-    color: var(--gray-600);
-    font-size: 15px;
-    line-height: 1.6;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .copy-code[aria-label="Código copiado"] {
+    background: var(--teal-50);
+    color: var(--teal-600);
   }
 
-  .related-tags {
+  .post-footer {
+    background: transparent;
+    border-top: 1px solid var(--gray-200);
+    margin: 3rem auto 0;
+    padding: 1.5rem 1rem;
+    max-width: 72ch;
+  }
+
+  .post-footer-inner {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .back-link {
+    background: transparent;
+    border: 1px solid var(--gray-200);
+    color: var(--gray-700);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .back-link:hover {
+    background: var(--gray-100);
+    color: var(--teal-600);
+  }
+
+  .back-to-blog {
+    color: var(--gray-600);
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .back-to-blog:hover {
+    color: var(--teal-600);
+  }
+
+  .related-posts {
+    margin: 3rem auto 0;
+    padding: 2rem 1rem 0;
+    max-width: 72ch;
+  }
+
+  .related-posts-inner {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 1.5rem;
+  }
+
+  .related-posts-title {
+    font-size: 1.1rem;
+    margin: 0 0 1rem;
+  }
+
+  .related-posts-list {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: grid;
+    gap: 0.75rem;
   }
 
-  .related-tags .tag {
-    background: var(--gray-100);
+  .related-post-link {
+    display: block;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--gray-200);
     border-radius: 6px;
-    padding: 2px 8px;
-    font-size: 12px;
-    color: var(--gray-700);
+    text-decoration: none;
+    color: var(--gray-900);
+    background: var(--gray-50);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .related-post-link:hover {
+    background: var(--teal-50);
+    border-color: var(--teal-200);
+    color: var(--teal-600);
+  }
+
+  .related-post-title {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .related-post-date {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    font-family: var(--mono);
   }
 </style>

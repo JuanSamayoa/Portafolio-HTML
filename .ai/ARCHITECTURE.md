@@ -10,14 +10,15 @@ Modelo de generación, capas, flujo de datos, interactividad, pipeline de assets
 
 ## Modelo de generación
 
-**SSG puro.** Astro resuelve todo en `pnpm build` y emite HTML estático y endpoints pre-renderizados a `dist/`.
+**SSG puro.** Astro resuelve todo en `pnpm build` (precedido por `scripts/generate-og.mjs`) y emite HTML estático y endpoints pre-renderizados en `dist/client/` (el adaptador `@astrojs/cloudflare` en modo estático añade `dist/server/` como envoltorio de prerender, sin ejecución en producción).
 
 | Aspecto | Configuración real | Consecuencia |
 |---|---|---|
 | `site` | `https://juan-samayoa.is-a.dev` | Base para canónicas, sitemap, RSS y `Astro.site` |
 | `base` | `/` | Rutas absolutas desde la raíz |
-| `outDir` | `./dist` | GitHub Pages publica ese directorio |
-| `build.assets` | `assets` | CSS/JS/imágenes procesadas van a `dist/assets/` |
+| `outDir` | `./dist` | Sitio web en `dist/client`; GitHub Pages publica `dist/client` |
+| `output` | `static` + adapter `cloudflare({ mode: "static", images: false, sessions: false })` | Sin SSR ni runtime; el adaptador produce `dist/client` + `dist/server` |
+| `build.assets` | `assets` | CSS/JS/imágenes procesadas van a `dist/client/assets/` |
 | `build.inlineStylesheets` | `auto` | Solo hojas pequeñas se inlinean; `global.css` queda cacheable |
 | `security.checkOrigin` | `true` | Protección CSRF en peticiones de desarrollo |
 | `vite.build.assetsInlineLimit` | `0` | Nada se incrusta en base64; todo es cacheable |
@@ -25,24 +26,32 @@ Modelo de generación, capas, flujo de datos, interactividad, pipeline de assets
 | `vite.server.headers` | `X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection` | Solo aplica en `pnpm dev` |
 | `vite.server.watch.usePolling` | `true` | HMR fiable en Windows |
 
-No hay `output: "server"`, adapter, integraciones de framework ni `middleware`.
+No hay `output: "server"`, middleware, backend ni runtime de aplicación.
 
-### Salida del build
+### Salida del build (`dist/client`)
 
-| Archivo | Origen | Peso actual |
+| Archivo | Origen | Notas |
 |---|---|---|
-| `dist/index.html` | `pages/index.astro` | ≈55 KB |
-| `dist/blog/index.html` | `pages/blog/index.astro` | ≈10 KB |
-| `dist/blog/<slug>/index.html` | `pages/blog/[slug].astro` | ≈18 KB |
-| `dist/toolkit/sql/index.html` | `pages/toolkit/sql.astro` | ≈24 KB |
-| `dist/thanks/index.html` | `pages/thanks.astro` | ≈8 KB |
-| `dist/404.html` | `pages/404.astro` | ≈9 KB |
-| `dist/sitemap.xml` | `pages/sitemap.xml.ts` | 3 `<url>` con 1 artículo |
-| `dist/rss.xml` | `pages/rss.xml.ts` | 1 `<item>` con 1 artículo |
+| `index.html` | `pages/index.astro` | Home ES con 12 secciones |
+| `en/index.html` | `pages/en/index.astro` | Home EN (portada) |
+| `blog/index.html` | `pages/blog/index.astro` | Índice del blog ES |
+| `en/blog/index.html` | `pages/en/blog/index.astro` | Índice del blog EN |
+| `blog/<slug>/index.html` | `pages/blog/[slug].astro` | 2 artículos publicados (ES) |
+| `en/blog/<slug>/index.html` | `pages/en/blog/[slug].astro` | 2 artículos publicados (EN) |
+| `toolkit/sql/index.html` | `pages/toolkit/sql.astro` | SQL Playground (noindex) |
+| `thanks/index.html` | `pages/thanks.astro` | Confirmación de formulario (noindex) |
+| `404.html` | `pages/404.astro` | Página de error (noindex) |
+| `sitemap.xml` | `pages/sitemap.xml.ts` | 8 `<url>` (ES/EN + 2 artículos por idioma) |
+| `rss.xml` | `pages/rss.xml.ts` | 2 `<item>` (artículos publicados) |
+| `og-image.png` | `public/og-image.png` | Tarjeta social general (Fase 2 la rediseña) |
+| `og/<slug>.png` | `scripts/generate-og.mjs` → `public/og/` | Tarjeta OG por artículo; `public/og/` está ignorado en git |
+| `site.webmanifest`, `favicon.ico`, `apple-touch-icon.png`, `CNAME`, `.nojekyll`, `robots.txt`, `security.txt`, `_headers` | `public/` | Assets y archivos de control copiados tal cual |
+
+`src/pages/og/[slug].png.ts` existe como endpoint legado con `prerender = false`; en salida estática no se emite y los archivos de `public/og/` son los que sirve el sitio.
 
 ## Capas y responsabilidades
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │ Páginas (src/pages)                                     │
 │ Metadatos SEO por ruta + composición de secciones       │
@@ -64,7 +73,7 @@ No hay `output: "server"`, adapter, integraciones de framework ni `middleware`.
 │ Contenido estructurado y validado en compilación          │
 └─────────────────────────────────────────────────────────┘
 
-Transversal: src/styles/global.css · src/utils/cloudinary.ts · public/ · astro.config.mjs
+Transversal: src/styles/global.css · src/utils/cloudinary.ts · public/ · scripts/generate-og.mjs · astro.config.mjs
 ```
 
 ### Regla de dependencia
@@ -75,11 +84,12 @@ Transversal: src/styles/global.css · src/utils/cloudinary.ts · public/ · astr
 
 1. **Contenido estructurado** (`personal.ts`, `projects.ts`, `certifications.ts`) se tipa con `PersonalInfo`, `Project`, `Certification`, `Badge`.
 2. **Vistas derivadas** en `certifications.ts`: `allCertificationsData` se filtra en `featuredCertifications` (9) y `additionalCertifications` (13). No se duplican datos.
-3. **Colección de blog**: `src/content.config.ts` define el esquema (`title`, `description`, `pubDate`, `updatedDate?`, `cover?`, `coverAlt?`, `tags`, `draft`); el loader `glob` lee `src/content/blog/**/*.{md,mdx}`.
+3. **Colección de blog**: `src/content.config.ts` define el esquema (`title`, `description`, `pubDate`, `updatedDate?`, `cover?`, `coverAlt?`, `tags`, `draft`); el loader `glob` lee `src/content/blog/**/*.{md,mdx}` (2 artículos publicados).
 4. **Componentes** importan solo lo que necesitan: `Hero`, `Contact`, `Toolkit` usan `personalInfo`; `Projects` usa `projectsData` + `personalInfo`; `Certifications` usa las dos vistas derivadas.
 5. **Páginas** construyen los metadatos y pasan `schemaOrg` como objeto serializado a JSON-LD. Las páginas de blog consultan la colección y filtran `draft !== true`.
-6. **Endpoints** (`sitemap.xml.ts`, `rss.xml.ts`) consultan la misma colección y ordenan por `pubDate` descendente.
-7. **Build** resuelve todo; en runtime no hay fetching de contenido.
+6. **Endpoints** (`sitemap.xml.ts`, `rss.xml.ts`) consultan la misma colección y ordenan por `pubDate` descendente; anuncian rutas ES/EN.
+7. **Prebuild OG**: `node scripts/generate-og.mjs` lee la colección, excluye borradores y escribe `public/og/<slug>.png` antes de `astro build`.
+8. **Build** resuelve todo; en runtime no hay fetching de contenido.
 
 ### Flujo editorial
 
@@ -95,7 +105,7 @@ Transversal: src/styles/global.css · src/utils/cloudinary.ts · public/ · astr
 
 ## Interactividad
 
-Sin framework. Seis piezas:
+Sin framework. Piezas principales:
 
 | Pieza | Archivo | Mecanismo | Ámbito |
 |---|---|---|---|
@@ -103,36 +113,37 @@ Sin framework. Seis piezas:
 | Nav activo | `Layout.astro` | Listener de `scroll` con `requestAnimationFrame`, compara `offsetTop - 90` | Global |
 | Menú móvil | `Layout.astro` | Botón `.nav-toggle` con `aria-expanded`/`aria-controls` sobre `#primary-navigation`; inyecta el enlace al blog en móvil | Global |
 | Modal de certificaciones | `Certifications.astro` + `CertModal.astro` | `CustomEvent("open-cert-modal")` → `<dialog>.showModal()`; trampa de foco, cierre por botón/backdrop/`Esc` | Home |
-| Filtro por tags | `blog/index.astro` | Botones con `aria-pressed` que ocultan tarjetas por `data-tags`, con contador `role="status"` | `/blog/` |
+| Copiar enlace / código | `blog/[slug].astro`, `en/blog/[slug].astro` | Botón `data-copy-link` y botones `.copy-code` con `navigator.clipboard` | Artículos |
 | Copiar / descargar SQL | `toolkit/sql.astro` | `navigator.clipboard.writeText`, `Blob` + `URL.createObjectURL`, datos desde `<script type="application/json" is:inline>` | `/toolkit/sql` |
 
 Características: cero estado persistido, cero `localStorage`, cero cookies, cero red salvo el formulario.
 
 ## Pipeline de assets
 
-- **Imágenes de contenido:** URLs de Cloudinary en `src/data/*.ts`, portadas del blog y metadatos sociales. `src/utils/cloudinary.ts` inserta `f_auto,q_auto` (y `c_limit,w_800`/`w_1200` en portadas) sin duplicar transformaciones existentes. El markup declara `width`/`height` y `loading="lazy"` (excepto el avatar del hero, `eager`). No se generan archivos de imagen en `dist/assets/`.
-- **Assets locales:** CVs, iconos, OG image, `sw.js`, manifests y archivos de control. Se copian sin transformar.
-- **CSS:** `global.css` importado desde el Layout ⇒ `dist/assets/Layout-[hash].css` (≈29.5 KB). Cada página con `<style>` añade su propia hoja (home ≈3.4 KB, blog ≈5.5 KB, artículo ≈5.8 KB, SQL ≈5.4 KB, thanks ≈1.3 KB, 404 ≈0.8 KB).
-- **JS:** los `<script>` de Astro se compilan a módulos con hash en `dist/assets/` (6 archivos, ≈6.5 KB en total). El JSON-LD y el dataset SQL se inyectan inline. `public/sw.js` se copia tal cual y no se registra.
+- **Imágenes de contenido:** URLs de Cloudinary en `src/data/*.ts`, portadas del blog y metadatos sociales. `src/utils/cloudinary.ts` inserta `f_auto,q_auto` (y `c_limit,w_800`/`w_1200` en portadas) sin duplicar transformaciones existentes. El markup declara `width`/`height` y `loading="lazy"` (excepto el avatar del hero, `eager`). No se generan archivos de imagen procesada en `dist/client/assets/`.
+- **Assets locales:** CVs, iconos, `site.webmanifest`, `og-image.png`, `robots.txt`, `security.txt`, `CNAME`, `.nojekyll` y `_headers`. Se copian sin transformar desde `public/`.
+- **OpenGraph:** `scripts/generate-og.mjs` (versionado) produce PNG 1200×630 en `public/og/` antes de `astro build`; `public/og/` está en `.gitignore`. `public/og-image.png` sigue versionado en Fase 1 (Fase 2 lo sustituye por generación).
+- **CSS:** `global.css` importado desde el Layout ⇒ `dist/client/assets/Layout-[hash].css`. Cada página con `<style>` añade su propia hoja.
+- **JS:** los `<script>` de Astro se compilan a módulos con hash en `dist/client/assets/`. El JSON-LD y el dataset SQL se inyectan inline.
 - **Fuentes:** se cargan desde Google Fonts con `preload` + hoja con `media="print"` que un script inline pasa a `media="all"` al cargar, con fallback `<noscript>`.
 
 ## Topología de despliegue
 
-```
+```text
 git push main
    └─ GitHub Actions (ubuntu-latest, Node 22, pnpm 12.18.0)
         ├─ pnpm install --frozen-lockfile --prod=false --ignore-scripts
-        ├─ pnpm astro check
-        ├─ pnpm test:links       (6 pruebas Node)
-        ├─ pnpm build            → dist/
-        ├─ pnpm check:links      (97 referencias en 6 HTML)
         ├─ playwright install --with-deps chromium
-        ├─ pnpm test:e2e         (32 pruebas)
-        └─ upload-pages-artifact → deploy-pages → GitHub Pages
-             └─ https://juan-samayoa.is-a.dev (CNAME)
+        ├─ pnpm ai:check         (audit, check, tsc, build, referencias,
+        │                         artefactos y 47 E2E)
+        │    ├─ prebuild          → scripts/generate-og.mjs → public/og/
+        │    ├─ build             → dist/client y dist/server
+        │    └─ check:links       (HTML de dist/client)
+        └─ upload-pages-artifact (path: ./dist/client) → deploy-pages
+             └─ https://juan-samayoa.is-a.dev (CNAME + .nojekyll)
 ```
 
-Sin entornos de staging, sin preview deployments, sin rollback automatizado.
+Sin entornos de staging, sin preview deployments, sin rollback automatizado. `.wrangler/` no participa en el despliegue.
 
 ## Invariantes arquitectónicos
 
@@ -143,8 +154,9 @@ Sin entornos de staging, sin preview deployments, sin rollback automatizado.
 5. Los orígenes externos están declarados en la CSP del Layout y en `_headers`.
 6. Los assets públicos se referencian con rutas absolutas desde `/`.
 7. El CSS de sección vive en `global.css`; las excepciones están justificadas por encapsulación.
-8. El build debe pasar `astro check`, `check:links` y `test:e2e` sin errores.
+8. Todo cambio debe pasar `pnpm ai:check` (exit 0) antes de reportarse, commitearse o publicarse.
 9. Sitemap y RSS se derivan de la colección; nunca se editan a mano.
+10. El despliegue sube `dist/client`; no se publica `dist/` completo.
 
 ## Puntos de extensión previstos por la estructura
 
@@ -156,14 +168,15 @@ Sin entornos de staging, sin preview deployments, sin rollback automatizado.
 | Nuevo campo del blog | `content.config.ts` + `.pages.yml` + uso en las vistas | Medio |
 | Nuevo tipo de contenido | Colección en `content.config.ts` + `src/types` + componente | Medio |
 | Cambiar imágenes | URLs en `src/data`, portadas o metadatos | Bajo (entrega vía Cloudinary) |
+| Cambiar tarjetas OG | `scripts/generate-og.mjs` y metadatos de página | Bajo |
 | Añadir analítica | `Layout.astro` + CSP + `_headers` | Medio (decisión de privacidad) |
 
 ## Reglas
 
 - Respeta la dirección `pages → layouts → components → data/types`; no importes hacia arriba.
-- No introduzcas SSR, adapters, API routes dinámicas ni estado en servidor.
+- No introduzcas SSR, adapters con runtime, API routes dinámicas ni estado en servidor.
 - Todo contenido repetible va en `src/data`; todo artículo va en la colección.
-- Los assets públicos se referencian desde `/` y deben existir en `public/`.
+- Los assets públicos se referencian desde `/` y deben existir en `public/` o generarse en build.
 - Mantén los contratos de evento y props; si cambian, actualiza todos los consumidores.
 - Actualiza los diagramas de `.ai/diagrams/` si cambia la topología.
 
@@ -180,12 +193,13 @@ Sin entornos de staging, sin preview deployments, sin rollback automatizado.
 - **Dependencia de un tercero para el contenido visual:** sin fallback si Cloudinary falla.
 - **`Layout.astro` monolítico:** concentra SEO, seguridad, navegación, RSS y comportamiento; alto riesgo de regresión transversal.
 - **Estilos por página:** blog, SQL, 404 y thanks tienen su propio `<style>`, lo que puede divergir de `global.css`.
-- **Service worker no registrado:** el archivo sugiere capacidades offline que la aplicación no activa. No debe documentarse como PWA funcional.
+- **Endpoint OG legado:** `src/pages/og/[slug].png.ts` no se emite en build estático y duplica la lógica de `scripts/generate-og.mjs`; se retirará en la Fase 2 de rediseño OG.
 - **Sin staging:** todo cambio en `main` llega a producción tras pasar el workflow.
 
 ## Recomendaciones futuras
 
-- Extraer datos y estilos de `toolkit/sql.astro` a módulos propios para reducir su tamaño y alinearlo con la arquitectura.
+- Retirar el endpoint OG legado y centralizar la generación en un único módulo.
+- Extraer datos y estilos de `toolkit/sql.astro` a módulos propios para reducir su tamaño.
 - Formalizar el contrato del modal en `src/types` si se añaden más consumidores.
 - Evaluar un entorno de preview (por ejemplo, builds por PR sin publicar) antes de tocar `Layout.astro`.
 - Documentar el esquema del blog en un único lugar si se añaden más campos o colecciones.

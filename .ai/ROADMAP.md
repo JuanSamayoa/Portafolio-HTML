@@ -90,6 +90,7 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 - **Evidencia:** el build genera directorios (`/thanks/index.html`) y las canónicas no llevan slash.
 - **Acción:** comprobar el comportamiento en producción y ajustar `trailingSlash` o las URLs.
 - **Aceptación:** una sola URL canónica por página, sin cadenas de redirección.
+- **Estado:** Cerrado en la actualización del 2026-12-15: canónicas absolutas con `SITE_URL`, hreflang solo en rutas bilingües y `tests/artifacts.test.mjs` validando canónicas, `og:url` y ausencia de dobles barras.
 - **Riesgo:** medio (afecta indexación).
 
 ### R-10 · Imagen social dedicada para Twitter
@@ -109,7 +110,7 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 ### R-12 · Endurecer CSP
 
 - **Evidencia:** `script-src` incluía `fonts.googleapis.com` (innecesario) e `img-src https:` era abierto.
-- **Aceptación:** el sitio funciona sin violaciones de CSP en las 6 rutas.
+- **Aceptación:** el sitio funciona sin violaciones de CSP en las 11 páginas (ES/EN).
 - **Estado:** Cerrado en la auditoría de 2026-11-12. CSP restringida a `self`, `https://res.cloudinary.com` y `https://formsubmit.co`, con `object-src 'none'`, `frame-src 'none'` y `worker-src 'self'`; `COEP: credentialless`.
 - **Riesgo:** bajo.
 
@@ -121,8 +122,9 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 
 ### R-14 · Auditoría de dependencias en CI
 
-- **Evidencia:** el workflow no ejecuta `pnpm audit`; no hay configuración de Dependabot en el repo.
-- **Aceptación:** el pipeline falla ante vulnerabilidades altas conocidas (con criterio acordado).
+- **Evidencia:** el workflow no ejecutaba `pnpm audit`; no había configuración de Dependabot en el repo.
+- **Aceptación:** el pipeline falla ante vulnerabilidades moderadas o superiores.
+- **Estado:** Cerrado en la actualización del 2026-12-15: `pnpm ai:check` ejecuta `pnpm audit --audit-level=moderate` y el workflow lo usa como barrera bloqueante; Dependabot está configurado.
 - **Riesgo:** medio; puede generar ruido.
 
 ## P2 — Mantenibilidad
@@ -138,19 +140,22 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 
 - **Evidencia:** `manifest.json` y `site.webmanifest` idénticos; `--teal-400` y `--teal-600` con el mismo valor; `og-image.png` sin referencias.
 - **Aceptación:** una sola fuente por recurso o justificación documentada.
+- **Estado:** Parcial. `manifest.json` se eliminó en la limpieza del 2026-12-15 y `site.webmanifest` es el único manifest; la duplicación de tokens teal y el rediseño de `og-image.png` siguen en curso (Fase 2 para OG).
 - **Riesgo:** bajo.
 
 ### R-17 · Decidir el destino del service worker y de Tailwind
 
-- **Evidencia:** `sw.js` no se registra; Tailwind está instalado y no se usa en el markup.
+- **Evidencia:** `sw.js` no se registraba; Tailwind está instalado y no se usa en el markup.
 - **Opciones:** activar y documentar, o retirar para reducir superficie y dependencias.
+- **Estado:** Parcial. `public/sw.js` se retiró en la limpieza del 2026-12-15 (D-39); la decisión sobre Tailwind sigue abierta.
 - **Aceptación:** decisión registrada en `DECISIONS.md`.
 - **Riesgo:** bajo si se retira; medio si se activa.
 
 ### R-18 · Corregir iconos e inconsistencia de tamaños
 
-- **Evidencia:** `apple-touch-icon.png` es 180×180; los manifests declaran 192×192; el manifest solo incluye ICO y PNG de 180/192, sin 512.
+- **Evidencia:** `apple-touch-icon.png` es 180×180; los manifests declaraban 192×192; no hay icono 512.
 - **Aceptación:** tamaños declarados coinciden con los archivos y hay icono 512 para PWA.
+- **Estado:** Parcial. En la limpieza del 2026-12-15 se eliminó el manifest duplicado y `site.webmanifest` declara `180x180`; falta el icono 512 si se decide activar PWA.
 - **Riesgo:** bajo.
 
 ## P2 — Calidad
@@ -160,7 +165,7 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 - **Evidencia:** no hay suite ni script `test`.
 - **Propuesta:** Playwright para 4 rutas, navegación por anclas, modal, copiado SQL y formulario (mock); ejecución en CI.
 - **Aceptación:** job de tests bloqueante y documentado.
-- **Estado:** Implementado y ampliado. La suite suma 32 pruebas (10 en `phase1`, 6 en `phase2`, 8 en `phase3` más 6 pruebas Node de referencias) y CI ejecuta Chromium administrado por Playwright. **No se ha ejecutado todavía en GitHub Actions**; la ruta CI se validó localmente con `CI=1`.
+- **Estado:** Implementado y ampliado. La suite suma 47 pruebas E2E (18 en `phase1`, 6 en `phase2`, 8 en `phase3`, 10 en `blog`, 5 en `i18n-og`), 6 de referencias y 6 de artefactos; `pnpm ai:check` las ejecuta con Chromium administrado por Playwright y es gate obligatorio. **No se ha ejecutado todavía en GitHub Actions**; la ruta CI se validó localmente con `CI=1`.
 - **Riesgo:** alto (nuevas dependencias, tiempo de CI). **Requiere aprobación explícita.**
 - **Riesgo:** alto (nuevas dependencias, tiempo de CI). **Requiere aprobación explícita.**
 

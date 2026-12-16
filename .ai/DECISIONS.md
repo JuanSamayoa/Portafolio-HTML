@@ -18,9 +18,9 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 ## D-01 — Generación estática con Astro
 
-- **Decisión:** construir el sitio como SSG puro sin adapter ni SSR.
+- **Decisión:** construir el sitio como SSG puro sin SSR en runtime (salida estática con `output: "static"`; el adaptador `@astrojs/cloudflare` en modo `static` solo empaqueta el prerender).
 - **Contexto:** portafolio personal, sin datos dinámicos ni usuarios.
-- **Evidencia:** `astro.config.mjs` sin `adapter`; build de 4 HTML; inexistencia de API routes/middleware.
+- **Evidencia:** `astro.config.mjs` con `output: "static"` y `cloudflare({ mode: "static" })`; `dist/client` con 11 HTML y 2 endpoints; inexistencia de API routes/middleware.
 - **Consecuencias:** hosting gratuito, superficie de ataque mínima, sin necesidad de runtime; a cambio, todo cambio de contenido exige rebuild.
 - **Estado:** Aceptada.
 
@@ -82,9 +82,9 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 ## D-09 — GitHub Pages + GitHub Actions como despliegue
 
-- **Decisión:** publicar `dist/` en GitHub Pages con dominio custom y workflow propio.
+- **Decisión:** publicar `dist/client` en GitHub Pages con dominio custom y workflow propio.
 - **Contexto:** hosting gratuito, HTTPS y CDN para un sitio estático.
-- **Evidencia:** `.github/workflows/deploy-pages.yml`, `public/CNAME`, `public/.nojekyll`, `site` en la config.
+- **Evidencia:** `.github/workflows/deploy-pages.yml` (upload-pages-artifact con `path: ./dist/client`), `public/CNAME`, `public/.nojekyll`, `site` en la config.
 - **Consecuencias:** despliegue en cada push a `main`; sin staging; `_headers` no se aplica.
 - **Estado:** Aceptada.
 
@@ -100,7 +100,7 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 - **Decisión:** una sola dependencia de runtime y fijar versiones transitivas vulnerables.
 - **Contexto:** reducir superficie de supply chain.
-- **Evidencia:** `dependencies: astro`; overrides `minimatch 9.0.7`, `ajv 8.18.0`, `sucrase 3.35.1`, `lodash 4.17.23`, `sharp 0.35.3`; CI con `--ignore-scripts`.
+- **Evidencia:** `dependencies: astro, @astrojs/rss`; overrides `minimatch 9.0.7`, `ajv 8.18.0`, `sucrase 3.35.1`, `lodash 4.17.23`, `sharp 0.35.6`, `css-what 8.1.0`; CI con `--ignore-scripts`.
 - **Consecuencias:** instalación ligera; los overrides deben revisarse al actualizar Astro.
 - **Estado:** Aceptada.
 
@@ -154,14 +154,14 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 - **Decisión:** `public/sw.js` existe y se despliega, pero ninguna página lo registra.
 - **Evidencia:** ausencia de `navigator.serviceWorker.register` en `src/`; `sw.js` presente en `dist/`.
 - **Consecuencias:** no hay offline ni caché controlada; el archivo aumenta superficie latente.
-- **Estado:** **No decidida** (`PENDIENTE DE DEFINICIÓN:` si es legado o trabajo pendiente).
+- **Estado:** Sustituida por D-39 (2026-12-15): `public/sw.js` se eliminó por estar inactivo.
 
 ## D-19 — Dos manifests idénticos
 
 - **Decisión:** mantener `manifest.json` y `site.webmanifest` con el mismo contenido; el Layout enlaza el segundo.
 - **Evidencia:** archivos idénticos byte a byte.
 - **Consecuencias:** duplicación y riesgo de divergencia; el icono declarado 192×192 no coincide con el PNG real de 180×180.
-- **Estado:** **No decidida**.
+- **Estado:** Sustituida por D-39 (2026-12-15): se eliminó `manifest.json`, se conservó `site.webmanifest` y se corrigió el tamaño declarado a `180x180`.
 
 ## D-20 — Tailwind instalado sin uso en el diseño
 
@@ -187,7 +187,7 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 ## D-23 — Playwright para pruebas E2E
 
-- **Decisión:** incorporar `@playwright/test` 1.63 como devDependency y una suite E2E (`tests/phase1.spec.ts`, `tests/phase2.spec.ts`) ejecutada con `pnpm test:e2e`. Localmente usa Chrome del sistema (`channel: "chrome"`); en CI usa el Chromium instalado por Playwright. El preview corre en el puerto 5173 (configurable con `PW_PORT`).
+- **Decisión:** incorporar `@playwright/test` (hoy 1.65.0) y una suite E2E de 47 pruebas (5 specs) ejecutada con `pnpm test:e2e`. Localmente usa Chrome del sistema (`channel: "chrome"`); en CI usa el Chromium instalado por Playwright. El servidor estático sirve `dist/client` en el puerto 5173 (configurable con `PW_PORT`).
 - **Contexto:** la fase correctiva exige evidencia de teclado, modales, propagación, viewports, no-JS y movimiento reducido; `astro check` y el build no cubren interacción.
 - **Evidencia:** `playwright.config.ts`, `package.json`, 20 pruebas aprobadas tanto en Chrome 157 local como con Chromium administrado y `CI=1`; el webServer compila y sirve el preview en local.
 - **Consecuencias:** feedback real de navegador sin depender del Chrome de una máquina en CI; nueva dependencia de desarrollo y ≈25–30 s por ejecución. El puerto 4321 está excluido por Windows, por eso el valor por defecto es 5173.
@@ -203,7 +203,7 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 ## D-25 — Barrera de CI para build, referencias y E2E
 
-- **Decisión:** el workflow existente ejecuta, en orden y de forma bloqueante: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test:links`, `pnpm build`, `pnpm check:links`, `pnpm exec playwright install --with-deps chromium` y `pnpm test:e2e`. El webServer de Playwright no recompila en CI; publica reporte HTML y artefactos (`test-results/`) solo con `if: failure()`.
+- **Decisión:** el workflow existente ejecuta, en orden y de forma bloqueante: `pnpm install --frozen-lockfile --prod=false --ignore-scripts`, `pnpm exec playwright install --with-deps chromium` y `pnpm ai:check` (audit, `astro check`, `tsc --noEmit`, build, `check:links`, `test:links`, `test:artifacts` y `test:e2e`). El webServer de Playwright no recompila en CI; publica reporte HTML y artefactos (`test-results/`) solo con `if: failure()`.
 - **Contexto:** las pruebas existían pero no protegían `main`; además se quería evitar depender del Chrome de un runner y duplicar el build.
 - **Evidencia:** `.github/workflows/deploy-pages.yml`, `playwright.config.ts`; YAML validado con PyYAML y suite ejecutada localmente con `CI=1` y Chromium administrado (20/20). **No hay ejecución confirmada en GitHub Actions.**
 - **Consecuencias:** cualquier fallo de check, referencias o E2E detiene el despliegue; la primera ejecución real sigue pendiente. `actionlint` no estaba disponible localmente.
@@ -221,7 +221,7 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 - **Decisión:** `tools/check-local-references.mjs` recorre el HTML de `dist/`, extrae `href`, `src`, `srcset`, `poster`, iconos, manifest y metadatos Open Graph/Twitter, ignora protocolos externos y resuelve rutas absolutas/relativas, query, fragmentos y `base` de Astro. Falla con código 1 e informa archivo y referencia.
 - **Contexto:** el build no detecta enlaces o assets locales inexistentes y ya hubo referencias huérfanas.
-- **Evidencia:** 97 referencias en 6 HTML sin roturas; 6 pruebas Node con fixtures válidos, rotos, `base` y código de salida; paso `pnpm check:links` en CI.
+- **Evidencia:** 208 referencias en 11 HTML de `dist/client` sin roturas; 6 pruebas Node con fixtures válidos, rotos, `base` y código de salida; paso `pnpm check:links` en CI.
 - **Consecuencias:** verificación reproducible sin dependencias; `base` se lee del literal de `astro.config.mjs`, por lo que una base calculada exigiría pasar `--base`.
 - **Estado:** Aceptada.
 
@@ -289,7 +289,7 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 - **Contexto:** evitar cachear CVs y respuestas no cacheables.
 - **Evidencia:** `public/sw.js`.
 - **Consecuencias:** mayor robustez si se registra; hoy no se registra (D-18).
-- **Estado:** Aceptada (complementa D-18).
+- **Estado:** Histórica; `public/sw.js` se eliminó en D-39.
 
 ## D-36 — CI con mínimo privilegio y acciones pinneadas
 
@@ -305,6 +305,26 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 - **Contexto:** pnpm 12 cambió la ubicación de la configuración de workspace.
 - **Evidencia:** `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`.
 - **Consecuencias:** builds reproducibles; cambios de dependencias exigen actualizar el lockfile.
+- **Estado:** Aceptada.
+
+---
+
+## D-38 — Barrera integral `pnpm ai:check` y retención de TypeScript 6
+
+- **Decisión:** `pnpm ai:check` ejecuta en secuencia `pnpm audit --audit-level=moderate`, `astro check`, `tsc --noEmit`, `pnpm build`, `check:links` (sobre `dist/client`), `test:links`, `test:artifacts` y `test:e2e`. El workflow de Pages ejecuta esta misma barrera. Se mantiene TypeScript 6.0.3 porque `astro check` rechaza TypeScript 7.0.
+- **Contexto:** se pidió actualizar dependencias con cero vulnerabilidades y blindar el repositorio antes/después del cambio; `astro check` de Astro 7.5.1 aborta explícitamente si detecta TypeScript 7.x.
+- **Evidencia:** `package.json`, `tests/artifacts.test.mjs`, `.github/workflows/deploy-pages.yml`; `pnpm audit --audit-level=moderate` sin vulnerabilidades; `pnpm ai:check` con audit, check, tsc, build, 208 referencias, 6+6 pruebas Node y 47 E2E en verde. TypeScript 7.0.2 probado y rechazado por `astro check`.
+- **Consecuencias:** cualquier regresión de seguridad, tipos, build, referencias, XML, metadatos o interacción bloquea el despliegue. La actualización a TypeScript 7 queda pendiente de que Astro soporte TS 7.0 en `astro check` (o de migrar a `@astrojs/ts-content-mapper` con TS 7.1+).
+- **Estado:** Aceptada (TypeScript 7 bloqueado por compatibilidad).
+
+---
+
+## D-39 — Limpieza de residuos, gate obligatorio `ai:check` y sincronización documental
+
+- **Decisión:** eliminar archivos inactivos o duplicados (`public/sw.js`, `public/manifest.json`, scripts locales de despliegue, `test-error.mjs`, `test-sharp-svg.mjs`, residuos `test-results/`, `.wrangler/` y `public/og/`), versionar `scripts/generate-og.mjs`, ignorar `.wrangler/`, `.freebuff/` y `public/og/`, fijar el gate obligatorio `pnpm ai:check` (exit 0) para cualquier IA y corregir el workflow para publicar `dist/client`.
+- **Contexto:** el árbol contenía restos de plataformas y herramientas, un service worker sin registro, un manifest duplicado, un generador OG ignorado por git (rompía builds limpios) y un workflow que subía `dist/` en lugar de `dist/client`.
+- **Evidencia:** `git ls-files` sin `sw.js` ni `manifest.json`; `scripts/generate-og.mjs` versionado; `.gitignore` con `.wrangler/`, `.freebuff/` y `public/og/`; `AGENTS.md`, `CLAUDE.md`, `CODEX.md` y `.ai/agents/AGENTS.md` con la Regla de Oro; `.github/workflows/deploy-pages.yml` con `path: ./dist/client`; `site.webmanifest` con icono `180x180`.
+- **Consecuencias:** menos superficie muerta y builds reproducibles desde un clon limpio; el gate bloquea cualquier entrega sin verificación completa; GitHub Pages recibe la raíz web correcta.
 - **Estado:** Aceptada.
 
 ---
@@ -328,12 +348,12 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 - `D-07` explica por qué el formulario no tiene backend: FormSubmit + redirect a `/thanks`.
 - `D-05` justifica el CSS centralizado: 1,978 líneas y 4 excepciones encapsuladas.
-- `D-18` documenta un hecho sin decisión: `sw.js` se publica pero no se registra.
+- `D-18` documentaba un hecho sin decisión (`sw.js` publicado sin registro), resuelto por D-39.
 - `D-21` se reconstruyó desde el commit `b9daa58`, no desde documentación previa.
 
 ## Riesgos conocidos
 
-- Varias decisiones son implícitas y podrían revertirse por desconocimiento (D-13, D-16, D-18, D-19, D-20).
+- Varias decisiones son implícitas y podrían revertirse por desconocimiento (D-16, D-20); D-18 y D-19 quedaron resueltas por D-39.
 - El historial no documenta el motivo de cambios importantes (solo el qué).
 - No hay ADRs previos a este documento; las decisiones D-01 a D-12 se reconstruyeron desde el código.
 

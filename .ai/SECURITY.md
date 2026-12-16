@@ -2,11 +2,11 @@
 
 ## Objetivo
 
-Documentar el modelo de seguridad real del sitio (cabeceras, CSP, supply chain, service worker, formulario, datos personales) y sus límites, para que cualquier cambio conserve las protecciones existentes.
+Documentar el modelo de seguridad real del sitio (cabeceras, CSP, supply chain, formulario, datos personales y generación OG) y sus límites, para que cualquier cambio conserve las protecciones existentes.
 
 ## Alcance
 
-`src/layouts/Layout.astro`, `public/_headers`, `public/sw.js`, `astro.config.mjs`, `pnpm-workspace.yaml`, `.github/workflows/deploy-pages.yml`, `public/security.txt`, `public/robots.txt`. No incluye pentesting ni auditoría externa.
+`src/layouts/Layout.astro`, `public/_headers`, `astro.config.mjs`, `pnpm-workspace.yaml`, `.github/workflows/deploy-pages.yml`, `public/security.txt`, `public/robots.txt`, `scripts/generate-og.mjs` y `public/`. No incluye pentesting ni auditoría externa.
 
 ## Modelo de seguridad
 
@@ -16,12 +16,13 @@ Documentar el modelo de seguridad real del sitio (cabeceras, CSP, supply chain, 
 | Cabeceras HTTP | `_headers` con CSP (idéntica), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: credentialless`, `Cross-Origin-Resource-Policy: same-origin` | `public/_headers` |
 | Cabeceras de desarrollo | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block` | `astro.config.mjs` (Vite) |
 | CSRF | `security.checkOrigin: true` | `astro.config.mjs` |
-| Service worker | Validación de origen con `new URL(event.request.url).origin !== self.location.origin`; caché solo de `GET`; exclusión de `/assets/cv/` y respuestas `no-store`/`private`; limpieza de cachés antiguos | `public/sw.js` |
-| Supply chain | Overrides fijados (`fast-uri`, `sharp 0.35.5`, `source-map-js 1.2.1`, `ajv 8.18.0`, `lodash 4.17.23`, `minimatch 9.0.7`, `sucrase 3.35.1`, `enhanced-resolve 5.20.1`); `minimumReleaseAge: 1440` con exclusiones explícitas; `--frozen-lockfile` en CI | `pnpm-workspace.yaml` |
-| Formulario | Envío a FormSubmit con redirección a `/thanks`; `required` en campos clave | `Contact.astro` |
+| Supply chain | Overrides fijados (`sharp 0.35.6`, `css-what 8.1.0`, `lodash 4.17.23`, `minimatch 9.0.7`, `ajv 8.18.0`, `sucrase 3.35.1`, `fast-uri`, `source-map-js`, `enhanced-resolve 5.26.2`); `minimumReleaseAge` con exclusiones explícitas; `--frozen-lockfile` y `pnpm audit --audit-level=moderate` como primer paso de `pnpm ai:check` | `pnpm-workspace.yaml`, `package.json` |
+| Gate de cambios | Ningún cambio se considera terminado ni se sube sin `pnpm ai:check` en verde (exit 0) | `AGENTS.md`, `.ai/agents/AGENTS.md`, workflow |
+| Formulario | Envío a FormSubmit con redirección a `/thanks`; `required` en campos clave; honeypot `_honey` | `Contact.astro` |
 | Datos personales | Email, CVs y fotografía publicados de forma intencional | `personal.ts`, `public/` |
-| Robots | Bloqueo de crawlers de IA; `/assets/cv/` no se publica en sitemap pero sí es accesible | `robots.txt` |
+| Robots | Bloqueo de crawlers de IA; `/assets/cv/`, `/_headers` y `/security.txt` excluidos de rastreo | `robots.txt` |
 | Divulgación | `security.txt` (raíz y `.well-known`), expira `2027-01-31`, contacto `contact@juansamayoa.dev` | `public/` |
+| Tarjetas OG | PNG generados en build y servidos desde el propio dominio; la generación local no abre orígenes nuevos en la CSP | `scripts/generate-og.mjs`, `public/` |
 
 ## CSP en detalle
 
@@ -30,23 +31,23 @@ Documentar el modelo de seguridad real del sitio (cabeceras, CSP, supply chain, 
 - `img-src 'self' data: blob: https://res.cloudinary.com`: permite imágenes locales, data URIs, blobs y Cloudinary; **no** se permite `https:` abierto.
 - `connect-src 'self' https://formsubmit.co`: solo el endpoint del formulario.
 - `object-src 'none'`, `frame-src 'none'`: sin plugins ni iframes.
-- `worker-src 'self'`: solo el service worker propio (que no se registra).
+- `worker-src 'self'`: se conserva como restricción; no hay service worker publicado.
 - `base-uri 'self'`, `form-action 'self' https://formsubmit.co`.
 
 La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar a la vez.
 
 ## COEP y Cloudinary
 
-- `Cross-Origin-Embedder-Policy: credentialless` (antes `require-corp`) para compatibilidad con imágenes de Cloudinary sin cabeceras CORP.
+- `Cross-Origin-Embedder-Policy: credentialless` para compatibilidad con imágenes de Cloudinary sin cabeceras CORP.
 - `Cross-Origin-Resource-Policy: same-origin` en `_headers`.
 - `Cross-Origin-Opener-Policy: same-origin`.
 
-## Service worker (`public/sw.js`)
+## Service worker y manifests
 
-- Publicado en la raíz pero **no registrado** desde `src/` (verificado: no hay `navigator.serviceWorker.register`).
-- Si se registrara, cachearía assets con estrategia cache-first para `/assets/` y network-first para el resto, excluyendo `/assets/cv/` y respuestas marcadas `no-store`/`private`.
-- Limpia cachés antiguos y valida el origen de cada request.
-- Hoy no aporta offline; su presencia puede generar expectativas falsas.
+- `public/sw.js` se eliminó en la limpieza del 2026-12-15: estaba publicado pero ninguna página lo registraba y no aportaba caché offline.
+- `public/manifest.json` se eliminó por ser duplicado byte a byte de `site.webmanifest`; el Layout solo enlaza `/site.webmanifest`.
+- `site.webmanifest` declara `apple-touch-icon.png` con su tamaño real `180x180`.
+- No hay caché offline ni capacidades PWA activas.
 
 ## Supply chain y CI
 
@@ -57,41 +58,44 @@ La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar 
   - Acciones pinneadas por commit SHA exacto.
   - Caché de pnpm 12.18.0 + Astro.
   - `cancel-in-progress: false` en concurrencia para serializar despliegues.
-  - Pasos: install → `astro check` → `test:links` → build → `check:links` → playwright install → `test:e2e` → upload/deploy.
-- No ejecuta `pnpm audit` ni Dependabot; la seguridad de dependencias depende de los overrides y de `minimumReleaseAge`.
+  - Pasos: install → playwright install → `pnpm ai:check` (audit, `astro check`, `tsc --noEmit`, prebuild OG, build, `check:links`, `test:links`, `test:artifacts`, `test:e2e`) → upload de `dist/client` a Pages → deploy.
+- Dependabot está configurado en `.github/dependabot.yml`.
+
+## Generación de tarjetas OG
+
+- `pnpm build` ejecuta `node scripts/generate-og.mjs` antes de `astro build`.
+- El script solo lee archivos locales (`src/content/blog`, `public/`) y `sharp`; en Fase 2 cachea el retrato localmente para builds offline.
+- No se amplía la CSP porque las tarjetas se sirven como PNG estáticos desde el mismo origen (`/og-image.png`, `/og/<slug>.png`).
 
 ## Formulario de contacto
 
 - Destino: FormSubmit.co → correo del autor; redirección a `/thanks`.
 - Campos `required` en nombre, email y mensaje; `type="email"` para validación nativa.
-- No hay CAPTCHA ni honeypot; la protección depende del proveedor.
-- El email de destino se gestiona fuera del repositorio.
+- Honeypot `_honey` y `_captcha` en el formulario; el email de destino se gestiona fuera del repositorio.
 
 ## Datos personales
 
 - Email (`contact@juansamayoa.dev`), CVs PDF y fotografía se publican de forma intencional.
 - Aparecen en `personal.ts`, `security.txt`, Schema.org y CVs.
 - Mantener coherencia entre `personal.ts` y `security.txt` al cambiar datos.
+- El retrato usado para generar OG se guarda como asset del repositorio (Fase 2) sin ampliar la exposición más allá de la foto ya pública.
 
 ## Riesgos conocidos
 
 - **CSP con `'unsafe-inline'`** en scripts y estilos: necesaria para Astro y JSON-LD, pero reduce la protección frente a inyección si el contenido se vuelve dinámico.
-- **Dependencia de Cloudinary** para todas las imágenes de contenido; un fallo deja el sitio sin imágenes.
+- **Dependencia de Cloudinary** para las imágenes de contenido; un fallo deja el sitio sin esas imágenes.
 - **FormSubmit** como único canal de contacto; si el proveedor cae, no hay alternativa.
-- **Sin auditoría automatizada** (`pnpm audit`, Dependabot, SAST) en CI.
-- **Service worker no registrado** pero presente: puede sugerir capacidades que no existen.
-- **Dos manifests duplicados** (`manifest.json` y `site.webmanifest`).
 - **Datos personales en repositorio público:** email, CVs y fotografía intencionales, pero deben tratarse con cuidado.
 - **GitHub Pages ignora `_headers`:** las cabeceras solo aplican en hosts compatibles.
+- **Auditoría de dependencias sin ejecución confirmada en el proveedor:** el gate se ejecutó localmente; la primera ejecución real del workflow tras el cambio queda por confirmar.
 
 ## Recomendaciones futuras
 
-- Incorporar `pnpm audit` y Dependabot al pipeline para sostener la supply chain.
-- Formalizar la decisión sobre el service worker (registrar o eliminar).
-- Eliminar el manifest duplicado o documentar por qué existen ambos.
-- Añadir honeypot o CAPTCHA al formulario si aparece spam.
+- Confirmar la primera ejecución verde del workflow en GitHub Actions.
+- Añadir CAPTCHA si aparece spam en el formulario.
 - Evaluar una alternativa de contacto de respaldo visible ante fallo de FormSubmit.
 - Revisar la CSP si se añade analítica o un nuevo origen externo.
+- Renovar `security.txt` antes de `2027-01-31`.
 
 ## Reglas
 
@@ -99,15 +103,13 @@ La CSP se mantiene en dos lugares (`<meta>` y `_headers`) y ambos deben cambiar 
 - No usar `'unsafe-eval'`, `default-src *` ni ampliar `img-src` a `https:`.
 - No eliminar `object-src 'none'` ni `frame-src 'none'`.
 - Mantener `security.checkOrigin: true`.
-- No aceptar mensajes del service worker sin validar origen.
 - No exponer secretos en el repositorio (no hay `.env` versionado).
-- Actualizar `security.txt` antes de `2027-01-31`.
-- No registrar el service worker sin estrategia de actualización y pruebas.
+- Ejecutar `pnpm ai:check` tras cualquier cambio y no hacer commit/push con fallos.
+- No reintroducir un service worker sin estrategia de actualización, registro explícito y pruebas de caché.
 
 ## Ejemplos reales
 
 - CSP idéntica en `Layout.astro` (meta) y `public/_headers`.
-- `sw.js` valida `new URL(event.request.url).origin !== self.location.origin` y excluye `/assets/cv/` y respuestas `no-store`/`private`.
 - `pnpm-workspace.yaml` concentra overrides y `minimumReleaseAge`; el campo `pnpm` de `package.json` se ignora en pnpm 12.
-- Workflow pinnea acciones por SHA y usa permisos mínimos.
+- Workflow pinnea acciones por SHA, usa permisos mínimos y sube `dist/client`.
 - `security.txt` duplicado en raíz y `.well-known`, con expiración `2027-01-31`.

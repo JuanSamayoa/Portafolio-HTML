@@ -6,13 +6,13 @@ Registrar el estado real de accesibilidad del sitio, qué prácticas están impl
 
 ## Alcance
 
-HTML generado de las 6 rutas, componentes interactivos, formulario, blog y estilos de foco/contraste. No sustituye una auditoría formal con lector de pantalla.
+HTML generado de las 11 páginas (ES/EN), componentes interactivos, formulario, blog y estilos de foco/contraste. No sustituye una auditoría formal con lector de pantalla.
 
 ## Lo que ya está implementado
 
 | Práctica | Evidencia |
 |---|---|
-| Idioma del documento | `<html lang="es">` en `Layout.astro` |
+| Idioma del documento | `<html lang="es">` o `lang="en"` según la ruta (`/en/`, `/en/blog/`) en `Layout.astro` |
 | Salto al contenido | `.skip-link` bilingüe hacia `#main-content`, visible con foco |
 | Landmarks | `<nav aria-label="Navegación principal">`, `<main id="main-content">`, `<footer aria-label="Pie de página">` |
 | Estructura semántica | `<section id>`, `<article>` en proyectos, tarjetas de blog y artículos, `<h1>` único por página, jerarquía `h1 → h2 → h3` |

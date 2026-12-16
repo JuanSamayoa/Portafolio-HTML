@@ -10,55 +10,32 @@ Build estático, assets, imágenes, fuentes, CSS, JS, HTML y coste de third part
 
 ## Mediciones actuales del build
 
-### Salida de Astro
-
 | Métrica | Valor |
 |---|---|
-| Páginas HTML | 6 (`index`, `blog/index`, `blog/<slug>`, `toolkit/sql`, `thanks`, `404`) |
-| Archivos en `dist/` | 35 |
-| Peso total de `dist/` | ≈1 038 KB |
-| Sitemap | 3 `<url>` (home + índice del blog + 1 artículo) |
-| RSS | 1 `<item>` |
-| `astro check` | 0 errores, 0 warnings, 0 hints (29 archivos) |
+| Páginas HTML | 11 (`index`, `en/index`, `blog/index`, `en/blog/index`, artículos ES/EN, `toolkit/sql`, `thanks`, `404`) |
+| Endpoints | `sitemap.xml` (8 URLs), `rss.xml` (2 items) |
+| Salida web | `dist/client` (adaptador `@astrojs/cloudflare` en modo estático) |
+| Imágenes OG | PNG 1200×630 generados en prebuild (`og/<slug>.png`) y `og-image.png` |
+| `astro check` | 0 errores, 0 warnings, 0 hints |
+| `pnpm ai:check` | Gate obligatorio: audit, check, tsc, build, referencias, artefactos y 47 E2E |
 
-### Peso por archivo
+Los pesos exactos de HTML/CSS/JS cambian con cada build; se consultan en `dist/client/` y no se fijan aquí para evitar cifras obsoletas.
 
-| Archivo | Peso |
-|---|---|
-| `index.html` | 55 482 B |
-| `blog/index.html` | 10 359 B |
-| `blog/arquitectura-portafolio-astro/index.html` | 17 577 B |
-| `toolkit/sql/index.html` | 24 485 B |
-| `thanks/index.html` | 8 193 B |
-| `404.html` | 8 688 B |
-| CSS del Layout | 29 506 B |
-| CSS de la home (bloque de página) | 5 511 B |
-| CSS del blog (bloque de página) | 5 789 B |
-| CSS de SQL | 5 366 B |
-| CSS de 404 | 804 B |
-| CSS de thanks | 1 342 B |
-| JS del Layout | 1 619 B |
-| JS de CertModal | 1 983 B |
-| JS de Certifications | 647 B |
-| JS del index | 779 B |
-| JS de `_slug_` | 390 B |
-| JS de sql | 1 050 B |
+### Gestión de assets
 
-Total de JS propio: ≈6.5 KB en 6 módulos.
-
-### CSS total
-
-`global.css` = 2 278 líneas / 40 709 B. El resto son hojas por página. No hay Tailwind en el markup; el CSS se escribe a mano.
+- `global.css` (~2,278 líneas) es el único punto de entrada CSS; las páginas con `<style>` añaden hojas pequeñas inlineadas o con hash.
+- `build.inlineStylesheets: "auto"`: solo hojas pequeñas se inlinean; el resto queda cacheable.
+- `vite.build.assetsInlineLimit: 0`: nada se incrusta en base64.
+- `rollupOptions.output.assetFileNames: "assets/[name]-[hash].[ext]"`: cache busting inmutable.
+- `public/_headers` define caché de 1 año para assets con hash en hosts compatibles (GitHub Pages lo ignora).
+- Sin Tailwind en el markup (instalado pero no define el diseño).
 
 ## Estrategias de rendimiento implementadas
 
 ### Build estático
 
-- `output` por defecto (SSG); sin adapter ni SSR.
-- `build.inlineStylesheets: "auto"`: solo hojas pequeñas se inlinean, el resto queda cacheable.
-- `vite.build.assetsInlineLimit: 0`: nada se incrusta en base64.
-- `rollupOptions.output.assetFileNames: "assets/[name]-[hash].[ext]"`: cache busting inmutable.
-- `build.assets: "assets"`: todos los assets procesados en un solo directorio.
+- `output: "static"` con adaptador Cloudflare en modo estático; sin SSR en runtime.
+- Prebuild OG con `sharp` (`scripts/generate-og.mjs`) escribe PNG locales; el sitio no solicita imágenes OG remotas.
 
 ### Imágenes
 
@@ -66,6 +43,7 @@ Total de JS propio: ≈6.5 KB en 6 módulos.
 - Dimensiones explícitas: proyectos `600×340`, certificaciones `400×250`, mini-certificaciones `200×200`, avatar `48×48`, portada del blog `800×450`, portada del artículo `1200×630`.
 - `loading="lazy"` en todo excepto el avatar del hero (`eager`, `decoding="async"`).
 - `width`/`height` fijos evitan CLS; no se usó `content-visibility` para no romper `offsetTop` del nav activo.
+- Los retratos de las tarjetas OG se renderizan en build y se sirven como PNG desde el propio dominio.
 
 ### Fuentes
 
@@ -76,8 +54,8 @@ Total de JS propio: ≈6.5 KB en 6 módulos.
 
 ### JavaScript
 
-- 6 módulos propios, ≈6.5 KB en total.
-- Sin framework, sin estado persistido, sin `localStorage` ni cookies.
+- Módulos propios pequeños (scripts de Layout, modal, certificaciones, blog, SQL); sin framework.
+- Sin estado persistido, sin `localStorage` ni cookies.
 - `IntersectionObserver` para revelar secciones con `rootMargin: "0px 0px -35% 0px"`.
 - `requestAnimationFrame` para el nav activo.
 - No hay librerías de animación ni clientes HTTP.
@@ -86,13 +64,12 @@ Total de JS propio: ≈6.5 KB en 6 módulos.
 
 - `global.css` único punto de entrada; variables CSS para tokens.
 - Animaciones con `transform`/`opacity`; desactivadas con `prefers-reduced-motion`.
-- Sin Tailwind en el markup (instalado pero no define el diseño).
+- Sin Tailwind en el markup.
 
 ### Otros
 
-- `public/sw.js` publicado pero **no registrado**; no aporta caché ni offline.
-- `public/_headers` define caché de 1 año para assets con hash y 1 hora para HTML en hosts compatibles (GitHub Pages lo ignora).
-- Sin analítica ni cookies de seguimiento (verificado por ausencia de `gtag`, `analytics`, `plausible`, `umami`).
+- Sin service worker ni caché offline: `public/sw.js` se retiró en la limpieza del 2026-12-15.
+- Sin analítica ni cookies de seguimiento.
 
 ## Coste de terceros
 
@@ -102,23 +79,22 @@ Total de JS propio: ≈6.5 KB en 6 módulos.
 | Google Fonts | 3 familias, 10 pesos | `preconnect`, `preload`, carga no bloqueante |
 | FormSubmit | 1 request en envío | Solo en contacto |
 | Pages CMS | Fuera del build | No afecta al bundle |
+| GitHub Pages | Entrega estática + CDN | Sin runtime de servidor |
 
 ## Riesgos de rendimiento
 
 - **Sin medición real:** no hay Lighthouse, Web Vitals ni RUM; las afirmaciones de rendimiento son cualitativas.
-- **`global.css` grande:** 40 KB sin split por sección; cualquier cambio re-descarga la hoja completa.
-- **Dependencia de Cloudinary:** si falla, las imágenes de perfil, proyectos y certificaciones no cargan.
-- **Sin offline:** el service worker no se registra; no hay caché de assets ni fallback.
-- **Imágenes remotas sin fallback:** no hay versión local de las imágenes de contenido.
+- **`global.css` grande:** un único archivo CSS sin split por sección.
+- **Dependencia de Cloudinary:** si falla, las imágenes de contenido no cargan.
+- **Sin offline:** no hay service worker ni caché de assets.
 - **GitHub Pages no aplica `_headers`:** la caché definida no se aprovecha en el hosting actual.
 - **Build local con Node 24 vs CI con Node 22:** diferencias menores posibles.
 
 ## Recomendaciones futuras
 
 - Ejecutar Lighthouse y registrar métricas base (LCP, CLS, INP, peso total) antes de optimizar.
-- Considerar `font-display: swap` ya presente; evaluar subconjuntos de fuentes si el peso crece.
+- Evaluar subconjuntos de fuentes si el peso crece.
 - Añadir un presupuesto de rendimiento (peso máximo de CSS/JS y número de requests) una vez exista medición base.
-- Investigar por qué el service worker no se registra antes de activar caché offline.
 - Evaluar `content-visibility` solo si se resuelve el cálculo de `offsetTop` del nav activo.
 - Mover los estilos por página (`blog`, `sql`, `thanks`, `404`) a hojas separadas solo si crecen.
 
@@ -128,5 +104,5 @@ Total de JS propio: ≈6.5 KB en 6 módulos.
 - No volver a una hoja de fuentes render-blocking sin justificación medida.
 - Mantener `assetsInlineLimit: 0` y hashes en los nombres de asset.
 - Cualquier imagen nueva debe tener dimensiones y pasar por `optimizedCloudinary`.
-- No activar el service worker sin estrategia de actualización y pruebas de caché.
+- Ejecutar `pnpm ai:check` tras cualquier cambio de assets o build.
 - Documentar mediciones reales si se afirma una mejora de rendimiento.

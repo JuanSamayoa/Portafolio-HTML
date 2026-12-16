@@ -14,17 +14,17 @@ Todos los cambios de código, contenido, estilos, configuración y despliegue. C
 
 **Enunciado:** si algo puede resolverse en tiempo de build, no debe resolverse en tiempo de request ni en el cliente.
 
-**Evidencia:** `astro.config.mjs` sin adapter; `dist/` contiene 6 HTML y dos endpoints pre-renderizados (`sitemap.xml`, `rss.xml`); no hay API routes dinámicas ni middleware.
+**Evidencia:** `astro.config.mjs` con `output: "static"` y adaptador `@astrojs/cloudflare` en modo estático; `dist/client/` contiene 11 HTML, dos endpoints pre-renderizados (`sitemap.xml`, `rss.xml`) e imágenes OG generadas; no hay API routes dinámicas ni middleware.
 
 **Aplicación:** datos en `src/data`, artículos en `src/content/blog`, sitemap y RSS generados desde la colección en build, cálculos de presentación en el frontmatter del `.astro`, cero llamadas de red desde el cliente salvo el envío del formulario.
 
-**Violación:** introducir un adapter, una función serverless, un proxy, un fetch a una API para renderizar contenido o un CMS con API en runtime.
+**Violación:** introducir SSR en runtime, una función serverless, un proxy, un fetch a una API para renderizar contenido o un CMS con API en runtime.
 
 ### 2. Dependencia mínima
 
 **Enunciado:** cada dependencia nueva debe pagar su coste en seguridad, mantenimiento y peso.
 
-**Evidencia:** `dependencies: { astro, @astrojs/rss }`; siete devDependencies; overrides de seguridad fijados en `pnpm-workspace.yaml` (`sharp 0.35.5`, `lodash 4.17.23`, `minimatch 9.0.7`, `ajv 8.18.0`, `sucrase 3.35.1`, entre otros).
+**Evidencia:** `dependencies: { astro, @astrojs/rss }`; once devDependencies; overrides de seguridad fijados en `pnpm-workspace.yaml` (`sharp 0.35.6`, `css-what 8.1.0`, `lodash 4.17.23`, `minimatch 9.0.7`, `ajv 8.18.0`, `sucrase 3.35.1`, entre otros); `pnpm ai:check` ejecuta `pnpm audit --audit-level=moderate`.
 
 **Aplicación:** usar APIs nativas del navegador y de Astro (`<dialog>`, `<details>`, `IntersectionObserver`, `Blob`, `navigator.clipboard`, Content Collections). `@astrojs/rss` se aceptó porque sustituye código propio de serialización XML de un feed.
 
@@ -54,17 +54,17 @@ Todos los cambios de código, contenido, estilos, configuración y despliegue. C
 
 **Enunciado:** la seguridad se aplica en el punto más cercano posible al usuario y se refuerza con cabeceras.
 
-**Evidencia:** CSP en `<meta>` (funciona en GitHub Pages) + `public/_headers` (hosts compatibles), ambas restringidas a `self`, `https://res.cloudinary.com` y `https://formsubmit.co`; `security.checkOrigin: true`; headers de desarrollo en Vite; validación de origen en `sw.js`; `robots.txt` con bloqueo de bots de IA; `security.txt` duplicado en raíz y `.well-known`.
+**Evidencia:** CSP en `<meta>` (funciona en GitHub Pages) + `public/_headers` (hosts compatibles), ambas restringidas a `self`, `https://res.cloudinary.com` y `https://formsubmit.co`; `security.checkOrigin: true`; headers de desarrollo en Vite; `robots.txt` con bloqueo de bots de IA; `security.txt` duplicado en raíz y `.well-known`; `public/sw.js` retirado por estar inactivo.
 
 **Aplicación:** cualquier origen externo nuevo se declara en la CSP del Layout **y** en `_headers`; el JS de cliente no introduce `innerHTML` con datos externos; el contenido del blog se trata como confiable solo porque lo escribe el autor en el repositorio.
 
-**Violación:** `'unsafe-eval'`, `default-src *`, ampliar `img-src` a `https:`, eliminar `frame-ancestors`, aceptar mensajes del service worker sin validar origen.
+**Violación:** `'unsafe-eval'`, `default-src *`, ampliar `img-src` a `https:`, eliminar `frame-ancestors` o reintroducir un service worker sin registro y validación.
 
 ### 6. SEO como contrato por página
 
 **Enunciado:** ninguna página se publica sin metadatos completos y coherentes.
 
-**Evidencia:** cada página pasa `title`, `description`, `canonicalUrl`, `previewImage` y `schemaOrg`; el Layout construye Open Graph, Twitter Cards, JSON-LD y autodiscovery RSS; `/thanks`, `/404` y `/toolkit/sql` usan `noindex, follow`.
+**Evidencia:** cada página pasa `title`, `description`, `canonicalUrl`, `previewImage` y `schemaOrg`; el Layout construye Open Graph, Twitter Cards, JSON-LD, hreflang en rutas bilingües y autodiscovery RSS; `/thanks`, `/404` y `/toolkit/sql` usan `noindex, follow`; las tarjetas OG por artículo se generan en `scripts/generate-og.mjs`; `pnpm test:artifacts` valida rutas, XML, metadatos y OG.
 
 **Aplicación:** ruta nueva ⇒ metadatos propios; si debe indexarse, se añade a `src/pages/sitemap.xml.ts`. Un artículo nuevo entra solo en sitemap y RSS si `draft !== true`.
 
@@ -116,7 +116,7 @@ Todos los cambios de código, contenido, estilos, configuración y despliegue. C
 
 **Evidencia:** historial de commits con mensajes breves y cambios acotados; los cambios grandes se documentan en `CHANGELOG_AI.md`.
 
-**Aplicación:** una intención por commit; no reformatear archivos completos; documentar hallazgos colaterales en lugar de arreglarlos de paso.
+**Aplicación:** una intención por commit; no reformatear archivos completos; documentar hallazgos colaterales en lugar de arreglarlos de paso; ejecutar `pnpm ai:check` y esperar exit 0 antes de reportar, commitear o publicar.
 
 **Violación:** reescrituras masivas de `global.css`, reorganización de carpetas sin pedido, cambios de estilo no relacionados.
 
@@ -124,7 +124,7 @@ Todos los cambios de código, contenido, estilos, configuración y despliegue. C
 
 **Enunciado:** la documentación honesta vale más que la completa pero inventada.
 
-**Evidencia:** este conjunto documental marca `PENDIENTE DE DEFINICIÓN` en intención comercial, analítica, propiedad de imágenes, registro del service worker y cadencia editorial.
+**Evidencia:** este conjunto documental marca `PENDIENTE DE DEFINICIÓN` en intención comercial, analítica, propiedad de imágenes, uso futuro de Tailwind y cadencia editorial.
 
 **Aplicación:** usar `PENDIENTE DE DEFINICIÓN:` con la pregunta concreta que falta responder.
 
@@ -137,7 +137,7 @@ Todos los cambios de código, contenido, estilos, configuración y despliegue. C
 | "Añadir animaciones con GSAP" | Rendimiento, dependencia mínima, estética | Rechazar o resolver con CSS/IntersectionObserver como ya se hace |
 | "Migrar estilos a Tailwind" | Un solo sistema visual, mantenibilidad, cambio quirúrgico | Requiere decisión explícita del autor; hoy Tailwind está instalado pero no define el diseño |
 | "Añadir un buscador o comentarios al blog" | Estático por defecto, dependencia mínima | Fuera de alcance: exigiría backend o un índice de cliente; proponer y esperar decisión |
-| "Registrar el service worker" | Rendimiento, no romper lo publicado | Requiere estrategia de actualización y pruebas de caché; hoy es una decisión abierta |
+| "Reactivar caché offline" | Rendimiento, no romper lo publicado | El service worker inactivo se retiró en la limpieza del 2026-12-15; requeriría estrategia de actualización y pruebas |
 
 ## Reglas
 

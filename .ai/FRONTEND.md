@@ -18,7 +18,7 @@ Capa de presentación (`.astro`, CSS, JS de navegador, colección de blog). No c
 | Slot único | `<slot />` en `Layout.astro` | Las páginas inyectan su contenido |
 | Página de blog dinámica | `getStaticPaths` + `getCollection` | Un HTML por artículo publicado |
 | Scripts de Astro | `<script>` compilados por Vite a módulos con hash | Comportamiento sin dependencias |
-| CSS global + bloques encapsulados | `global.css` + `<style>` en 6 archivos | Un sistema visual, con excepciones por página |
+| CSS global + bloques encapsulados | `global.css` + `<style>` en páginas y modal | Un sistema visual, con excepciones por página |
 
 ## Contratos de props
 
@@ -86,7 +86,7 @@ const canonicalUrl = Astro.site
 
 | Script | Ubicación | Se ejecuta | Notas |
 |---|---|---|---|
-| Reveal + nav activo + menú móvil | `Layout.astro` (global) | En las 6 páginas | `IntersectionObserver`, listener de scroll con `requestAnimationFrame`, disclosure con `aria-expanded` |
+| Reveal + nav activo + menú móvil | `Layout.astro` (global) | En todas las páginas | `IntersectionObserver`, listener de scroll con `requestAnimationFrame`, disclosure con `aria-expanded` |
 | Tarjetas de certificación | `Certifications.astro` | Solo home | Botón overlay con `aria-label` y foco visible |
 | Modal | `CertModal.astro` | Solo home | Trampa de foco, restauración y cierre por `cancel`/`close` |
 | Filtro por tags | `blog/index.astro` | Solo `/blog/` | `aria-pressed`, contador `role="status"` y mensaje vacío |
@@ -109,7 +109,7 @@ Reglas:
 - `loading="lazy"` en todo excepto la foto del hero (`eager`, `decoding="async"`).
 - El CSS aplica `object-fit: cover` y `transform: scale()` al hover.
 
-El build conserva la URL de Cloudinary transformada y no emite archivos de imagen en `dist/assets/`: el peso final depende de Cloudinary, no del bundle. Si Cloudinary falla en runtime, las imágenes no cargan; no hay fallback local.
+El build conserva la URL de Cloudinary transformada para las imágenes de contenido y no emite archivos procesados en `dist/client/assets/`. Las tarjetas OG se generan en prebuild con `sharp` (`scripts/generate-og.mjs`) y se sirven localmente. Si Cloudinary falla en runtime, las imágenes de contenido no cargan; no hay fallback local.
 
 ## CSS
 

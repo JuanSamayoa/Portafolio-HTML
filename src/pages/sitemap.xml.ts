@@ -1,74 +1,64 @@
-import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import type { APIRoute } from "astro";
 
-const FALLBACK_SITE = "https://juan-samayoa.is-a.dev";
+export const GET: APIRoute = async ({ site }) => {
+  // Astro.site puede incluir un trailing slash cuando hay `base` configurado;
+  // normalizamos para evitar URLs dobles como https://juan-samayoa.is-a.dev//blog/
+  const base = (site?.href ?? "https://juan-samayoa.is-a.dev").replace(/\/+$/, "");
+  const posts = await getCollection("blog", ({ data }) =>
+    data.draft !== true,
+  );
 
-/** `<lastmod>` en formato W3C (`YYYY-MM-DD`), que es lo que aceptan Google y Bing. */
-const toIsoDate = (date: Date) => date.toISOString().split("T")[0];
-
-/** Escapa los cinco caracteres reservados del XML; los `id` son slugs, pero el CMS no lo garantiza. */
-const escapeXml = (value: string) =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-
-interface SitemapUrl {
-  loc: string;
-  lastmod?: string;
-  changefreq: "weekly" | "monthly";
-  priority: string;
-}
-
-export const GET: APIRoute = async ({ site, locale }) => {
-  const origin = (site ?? new URL(FALLBACK_SITE)).toString().replace(/\/$/, "");
-  const langPrefix = locale === "en" ? "/en" : "";
-  const currentPrefix = locale === "en" ? "/en" : "/";
-
-  const posts = (
-    await getCollection("blog", ({ data }) => data.draft !== true)
-  ).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
-
-  const urls: SitemapUrl[] = [
-    { loc: `${origin}${currentPrefix}`, changefreq: "weekly", priority: "1.0" },
-    {
-      loc: `${origin}${currentPrefix}blog/`,
-      // La portada del blog cambia cuando se publica un artículo.
-      lastmod: posts[0] ? toIsoDate(posts[0].data.pubDate) : undefined,
-      changefreq: "weekly",
-      priority: "0.8",
-    },
-    ...posts.map((post) => ({
-      loc: `${origin}${currentPrefix}blog/${post.id}/`,
-      lastmod: toIsoDate(post.data.updatedDate ?? post.data.pubDate),
-      changefreq: "monthly" as const,
-      priority: "0.7",
-    })),
+  const staticPaths = [
+    { url: `${base}/`, changefreq: "weekly", priority: 1 },
+    { url: `${base}/en/`, changefreq: "weekly", priority: 0.9 },
+    { url: `${base}/blog/`, changefreq: "daily", priority: 0.8 },
+    { url: `${base}/en/blog/`, changefreq: "daily", priority: 0.8 },
   ];
 
-  return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?>
+  const postEntries: Array<{
+    url: string;
+    changefreq: string;
+    priority: number;
+  }> = [];
+
+  for (const post of posts) {
+    const esUrl = `${base}/blog/${post.id}/`;
+    const enUrl = `${base}/en/blog/${post.id}/`;
+
+    postEntries.push({
+      url: esUrl,
+      changefreq: "monthly" as const,
+      priority: 0.7,
+    });
+
+    postEntries.push({
+      url: enUrl,
+      changefreq: "monthly" as const,
+      priority: 0.7,
+    });
+  }
+
+  const allPaths = [...staticPaths, ...postEntries];
+
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
-  .map(({ loc, lastmod, changefreq, priority }) =>
-    [
-      "  <url>",
-      `    <loc>${escapeXml(loc)}</loc>`,
-      lastmod ? `    <lastmod>${lastmod}</lastmod>` : null,
-      `    <changefreq>${changefreq}</changefreq>`,
-      `    <priority>${priority}</priority>`,
-      "  </url>",
-    ]
-      .filter(Boolean)
-      .join("\n"),
+${allPaths
+  .map(
+    ({ url, changefreq, priority }) =>
+      `  <url>
+    <loc>${url}</loc>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`,
   )
   .join("\n")}
-</urlset>
-`,
-    {
-      headers: { "Content-Type": "application/xml; charset=utf-8" },
+</urlset>`;
+
+  return new Response(sitemap, {
+    headers: {
+      "Content-Type": "application/xml",
+      "Cache-Control": "public, max-age=3600",
     },
-  );
+  });
 };

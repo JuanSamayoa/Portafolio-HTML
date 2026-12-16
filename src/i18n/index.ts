@@ -1,3 +1,5 @@
+// Base translations module for bilingual i18n.
+
 export const es = {
   nav: {
     impacto: "impacto",
@@ -31,8 +33,6 @@ export const es = {
   },
 } as const;
 
-export type Translations = typeof es;
-
 export const en = {
   nav: {
     impacto: "impact",
@@ -65,3 +65,5 @@ export const en = {
     alt: "Preview of Juan Samayoa Portfolio",
   },
 } as const;
+
+export type Translations = typeof es;

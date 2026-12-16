@@ -1,35 +1,27 @@
 flowchart TD
-    DEV["Desarrollo local<br/>pnpm dev"] --> EDIT["Cambios en src/ o public/"]
-    EDIT --> CHECK["pnpm check<br/>astro check"]
-    CHECK -->|"errores"| FIX["Corregir"]
+    DEV["Desarrollo local<br/>pnpm dev"] --> EDIT["Cambios en src/, public/ o scripts/"]
+    EDIT --> CHECK["pnpm ai:check<br/>audit · check · tsc · build · links · artifacts · E2E"]
+    CHECK -->|"fallo (exit != 0)"| FIX["Corregir"]
     FIX --> CHECK
-    CHECK -->|"0 errores"| BUILD["pnpm build<br/>dist/"]
-    BUILD --> COMMIT["Commit + push a main"]
+    CHECK -->|"exit 0"| COMMIT["git commit convencional + git push a main<br/>(solo con autorización)"]
 
     COMMIT --> WF["GitHub Actions<br/>deploy-pages.yml"]
-    WF -->    SETUP["checkout · corepack pnpm 12.18.0<br/>Node 22 · caché"]
+    WF --> SETUP["checkout · pnpm 12.18.0<br/>Node 22 · caché"]
     SETUP --> INSTALL["pnpm install --frozen-lockfile<br/>--prod=false --ignore-scripts"]
-    INSTALL --> CICHECK["pnpm check<br/>bloqueante"]
-    CICHECK -->|"falla"| STOP["Build rojo<br/>sin despliegue"]
-    CICHECK -->|"pasa"| TESTLINKS["pnpm test:links<br/>6 pruebas Node"]
-    TESTLINKS -->|"falla"| STOP
-    TESTLINKS -->|"pasa"| CIBUILD["pnpm build"]
-    CIBUILD -->|"falla"| STOP
-    CIBUILD -->|"ok"| CHECKLINKS["pnpm check:links<br/>97 referencias"]
-    CHECKLINKS -->|"falla"| STOP
-    CHECKLINKS -->|"pasa"| E2E["playwright install +<br/>pnpm test:e2e (32)"]
-    E2E -->|"falla"| STOP
-    E2E -->|"ok"| ART["upload-pages-artifact<br/>path ./dist · 1 día"]
+    INSTALL --> PLAYWRIGHT["playwright install<br/>chromium"]
+    PLAYWRIGHT --> AICHECK["pnpm ai:check<br/>audit · check · tsc · prebuild OG<br/>build · links · artifacts 6 · E2E 47"]
+    AICHECK -->|"fallo"| STOP["Build rojo<br/>sin despliegue"]
+    AICHECK -->|"ok"| ART["upload-pages-artifact<br/>path ./dist/client · 1 día"]
     ART --> DEPLOY["deploy-pages<br/>entorno github-pages"]
     DEPLOY --> LIVE["https://juan-samayoa.is-a.dev<br/>CNAME + .nojekyll"]
 
-    LIVE -->    VERIFY["Verificación manual<br/>6 rutas · anclas · formulario · blog"]
+    LIVE --> VERIFY["Verificación manual<br/>11 páginas · anclas · formulario · blog · OG"]
     VERIFY -->|"defecto"| REVERT["Revertir commit en main<br/>y volver a integrar"]
     REVERT --> WF
 
     classDef ok fill:#e1f5ee,stroke:#0f6e56,color:#04342c
     classDef bad fill:#faeeda,stroke:#8c5f14,color:#1a1a18
     classDef live fill:#04342c,stroke:#0f6e56,color:#ffffff
-    class CHECK,BUILD,CICHECK,CIBUILD,ART,DEPLOY ok
+    class CHECK,COMMIT,AICHECK,ART,DEPLOY ok
     class STOP,FIX bad
     class LIVE live

@@ -12,11 +12,12 @@
 
 ## Parada específica
 
-Detente ante cualquier acción que requiera permisos adicionales, red fuera de `pnpm install` o cambios en archivos ignorados por git.
+Detente ante cualquier acción que requiera permisos adicionales, red fuera de `pnpm install` o cambios en archivos ignorados por git sin autorización explícita.
 
-## Validación
+## Gate y validación
+
+Ningún cambio se considera terminado ni se sube a GitHub sin ejecutar y pasar al 100% `pnpm ai:check` (exit `0`). Es obligatorio tras cualquier modificación y antes de reportar éxito, hacer commit o push.
 
 ```bash
-pnpm check; echo "CHECK_EXIT=$?"
-pnpm build; echo "BUILD_EXIT=$?"
+pnpm ai:check; echo "AI_CHECK_EXIT=$?"
 ```

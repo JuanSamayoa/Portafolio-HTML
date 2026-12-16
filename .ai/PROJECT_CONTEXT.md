@@ -15,25 +15,30 @@ Contexto de negocio, autor, estado de versión, contenidos, dependencias externa
 | Nombre del paquete | `portafolio-dev` | `package.json` |
 | Versión | `2.2.1` | `package.json` |
 | Autor representado | Juan Samayoa (Juan Enrique Samayoa) | `src/data/personal.ts`, `Hero.astro`, `Layout.astro` |
-| Rol profesional | QA Automation Engineer / QA Automatizado | `personal.ts`, `Hero.astro`, `index.astro` |
+| Rol profesional | QA Automation Engineer | `personal.ts`, `Hero.astro`, `index.astro` |
 | Ubicación | Ciudad de Guatemala, Guatemala (GMT-6) | `personal.ts`, `Hero.astro`, `Contact.astro` |
 | Email de contacto | `contact@juansamayoa.dev` | `personal.ts`, `public/security.txt` |
 | Sitio en producción | https://juan-samayoa.is-a.dev | `astro.config.mjs`, `public/CNAME`, README |
-| Tipo de sitio | Portafolio estático de una página + blog + rutas auxiliares + 2 endpoints | `src/pages/*` |
-| Idioma | Español (con pasajes bilingües ES/EN) | `Layout.astro`, `thanks.astro` |
-| Repositorio | Git, rama `main`, 92 archivos versionados | `git ls-files` |
+| Tipo de sitio | Portafolio estático + blog ES/EN + rutas auxiliares + 2 endpoints + OG | `src/pages/*` |
+| Idioma | Español principal; home EN de portada, blog ES/EN y pasajes bilingües | `Layout.astro`, `en/*`, `thanks.astro` |
+| Repositorio | Git, rama `main` | `git ls-files` |
 | Gestor de paquetes | pnpm 12.18.0 (`packageManager`), Node 22 en CI | `package.json`, workflow |
 
 ## Estado actual verificable
 
-- `pnpm check`: 0 errores, 0 warnings, 0 hints (29 archivos).
-- `pnpm build`: 6 páginas HTML (`/`, `/blog/`, `/blog/arquitectura-portafolio-astro/`, `/toolkit/sql/`, `/thanks/`, `/404.html`) más `sitemap.xml` y `rss.xml`; 35 archivos en `dist/`, ≈1 038 KB.
-- `pnpm check:links`: 97 referencias locales en 6 HTML, sin roturas.
+- `pnpm check`: 0 errores, 0 warnings, 0 hints.
+- `pnpm build`: 11 páginas HTML (ES/EN), `sitemap.xml` con 8 URLs, `rss.xml` con 2 items e imágenes OG por artículo en `dist/client/og/`.
+- `pnpm check:links`: referencias locales del HTML en `dist/client` sin roturas (208 en la última ejecución).
 - `pnpm test:links`: 6/6 pruebas Node.
-- `pnpm test:e2e`: 32/32 pruebas de Playwright (Chrome local o Chromium en CI).
-- Sin analítica ni cookies de seguimiento: se verificó ausencia de `gtag`, `analytics`, `plausible`, `umami`, `localStorage` y `document.cookie` en `src/`.
-- Service worker presente en `public/sw.js` pero **sin registro** desde `src/` (se verificó ausencia de `navigator.serviceWorker.register`).
-- El blog tiene **1 artículo publicado** (`arquitectura-portafolio-astro`) y la colección admite borradores (`draft: true`).
+- `pnpm test:artifacts`: 6/6 pruebas Node de XML, rutas, metadatos y OG (Fase 2 amplía la validación de dimensiones).
+- `pnpm test:e2e`: 47/47 pruebas de Playwright (Chrome local o Chromium en CI).
+- `pnpm audit --audit-level=moderate`: 0 vulnerabilidades conocidas.
+- `pnpm ai:check`: ejecuta todas las barreras anteriores en secuencia; es gate obligatorio para cualquier cambio, commit o push.
+- Sin analítica ni cookies de seguimiento.
+- El blog tiene 2 artículos publicados (`2026-11-12-mi-primer-blog` y `arquitectura-portafolio-astro`) y admite borradores (`draft: true`).
+- Service worker y manifest duplicado eliminados: solo queda `public/site.webmanifest` (icono 180×180). No hay caché offline.
+- `scripts/generate-og.mjs` está versionado y se ejecuta antes del build; `public/og/` es salida generada ignorada.
+- `.wrangler/`, `.freebuff/`, `test-results/`, `dist/` y `.astro/` están ignorados en `.gitignore`.
 
 ## Contenido publicado (conteo real)
 
@@ -51,27 +56,27 @@ Contexto de negocio, autor, estado de versión, contenidos, dependencias externa
 | Preguntas FAQ | 7 | `Faq.astro` |
 | Certificaciones | 22 (9 destacadas + 13 adicionales) | `src/data/certifications.ts` |
 | Ejemplos SQL | 5 | `src/pages/toolkit/sql.astro` |
-| Artículos del blog | 1 publicado | `src/content/blog/*.md` |
+| Artículos del blog | 2 publicados | `src/content/blog/*.md` |
 
 ## Dependencias externas en runtime
 
 | Servicio | Función | Riesgo asociado |
 |---|---|---|
-| Cloudinary (`res.cloudinary.com/df3b2ec0h`) | Imágenes de perfil, proyectos, certificaciones, portadas y OG, con `f_auto,q_auto` | Tercero único para todo el contenido visual; sin fallback local |
+| Cloudinary (`res.cloudinary.com/df3b2ec0h`) | Imágenes de perfil, proyectos, certificaciones y portadas, con `f_auto,q_auto` | Tercero único para el contenido visual; sin fallback local |
 | FormSubmit.co | Entrega del formulario por email | Endpoint público; destino gestionado fuera del repo |
-| Google Fonts | DM Mono, Syne, Inter | Dependencia de terceros; la carga ya no bloquea el render |
+| Google Fonts | DM Mono, Syne, Inter | Dependencia de terceros; la carga no bloquea el render |
 | GitHub Pages | Hosting + CDN | Ignora `_headers`; límites de GitHub Pages |
 | GitHub Actions | Build, verificación y despliegue | `main` publica en cada push |
-| Pages CMS | Edición del blog (commits al repositorio) | Fuera del build; depende del panel y de los permisos del repositorio |
+| Pages CMS | Edición del blog (commits al repositorio) | Fuera del build; depende del panel y de permisos |
 
 ## Restricciones del entorno
 
-- Node.js 22 en CI; pnpm 12.18.0 fijado en `packageManager` y en `pnpm-workspace.yaml`.
+- Node.js 22 en CI; pnpm 12.18.0 fijado en `packageManager` y en el workflow.
 - `pnpm-workspace.yaml` concentra los `overrides` de seguridad y la política `minimumReleaseAge` (con exclusiones explícitas). El campo `pnpm` de `package.json` se ignora en pnpm 12.
 - CI instala con `--frozen-lockfile --prod=false --ignore-scripts`; cualquier cambio de dependencias exige actualizar `pnpm-lock.yaml`.
-- `scripts/` existe localmente con utilidades de despliegue manual, pero **está en `.gitignore`**: no se versiona ni forma parte del pipeline real. `docs/` también está ignorado.
+- `scripts/` sí se versiona: contiene `generate-og.mjs`, necesario para el build. `docs/` está ignorado.
 - Build estático sin acceso a secretos; no hay `.env` versionado.
-- Playwright usa Chrome del sistema en local (`channel: "chrome"`) y Chromium administrado en CI; el preview corre en el puerto 5173 (configurable con `PW_PORT`).
+- Playwright usa Chrome del sistema en local (`channel: "chrome"`) y Chromium administrado en CI; el preview corre en el puerto 5173 (configurable con `PW_PORT`) y sirve `dist/client`.
 
 ## Información desconocida
 
@@ -79,15 +84,13 @@ Marcada explícitamente para que ningún agente la rellene por inferencia:
 
 - `PENDIENTE DE DEFINICIÓN:` objetivo comercial prioritario (empleo tiempo completo, consultoría, freelance) más allá del copy.
 - `PENDIENTE DE DEFINICIÓN:` métricas de tráfico, conversión o rendimiento real (no hay analítica ni medición almacenada).
-- `PENDIENTE DE DEFINICIÓN:` motivo por el que el service worker no se registra (¿legado, pendiente, decisión deliberada?).
-- `PENDIENTE DE DEFINICIÓN:` motivo de mantener dos manifests idénticos (`manifest.json` y `site.webmanifest`).
 - `PENDIENTE DE DEFINICIÓN:` si Tailwind se instaló para usarlo en el futuro o quedó como residuo de una iteración anterior.
 - `PENDIENTE DE DEFINICIÓN:` propiedad, licencia y fecha de las imágenes de Cloudinary.
 - `PENDIENTE DE DEFINICIÓN:` contenido y vigencia de los CVs PDF.
 - `PENDIENTE DE DEFINICIÓN:` cadencia editorial del blog y criterio para publicar artículos.
 - `PENDIENTE DE DEFINICIÓN:` si existe un proceso de revisión de contenido o cadencia de actualización.
 - `PENDIENTE DE DEFINICIÓN:` si el buzón de FormSubmit sigue activo y a qué dirección entrega.
-- `PENDIENTE DE DEFINICIÓN:` si la primera ejecución del workflow en GitHub Actions tras el cambio a `astro check` + E2E se ha completado con éxito en el proveedor.
+- `PENDIENTE DE DEFINICIÓN:` si la primera ejecución del workflow con el gate actual se ha completado con éxito en GitHub Actions.
 
 ## Reglas
 
@@ -101,7 +104,7 @@ Marcada explícitamente para que ningún agente la rellene por inferencia:
 - El email aparece en dos fuentes que deben mantenerse coherentes: `src/data/personal.ts` y `public/security.txt` (`contact@juansamayoa.dev`).
 - La versión `2.2.1` vive solo en `package.json`; no se muestra en la UI ni en un footer.
 - El blog añade una tercera fuente de contenido al repositorio: además de `src/data`, los artículos viven en `src/content/blog` y se validan con el esquema de `src/content.config.ts`.
-- `og-image.png` existe en `public/` y lo usan `/thanks` y `/404` como imagen social.
+- `scripts/generate-og.mjs` lee `src/content/blog`, excluye borradores y escribe `public/og/<slug>.png` antes de compilar.
 
 ## Riesgos conocidos
 
@@ -115,5 +118,5 @@ Marcada explícitamente para que ningún agente la rellene por inferencia:
 
 - Registrar en `DECISIONS.md` las respuestas a los puntos marcados como PENDIENTE DE DEFINICIÓN a medida que el autor las defina.
 - Definir una cadencia editorial y un criterio de borrador/publicado para el blog.
-- Definir un canal de contacto de respaldo visible (por ejemplo, email directo ya presente) ante fallo de FormSubmit.
+- Definir un canal de contacto de respaldo visible ante fallo de FormSubmit.
 - Documentar el proceso de actualización de CVs, certificaciones y artículos.

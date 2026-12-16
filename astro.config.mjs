@@ -1,5 +1,6 @@
 // @ts-check
 import tailwind from "@tailwindcss/vite";
+import cloudflare from "@astrojs/cloudflare";
 import { defineConfig } from "astro/config";
 
 // https://astro.build/config
@@ -16,6 +17,13 @@ export default defineConfig({
   // Configuración simplificada
   // `compressHTML` se deja en su valor por defecto: es el que produce el
   // markup más compacto (fijarlo a `true` conserva espacios entre nodos).
+  output: "static",
+  adapter: cloudflare({
+    mode: "static",
+    images: false,
+    sessions: false,
+  }),
+
   build: {
     assets: "assets",
     // Inlinea solo las hojas pequeñas; global.css queda como archivo cacheable.

@@ -12,34 +12,65 @@ export interface Props {
   ogImageHeight?: number;
   schemaOrg: Record<string, unknown>;
   robots?: string;
-}const { title, description, canonicalUrl, previewImage, ogImage = previewImage, ogImageType = "image/png", ogImageWidth = 1200, ogImageHeight = 630, schemaOrg, robots = "index, follow, max-image-preview:large", } = Astro.props;
+}
+
+const {
+  title,
+  description,
+  canonicalUrl,
+  previewImage,
+  ogImage = previewImage,
+  ogImageType = "image/png",
+  ogImageWidth = 1200,
+  ogImageHeight = 630,
+  schemaOrg,
+  robots = "index, follow, max-image-preview:large",
+} = Astro.props;
+
 const fontHref =
   "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap";
+
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
-const lang = Astro.locale;
-const langPrefix = lang === "en" ? "/en" : "";
-const isHome = Astro.url.pathname.replace(/^\/${langPrefix}/, "") === "";
-const sectionHref = (id: string) => (isHome ? `#${id}` : `${base}#${id}`);
+
+const language = Astro.url.pathname.startsWith("/en/") ? "en" : "es";
+const isHome =
+  Astro.url.pathname.replace(/^\/(en\/)?/, "") === "";
+
+const sectionHref = (id: string) =>
+  isHome ? `#${id}` : `${base}#${id}`;
+
 const navLinks = [
-  { id: "impacto", text: lang === "es" ? "impacto" : "impact" },
-  { id: "servicios", text: lang === "es" ? "servicios" : "services" },
-  { id: "casos", text: lang === "es" ? "casos" : "cases" },
-  { id: "sobre", text: lang === "es" ? "sobre" : "about" },
-  { id: "experiencia", text: lang === "es" ? "experiencia" : "experience" },
-  { id: "proyectos", text: lang === "es" ? "proyectos" : "projects" },
-  { id: "habilidades", text: lang === "es" ? "stack" : "stack" },
-  { id: "certificaciones", text: lang === "es" ? "certs" : "certs" },
+  { id: "impacto", text: language === "es" ? "impacto" : "impact" },
+  { id: "servicios", text: language === "es" ? "servicios" : "services" },
+  { id: "casos", text: language === "es" ? "casos" : "cases" },
+  { id: "sobre", text: language === "es" ? "sobre" : "about" },
+  { id: "experiencia", text: language === "es" ? "experiencia" : "experience" },
+  { id: "proyectos", text: language === "es" ? "proyectos" : "projects" },
+  { id: "habilidades", text: language === "es" ? "stack" : "stack" },
+  { id: "certificaciones", text: language === "es" ? "certs" : "certs" },
 ].map(({ id, text }) => ({ href: sectionHref(id), text }));
-const altLang = lang === "en" ? "es" : "en";
-const altPrefix = altLang === "en" ? "/" : "/en/";
-const currentPathRel = Astro.url.pathname.replace(/^\/${langPrefix}/, "");
-const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : currentPathRel}${loc ? "/" + loc : ""}`;
+
+const SITE_URL = "https://juan-samayoa.is-a.dev";
+const canonicalHref = /^https?:\/\//.test(canonicalUrl)
+  ? canonicalUrl
+  : new URL(canonicalUrl, SITE_URL).href;
+const currentPathRel = Astro.url.pathname.replace(/^\/(en\/)?/, "");
+const isBilingual =
+  currentPathRel === "" ||
+  currentPathRel === "blog/" ||
+  /^blog\/[^/]+\/$/.test(currentPathRel);
+const localizedPath = (lang: "es" | "en") => {
+  const prefix = lang === "en" ? "/en/" : "/";
+  return currentPathRel ? `${prefix}${currentPathRel}` : prefix;
+};
+
+const cvEnHref = language === "en" ? "/assets/cv/cv-juan-samayoa-en.pdf" : undefined;
 ---
 
 <!doctype html>
 <html
-  lang={lang}
+  lang={language}
   class="no-js"
   data-home={isHome ? "true" : undefined}
 >
@@ -47,20 +78,32 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
     <meta charset="UTF-8" />
     <script is:inline>
       document.documentElement.classList.replace("no-js", "js");
-      document.documentElement.lang = document.documentElement.getAttribute("lang") ?? "es";
+      document.documentElement.lang =
+        document.documentElement.getAttribute("lang") ?? "es";
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    <link rel="canonical" href={canonicalHref} />
     <link
       rel="alternate"
       type="application/rss+xml"
       title="Juan Samayoa — Blog"
       href={`${base}rss.xml`}
     />
-    <link rel="alternate" hreflang="{altLang}" href={altHref('')} />
-    <link rel="alternate" hreflang="x-default" href={altHref('')} />
+    {
+      isBilingual && (
+        <>
+          <link rel="alternate" hreflang="es" href={localizedPath("es")} />
+          <link rel="alternate" hreflang="en" href={localizedPath("en")} />
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={localizedPath("es")}
+          />
+        </>
+      )
+    }
     <meta name="author" content="Juan Samayoa" />
     <meta
       name="keywords"
@@ -74,7 +117,7 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
       content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; connect-src 'self' https://formsubmit.co; base-uri 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; frame-src 'none'; worker-src 'self'"
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:url" content={canonicalHref} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
@@ -84,10 +127,17 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
     <meta property="og:image:height" content={String(ogImageHeight)} />
     <meta
       property="og:image:alt"
-      content={lang === 'en' ? 'Preview of Juan Samayoa Portfolio' : 'Vista previa del portafolio de Juan Samayoa'}
+      content={
+        language === "en"
+          ? "Preview of Juan Samayoa Portfolio"
+          : "Vista previa del portafolio de Juan Samayoa"
+      }
     />
     <meta property="og:site_name" content="Juan Samayoa Portfolio" />
-    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_419'} />
+    <meta
+      property="og:locale"
+      content={language === "en" ? "en_US" : "es_419"}
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@JSamayoa_" />
     <meta name="twitter:title" content={title} />
@@ -95,13 +145,21 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
     <meta name="twitter:image" content={previewImage} />
     <meta
       name="twitter:image:alt"
-      content={lang === 'en' ? 'Preview of Juan Samayoa Portfolio' : 'Vista previa del portafolio de Juan Samayoa'}
+      content={
+        language === "en"
+          ? "Preview of Juan Samayoa Portfolio"
+          : "Vista previa del portafolio de Juan Samayoa"
+      }
     />
     <meta name="theme-color" content="#0f6e56" />
     <meta name="application-name" content="Juan Samayoa" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/apple-touch-icon.png"
+    />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -110,16 +168,12 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
       href="https://fonts.gstatic.com"
       crossorigin="anonymous"
     />
-    <!-- El avatar del hero vive en Cloudinary: abrir la conexión antes evita
-         perder un RTT en el LCP. Permanece dentro de la CSP (img-src). -->
     <link
       rel="preconnect"
       href="https://res.cloudinary.com"
       crossorigin="anonymous"
     />
     <link rel="preload" as="style" href={fontHref} crossorigin="anonymous" />
-    <!-- Carga no bloqueante del CSS de fuentes; el handler inline está
-         permitido por script-src 'unsafe-inline'. -->
     <link
       id="font-stylesheet"
       href={fontHref}
@@ -128,8 +182,6 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
       crossorigin="anonymous"
     />
     <script is:inline>
-      // Activa el CSS de fuentes en cuanto llega: descarga sin bloquear el
-      // render y sin depender de un handler inline (compatible con la CSP).
       (() => {
         const link = document.getElementById("font-stylesheet");
         if (!(link instanceof HTMLLinkElement)) return;
@@ -137,13 +189,27 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
           link.media = "all";
         };
         if (link.sheet) enable();
-        else link.addEventListener("load", enable, { once: true });
+        else
+          link.addEventListener("load", enable, { once: true });
       })();
     </script>
     <noscript>
-      <link href={fontHref} rel="stylesheet" crossorigin="anonymous" />
+      <link
+        href={fontHref}
+        rel="stylesheet"
+        crossorigin="anonymous"
+      />
     </noscript>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    {cvEnHref && (
+      <link
+        rel="alternate"
+        hreflang="en"
+        type="application/pdf"
+        title="Juan Samayoa — CV (English)"
+        href={cvEnHref}
+      />
+    )}
     <script
       type="application/ld+json"
       is:inline
@@ -184,14 +250,35 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
         }
       </ul>
       <div class="nav-actions">
-        <!-- Fuera de #primary-navigation a propósito: la lista mantiene sus 8
-             anclas de sección y el enlace al blog queda siempre visible. -->
         <a href={`${base}blog/`} class="nav-blog">blog</a>
-        <div class="lang-picker" role="group" aria-label="Idioma del sitio">
-          <a class:list="[lang === 'es' && 'lang-picker-current']" href="/" lang="es">ES</a>
-          <a class:list="[lang === 'en' && 'lang-picker-current']" href="/en/" lang="en">EN</a>
+        <div
+          class="lang-picker"
+          role="group"
+          aria-label="Idioma del sitio"
+        >
+          <a
+            class:list="[language === 'es' && 'lang-picker-current']"
+            href="/"
+            lang="es"
+          >
+            ES
+          </a>
+          <a
+            class:list="[language === 'en' && 'lang-picker-current']"
+            href="/en/"
+            lang="en"
+          >
+            EN
+          </a>
         </div>
-        <a href={sectionHref("contacto")} class="nav-cta">contacto -></a>
+        {cvEnHref && (
+          <a href={cvEnHref} class="nav-cta" lang="en">
+            CV EN
+          </a>
+        )}
+        <a href={sectionHref("contacto")} class="nav-cta">
+          contacto -&gt;
+        </a>
       </div>
     </nav>
 
@@ -201,29 +288,35 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
 
     <footer class="site-footer" aria-label="Pie de página">
       <div class="container footer-inner">
-        <div>© 2026 Juan Samayoa · Guatemala City</div>
         <div>
-          built with <span>Astro</span> · deployed on <span>GitHub Pages</span>
+          © 2026 Juan Samayoa · Guatemala City
+        </div>
+        <div>
+          built with <span>Astro</span> · deployed on
+          <span>GitHub Pages</span>
         </div>
       </div>
     </footer>
 
     <script>
-      // Reveal on scroll — anima cuando el elemento está ~35% arriba del viewport
       const io = new IntersectionObserver(
         (es) =>
           es.forEach(
-            (e) => e.isIntersecting && e.target.classList.add("visible"),
+            (e) =>
+              e.isIntersecting && e.target.classList.add("visible"),
           ),
         { rootMargin: "0px 0px -35% 0px" },
       );
-      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      document
+        .querySelectorAll(".reveal")
+        .forEach((el) => io.observe(el));
 
-      // Active nav link on scroll — un solo listener pasivo y con throttle por frame
       const sections = Array.from(
         document.querySelectorAll<HTMLElement>("section[id]"),
       );
-      const links = Array.from(document.querySelectorAll(".nav-links a"));
+      const links = Array.from(
+        document.querySelectorAll(".nav-links a"),
+      );
       let ticking = false;
 
       if (sections.length > 0 && links.length > 0) {
@@ -235,15 +328,20 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
             requestAnimationFrame(() => {
               let current = "";
               for (const section of sections) {
-                if (window.scrollY >= section.offsetTop - 90) {
+                if (
+                  window.scrollY >=
+                  section.offsetTop - 90
+                ) {
                   current = section.id;
                 }
               }
               for (const link of links) {
-                const href = link.getAttribute("href") ?? "";
+                const href =
+                  link.getAttribute("href") ?? "";
                 link.classList.toggle(
                   "active",
-                  href.startsWith("#") && href === `#${current}`,
+                  href.startsWith("#") &&
+                    href === `#${current}`,
                 );
               }
               ticking = false;
@@ -253,51 +351,70 @@ const altHref = (loc: string) => `${altPrefix}${currentPathRel === "" ? "/" : cu
         );
       }
 
-      // Menú de navegación móvil
       const nav = document.querySelector<HTMLElement>(".site-nav");
-      const toggle = nav?.querySelector<HTMLButtonElement>(".nav-toggle");
-      const menu = nav?.querySelector<HTMLElement>("#primary-navigation");
+      const toggle = nav?.querySelector<HTMLButtonElement>(
+        ".nav-toggle",
+      );
+      const menu = nav?.querySelector<HTMLElement>(
+        "#primary-navigation",
+      );
       const desktop = window.matchMedia("(min-width: 941px)");
       let menuOpen = false;
 
-      function setMenu(open: boolean, returnFocus = false) {
+      function setMenu(
+        open: boolean,
+        returnFocus = false,
+      ) {
         if (!nav || !toggle || !menu) return;
         menuOpen = open;
-        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute(
+          "aria-expanded",
+          String(open),
+        );
         toggle.setAttribute(
           "aria-label",
-          open ? "Cerrar menú de navegación" : "Abrir menú de navegación",
+          open
+            ? "Cerrar menú de navegación"
+            : "Abrir menú de navegación",
         );
         menu.classList.toggle("is-open", open);
-        document.body.style.overflow = open ? "hidden" : "";
+        document.body.style.overflow = open
+          ? "hidden"
+          : "";
         if (open) {
-          menu.querySelector<HTMLAnchorElement>("a")?.focus();
+          menu
+            .querySelector<HTMLAnchorElement>("a")
+            ?.focus();
         } else if (returnFocus) {
           toggle.focus();
         }
       }
 
-      // Acceso al blog en el menú móvil. El enlace vive fuera de
-      // #primary-navigation para no alterar las 8 anclas de sección y no
-      // provocar desbordamiento en 320 px; aquí se refleja dentro del menú.
-      const blogLink = nav?.querySelector<HTMLAnchorElement>(".nav-blog");
+      const blogLink =
+        nav?.querySelector<HTMLAnchorElement>(".nav-blog");
       if (menu && blogLink && !desktop.matches) {
         const item = document.createElement("li");
         const link = document.createElement("a");
-        link.href = blogLink.getAttribute("href") ?? "/blog/";
+        link.href =
+          blogLink.getAttribute("href") ?? "/blog/";
         link.textContent = "blog";
         item.append(link);
         menu.append(item);
       }
 
-      toggle?.addEventListener("click", () => setMenu(!menuOpen, menuOpen));
+      toggle?.addEventListener("click", () =>
+        setMenu(!menuOpen, menuOpen),
+      );
 
       menu?.addEventListener("click", (event) => {
-        if ((event.target as Element).closest("a")) setMenu(false);
+        if ((event.target as Element).closest("a"))
+          setMenu(false);
       });
 
       nav
-        ?.querySelectorAll<HTMLAnchorElement>(".nav-logo, .nav-cta")
+        ?.querySelectorAll<HTMLAnchorElement>(
+          ".nav-logo, .nav-cta",
+        )
         .forEach((link) => {
           link.addEventListener("click", () => {
             if (menuOpen) setMenu(false);

@@ -14,7 +14,6 @@ docs/
 /test-results/
 /blob-report/
 node_modules/
-scripts/
 
 # Logs
 *.log
@@ -44,6 +43,13 @@ pnpm-debug.log*
 # Visual Studio Code
 .vscode/
 .history/
+
+# Herramientas locales y estado de despliegue
+.freebuff/
+.wrangler/
+
+# Assets generados en build (prebuild de OG)
+/public/og/
 
 # Miscellaneous
 .sass-cache/

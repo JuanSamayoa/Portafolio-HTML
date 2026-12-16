@@ -19,12 +19,13 @@ export default defineConfig({
     video: "retain-on-failure",
   },
   webServer: {
-    // En CI el build ya se ejecutó como paso bloqueante anterior.
+    // El sitio es 100% estático para GitHub Pages; usamos un servidor estático dumb
+    // sobre dist/ para evitar la carga de Wrangler/@astrojs/cloudflare en pruebas.
     command: isCI
-      ? `pnpm preview --port ${port} --host 127.0.0.1`
-      : `pnpm build && pnpm preview --port ${port} --host 127.0.0.1`,
+      ? `npx --yes serve dist/client -l ${port} --no-clipboard`
+      : `pnpm build && npx --yes serve dist/client -l ${port} --no-clipboard`,
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !isCI,
-    timeout: 120_000,
+    timeout: 90_000,
   },
 });

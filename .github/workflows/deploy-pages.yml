@@ -53,24 +53,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prod=false --ignore-scripts
 
-      # Puerta de calidad previa al empaquetado: nada roto llega a Pages.
-      - name: Type and template check
-        run: pnpm astro check
-
-      - name: Test reference checker
-        run: pnpm test:links
-
-      - name: Build site
-        run: pnpm build
-
-      - name: Check local references
-        run: pnpm check:links
-
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run E2E tests
-        run: pnpm test:e2e
+      # Puerta integral previa al empaquetado: audit, tipos, build,
+      # referencias, artefactos XML/HTML y E2E. Nada roto llega a Pages.
+      - name: Run quality gate
+        run: pnpm ai:check
 
       - name: Upload Playwright artifacts on failure
         if: failure()
@@ -89,7 +78,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: ./dist
+          # El adaptador de Cloudflare en modo estático emite el sitio en dist/client.
+          path: ./dist/client
           retention-days: 1
 
   deploy:

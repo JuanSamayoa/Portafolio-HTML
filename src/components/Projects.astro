@@ -26,6 +26,13 @@ import { optimizedCloudinary } from "../utils/cloudinary";
         projectsData.map((project, index) => {
           const titleKey = `projects.${index}.title` as I18nKey;
           const descKey = `projects.${index}.desc` as I18nKey;
+          const demoUrl =
+            project.link && project.link !== project.github
+              ? project.link
+              : undefined;
+          const isCloudinaryImage = project.image?.includes(
+            "res.cloudinary.com",
+          );
           return (
             <article
               class:list={[
@@ -34,21 +41,33 @@ import { optimizedCloudinary } from "../utils/cloudinary";
               ]}
             >
               <div class="project-img">
-                {project.image && (
-                  <Image
-                    src={optimizedCloudinary(
-                      project.image,
-                      "f_auto,q_auto,c_limit,w_900",
-                    )}
-                    alt={`Vista previa de ${es[titleKey]}`}
-                    data-i18n-attr="alt:projects.alt"
-                    data-i18n-fill-key={titleKey}
-                    width={600}
-                    height={340}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
+                {project.image &&
+                  (isCloudinaryImage ? (
+                    <Image
+                      src={optimizedCloudinary(
+                        project.image,
+                        "f_auto,q_auto,c_limit,w_900",
+                      )}
+                      alt={`Vista previa de ${es[titleKey]}`}
+                      data-i18n-attr="alt:projects.alt"
+                      data-i18n-fill-key={titleKey}
+                      width={600}
+                      height={340}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <img
+                      src={project.image}
+                      alt={`Vista previa de ${es[titleKey]}`}
+                      data-i18n-attr="alt:projects.alt"
+                      data-i18n-fill-key={titleKey}
+                      width={800}
+                      height={450}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ))}
                 <span class:list={["project-type-badge", project.featured ? "badge-pro" : "badge-personal"]}>
                   {project.featured
                     ? <span data-i18n="projects.badgeFeatured">{es["projects.badgeFeatured"]}</span>
@@ -73,8 +92,8 @@ import { optimizedCloudinary } from "../utils/cloudinary";
                   ) : (
                     <span class="project-link muted" data-i18n="projects.private">{es["projects.private"]}</span>
                   )}
-                  {project.link && (
-                    <a href={project.link} class="project-link" target="_blank" rel="noreferrer" data-i18n="projects.demo">
+                  {demoUrl && (
+                    <a href={demoUrl} class="project-link" target="_blank" rel="noreferrer" data-i18n="projects.demo">
                       {es["projects.demo"]}
                     </a>
                   )}

@@ -11,7 +11,7 @@ Las 7 páginas HTML, el blog, los endpoints dinámicos, `robots.txt`, `security.
 ## Estado actual (verificado en build)
 
 - `pnpm build`: 7 páginas HTML en `dist/client/` y tarjetas OG escritas directamente en `dist/client/` después de `astro build`.
-- `pnpm check:links`: 114 referencias locales en 7 HTML de `dist/client` sin roturas.
+- `pnpm check:links`: 116 referencias locales en 7 HTML de `dist/client` sin roturas.
 - `sitemap.xml`: 4 `<url>` (home, índice de blog y 2 artículos).
 - `rss.xml`: 2 `<item>` (artículos publicados, sin borradores).
 - `pnpm test:artifacts`: 8 pruebas Node que validan XML, sitemap, RSS, rutas críticas, canónicas sin `hreflang` ni `/en/`, metadatos sociales, descripciones ≤120 caracteres, JSON-LD, archivos públicos, existencia/dimensiones de las imágenes OG en `dist/client/` (1200×630) y wrapping de títulos largos.

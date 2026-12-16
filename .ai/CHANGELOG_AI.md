@@ -18,6 +18,27 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 
 ---
 
+## 2026-12-16 · Proyectos Lumen y MoneyTrack con placeholders SVG locales
+
+**Agente:** Buffy (Freebuff)
+
+**Resumen:** se añadieron Lumen y MoneyTrack como proyectos 6 y 7 con copy bilingüe ES/EN, enlaces a repositorio/demo y placeholders SVG 800×450 locales temporalmente hasta subir las capturas reales. `Projects.astro` distingue imágenes de Cloudinary de rutas locales y `optimizedCloudinary` deja intactas las rutas locales. La UI evita duplicar el botón de demo cuando la URL de demo coincide con el repositorio (MoneyTrack).
+
+**Cambios implementados:**
+
+1. `public/assets/projects/lumen-placeholder.svg` y `moneytrack-placeholder.svg`: ilustraciones minimalistas 800×450 con la paleta `#0d1412`, `#10b981` y `#e2e8f0`, etiqueta «Preview pendiente / Preview pending» y SVG autocontenido compatible con CSP y `check:links`.
+2. `src/data/projects.ts` e `src/data/i18n.ts`: 7 proyectos con títulos, descripciones y tags ES/EN; Lumen enlaza demo de Vercel y MoneyTrack usa `link` igual a `github` para suprimir la demo duplicada.
+3. `src/components/Projects.astro`: renderizado híbrido `<Image>` para Cloudinary y `<img>` para SVG locales, con `alt` traducible y `width`/`height`; `src/utils/cloudinary.ts` documenta y conserva las rutas locales sin cambios.
+4. `src/components/Hero.astro`: terminal y métrica actualizados de 47 a 48 pruebas para reflejar la suite vigente.
+5. `tests/i18n-og.spec.ts`: nueva prueba de 7 tarjetas, placeholders locales 200 `image/svg+xml`, enlaces de Lumen y MoneyTrack, ausencia de demo duplicada, `alt` y descripciones traducidas al cambiar a EN.
+6. Documentación actualizada: `README.md`, `.ai/agents/AGENTS.md`, `ARCHITECTURE.md`, `FRONTEND.md`, `IDENTITY.md`, `MISSION.md`, `PERFORMANCE.md`, `PROJECT_CONTEXT.md`, `PROJECT_MAP.md`, `ROADMAP.md`, `SEO.md`, `UX_UI.md`, `DECISIONS.md` (D-08/D-31 ampliadas y D-42 nueva), diagramas `deployment.mmd` y `user-flow.mmd`.
+
+**Verificación (2026-12-16):** `pnpm ai:check` con exit code 0: `pnpm audit --audit-level=moderate` sin vulnerabilidades; `astro check` 0 errores / 0 warnings / 0 hints (30 archivos); `tsc --noEmit` OK; build de 7 páginas HTML; OG 2 generales + 2 artículos en `dist/client/` y `public/`; 116 referencias locales en 7 HTML sin roturas; 6/6 pruebas de referencias; 8/8 de artefactos; 48/48 E2E. Revisión visual de ambos placeholders renderizados a PNG: composición limpia, paleta correcta y etiqueta temporal visible. Prueba dirigida de proyectos en verde.
+
+**Pendientes / no verificado:** sustituir los placeholders SVG por capturas reales cuando estén disponibles; previsualización en el sitio desplegado tras el push.
+
+---
+
 ## 2026-12-16 · i18n instantáneo en `/`, auditoría de copy y corrección de OG en producción
 
 **Agente:** Buffy (Freebuff)

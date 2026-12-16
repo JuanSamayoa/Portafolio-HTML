@@ -105,11 +105,11 @@ Reglas:
 
 - Las URLs viven en `src/data/*.ts`, en las portadas del blog y en los metadatos sociales.
 - `src/utils/cloudinary.ts` inserta `f_auto,q_auto` entre `/image/upload/` y la ruta, con `c_limit,w_*` en portadas; no duplica transformaciones existentes ni toca URLs ajenas a Cloudinary.
-- Dimensiones declaradas: proyectos `600×340`, certificaciones `400×250`, mini-certificaciones `200×200`, avatar `48×48`, portada del blog `800×450`, portada del artículo `1200×630`.
+- Dimensiones declaradas: proyectos Cloudinary `600×340` y placeholders SVG locales `800×450` (16:9), certificaciones `400×250`, mini-certificaciones `200×200`, avatar `48×48`, portada del blog `800×450`, portada del artículo `1200×630`.
 - `loading="lazy"` en todo excepto la foto del hero (`eager`, `decoding="async"`).
 - El CSS aplica `object-fit: cover` y `transform: scale()` al hover.
 
-El build conserva la URL de Cloudinary transformada para las imágenes de contenido y no emite archivos procesados en `dist/client/assets/`. Las tarjetas OG se generan en postbuild con `sharp` directamente en `dist/client/` (`scripts/generate-og.mjs`) y se sirven localmente. Si Cloudinary falla en runtime, las imágenes de contenido no cargan; no hay fallback local.
+El build conserva la URL de Cloudinary transformada para las capturas remotas y no emite archivos procesados en `dist/client/assets/`. Los placeholders `/assets/projects/*.svg` se sirven tal cual desde `public/` mediante `<img>` y `optimizedCloudinary` los deja intactos. Las tarjetas OG se generan en postbuild con `sharp` directamente en `dist/client/` (`scripts/generate-og.mjs`) y se sirven localmente. Si Cloudinary falla en runtime, las capturas antiguas no cargan; Lumen y MoneyTrack tienen placeholder local temporal.
 
 ## CSS
 

@@ -120,7 +120,7 @@ Características: único estado persistido es la preferencia de idioma en `local
 
 ## Pipeline de assets
 
-- **Imágenes de contenido:** URLs de Cloudinary en `src/data/*.ts`, portadas del blog y metadatos sociales. `src/utils/cloudinary.ts` inserta `f_auto,q_auto` (y `c_limit,w_800`/`w_1200` en portadas) sin duplicar transformaciones existentes. El markup declara `width`/`height` y `loading="lazy"` (excepto el avatar del hero, `eager`). No se generan archivos de imagen procesada en `dist/client/assets/`.
+- **Imágenes de contenido:** URLs de Cloudinary en `src/data/*.ts`, portadas del blog y metadatos sociales. `src/utils/cloudinary.ts` inserta `f_auto,q_auto` (y `c_limit,w_800`/`w_1200` en portadas) sin duplicar transformaciones existentes y devuelve intactas las rutas locales. `Projects.astro` usa `<Image>` para Cloudinary y `<img>` para placeholders locales `/assets/projects/*.svg` (Lumen y MoneyTrack, 800×450) hasta subir capturas reales. El markup declara `width`/`height` y `loading="lazy"` (excepto el avatar del hero, `eager`). No se generan archivos de imagen procesada en `dist/client/assets/`.
 - **Assets locales:** CVs, iconos, `site.webmanifest`, `robots.txt`, `security.txt`, `CNAME`, `.nojekyll` y `_headers`. Se copian sin transformar desde `public/`.
 - **OpenGraph:** `scripts/generate-og.mjs` (versionado) se ejecuta después de `astro build` y escribe PNG 1200×630 directamente en `dist/client/` (y en `public/`): 2 tarjetas generales (ES/EN) y 1 por artículo, con retrato circular, CTA, eslogan, badge de tag, dominio y títulos con wrapping dinámico. Si falta `src/assets/og/portrait.jpg`, lo descarga una vez desde Cloudinary y lo guarda; con la caché presente el build es offline. El workflow verifica que las OG existan en `dist/client/` antes de empaquetar.
 - **CSS:** `global.css` importado desde el Layout ⇒ `dist/client/assets/Layout-[hash].css`. Cada página con `<style>` añade su propia hoja.
@@ -135,7 +135,7 @@ git push main
         ├─ pnpm install --frozen-lockfile --prod=false --ignore-scripts
         ├─ playwright install --with-deps chromium
         ├─ pnpm ai:check         (audit, check, tsc, build, referencias,
-        │                         artefactos y 47 E2E)
+        │                         artefactos y 48 E2E)
         │    ├─ build             → dist/client y dist/server
         │    ├─ postbuild OG      → scripts/generate-og.mjs → dist/client/og* + public/og*
         │    └─ check:links       (HTML de dist/client)

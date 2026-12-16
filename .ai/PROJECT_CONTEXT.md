@@ -28,15 +28,16 @@ Contexto de negocio, autor, estado de versión, contenidos, dependencias externa
 
 - `pnpm check`: 0 errores, 0 warnings, 0 hints.
 - `pnpm build`: 7 páginas HTML, `sitemap.xml` con 4 URLs, `rss.xml` con 2 items y tarjetas OG 1200×630 escritas directamente en `dist/client/` (`og-image.png`, `og-image-en.png` y `og/<slug>.png`).
-- `pnpm check:links`: 114 referencias locales en 7 HTML de `dist/client` sin roturas (última ejecución).
+- `pnpm check:links`: 116 referencias locales en 7 HTML de `dist/client` sin roturas (última ejecución).
 - `pnpm test:links`: 6/6 pruebas Node.
 - `pnpm test:artifacts`: 8/8 pruebas Node de XML, rutas, metadatos, descripciones ≤120 caracteres, dimensiones OG 1200×630 en `dist/client/`, referencias exactas de `og:image`/`twitter:image`, ausencia de `/en/` y `hreflang`, y wrapping de títulos largos.
-- `pnpm test:e2e`: 47/47 pruebas de Playwright (Chrome local o Chromium en CI), incluido el cambio instantáneo ES ↔ EN en `/` con persistencia en `localStorage`, CV, `lang`, meta descripciones, primera visita con `navigator.language`, ausencia de `/en/` y `og-image.png` 200 `image/png`.
+- `pnpm test:e2e`: 48/48 pruebas de Playwright (Chrome local o Chromium en CI), incluido el cambio instantáneo ES ↔ EN en `/` con persistencia en `localStorage`, CV, `lang`, meta descripciones, primera visita con `navigator.language`, ausencia de `/en/`, `og-image.png` 200 `image/png` y 7 tarjetas de proyectos con Lumen y MoneyTrack.
 - `pnpm audit --audit-level=moderate`: 0 vulnerabilidades conocidas.
 - `pnpm ai:check`: ejecuta todas las barreras anteriores en secuencia; es gate obligatorio para cualquier cambio, commit o push.
 - Sin analítica ni cookies de seguimiento.
 - El blog tiene 2 artículos publicados (`2026-11-12-mi-primer-blog` y `arquitectura-portafolio-astro`) y admite borradores (`draft: true`).
 - Service worker y manifest duplicado eliminados: solo queda `public/site.webmanifest` (icono 180×180). No hay caché offline.
+- Lumen y MoneyTrack usan placeholders SVG locales 800×450 en `public/assets/projects/` (`lumen-placeholder.svg` y `moneytrack-placeholder.svg`) hasta subir capturas reales; `optimizedCloudinary` deja intactas las rutas locales y solo transforma URLs de `res.cloudinary.com`.
 - `scripts/generate-og.mjs` está versionado y se ejecuta después de `astro build`; genera las tarjetas generales ES/EN y una por artículo con el retrato cacheado en `src/assets/og/portrait.jpg`, escribiéndolas directamente en `dist/client/` (y en `public/`). `public/og/`, `public/og-image*.png`, `dist/client/og/` y `dist/client/og-image*.png` son salidas generadas ignoradas. El retrato se descarga solo si falta la caché, permitiendo builds offline.
 - `.wrangler/`, `.freebuff/`, `test-results/`, `dist/` y `.astro/` están ignorados en `.gitignore`.
 
@@ -50,7 +51,7 @@ Contexto de negocio, autor, estado de versión, contenidos, dependencias externa
 | Servicios | 4 | `Services.astro` |
 | Casos de éxito | 2 | `Cases.astro` |
 | Roles de experiencia | 5 | `Experience.astro` |
-| Proyectos | 5 | `src/data/projects.ts` |
+| Proyectos | 7 (incluye Lumen y MoneyTrack con placeholders SVG locales) | `src/data/projects.ts` |
 | Categorías de stack | 4 | `Skills.astro` |
 | Recursos del toolkit | 4 | `Toolkit.astro` |
 | Preguntas FAQ | 7 | `Faq.astro` |

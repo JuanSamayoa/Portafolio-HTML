@@ -9,7 +9,7 @@ flowchart TD
     WF --> SETUP["checkout · pnpm 12.18.0<br/>Node 22 · caché"]
     SETUP --> INSTALL["pnpm install --frozen-lockfile<br/>--prod=false --ignore-scripts"]
     INSTALL --> PLAYWRIGHT["playwright install<br/>chromium"]
-    PLAYWRIGHT --> AICHECK["pnpm ai:check<br/>audit · check · tsc · build + OG postbuild<br/>links · artifacts 8 · E2E 47"]
+    PLAYWRIGHT --> AICHECK["pnpm ai:check<br/>audit · check · tsc · build + OG postbuild<br/>links · artifacts 8 · E2E 48"]
     AICHECK -->|"fallo"| STOP["Build rojo<br/>sin despliegue"]
     AICHECK -->|"ok"| VERIFYOG["Verify OG assets<br/>dist/client/og-image*.png · og/*.png"]
     VERIFYOG --> ART["upload-pages-artifact<br/>path ./dist/client · 1 día"]

@@ -74,11 +74,11 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 ## D-08 — Cloudinary como CDN de imágenes
 
-- **Decisión:** alojar todas las imágenes de contenido en Cloudinary y referenciarlas por URL.
+- **Decisión:** alojar las capturas reales y fotos de contenido en Cloudinary y referenciarlas por URL; como excepción temporal, los proyectos Lumen y MoneyTrack usan placeholders SVG locales 800×450 hasta subir sus capturas (D-42).
 - **Contexto:** evitar versionar binarios y delegar transformación/entrega.
-- **Evidencia:** 31 referencias a `res.cloudinary.com` en el HTML del home; no hay imágenes locales de proyectos ni perfil.
-- **Consecuencias:** imágenes optimizables y cacheables por el CDN; dependencia total de un tercero y sin fallback.
-- **Estado:** Aceptada.
+- **Evidencia:** URLs de `res.cloudinary.com` en `src/data/*.ts` y en el HTML del home; 2 placeholders en `public/assets/projects/` renderizados con `<img>` local.
+- **Consecuencias:** imágenes optimizables y cacheables por el CDN para las capturas reales; los placeholders no dependen de red y se retirarán al subir las capturas. El resto sigue sin fallback si Cloudinary falla.
+- **Estado:** Aceptada (ampliada por D-42).
 
 ## D-09 — GitHub Pages + GitHub Actions como despliegue
 
@@ -187,7 +187,7 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 ## D-23 — Playwright para pruebas E2E
 
-- **Decisión:** incorporar `@playwright/test` (hoy 1.65.0) y una suite E2E de 47 pruebas (5 specs) ejecutada con `pnpm test:e2e`. Localmente usa Chrome del sistema (`channel: "chrome"`); en CI usa el Chromium instalado por Playwright. El servidor estático sirve `dist/client` en el puerto 5173 (configurable con `PW_PORT`).
+- **Decisión:** incorporar `@playwright/test` (hoy 1.65.0) y una suite E2E de 48 pruebas (5 specs) ejecutada con `pnpm test:e2e`. Localmente usa Chrome del sistema (`channel: "chrome"`); en CI usa el Chromium instalado por Playwright. El servidor estático sirve `dist/client` en el puerto 5173 (configurable con `PW_PORT`).
 - **Contexto:** la fase correctiva exige evidencia de teclado, modales, propagación, viewports, no-JS y movimiento reducido; `astro check` y el build no cubren interacción.
 - **Evidencia:** `playwright.config.ts`, `package.json`, 20 pruebas aprobadas tanto en Chrome 157 local como con Chromium administrado y `CI=1`; el webServer compila y sirve el preview en local.
 - **Consecuencias:** feedback real de navegador sin depender del Chrome de una máquina en CI; nueva dependencia de desarrollo y ≈25–30 s por ejecución. El puerto 4321 está excluido por Windows, por eso el valor por defecto es 5173.
@@ -255,8 +255,8 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 - **Decisión:** centralizar la inserción de transformaciones en `src/utils/cloudinary.ts` (`optimizedCloudinary`, `f_auto,q_auto`, `c_limit,w_*`).
 - **Contexto:** evitar transformaciones manuales dispersas y URLs duplicadas.
-- **Evidencia:** `src/utils/cloudinary.ts`, uso en `Projects`, `Certifications`, `CertModal`, `Hero`, `blog/[slug]`.
-- **Consecuencias:** entrega optimizada por defecto; sin fallback local si Cloudinary falla.
+- **Evidencia:** `src/utils/cloudinary.ts`, uso en `Projects`, `Certifications`, `CertModal`, `Hero`, `blog/[slug]`; las rutas locales de `public/assets/projects/*.svg` se devuelven intactas.
+- **Consecuencias:** entrega optimizada para imágenes de Cloudinary; las rutas locales de proyectos no sufren transformaciones ni fallback remoto.
 - **Estado:** Aceptada.
 
 ## D-32 — Fuentes no bloqueantes
@@ -313,7 +313,7 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 - **Decisión:** `pnpm ai:check` ejecuta en secuencia `pnpm audit --audit-level=moderate`, `astro check`, `tsc --noEmit`, `pnpm build`, `check:links` (sobre `dist/client`), `test:links`, `test:artifacts` y `test:e2e`. El workflow de Pages ejecuta esta misma barrera. Se mantiene TypeScript 6.0.3 porque `astro check` rechaza TypeScript 7.0.
 - **Contexto:** se pidió actualizar dependencias con cero vulnerabilidades y blindar el repositorio antes/después del cambio; `astro check` de Astro 7.5.1 aborta explícitamente si detecta TypeScript 7.x.
-- **Evidencia:** `package.json`, `tests/artifacts.test.mjs`, `.github/workflows/deploy-pages.yml`; `pnpm audit --audit-level=moderate` sin vulnerabilidades; `pnpm ai:check` con audit, check, tsc, build, referencias locales, 6 pruebas de referencias, 8 de artefactos y 47 E2E en verde. TypeScript 7.0.2 probado y rechazado por `astro check`.
+- **Evidencia:** `package.json`, `tests/artifacts.test.mjs`, `.github/workflows/deploy-pages.yml`; `pnpm audit --audit-level=moderate` sin vulnerabilidades; `pnpm ai:check` con audit, check, tsc, build, referencias locales, 6 pruebas de referencias, 8 de artefactos y 48 E2E en verde. TypeScript 7.0.2 probado y rechazado por `astro check`.
 - **Consecuencias:** cualquier regresión de seguridad, tipos, build, referencias, XML, metadatos o interacción bloquea el despliegue. La actualización a TypeScript 7 queda pendiente de que Astro soporte TS 7.0 en `astro check` (o de migrar a `@astrojs/ts-content-mapper` con TS 7.1+).
 - **Estado:** Aceptada (TypeScript 7 bloqueado por compatibilidad).
 
@@ -343,9 +343,19 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 
 - **Decisión:** eliminar `src/pages/en/` y cualquier subruta `/en/` o `/es/`; unificar el sitio en `/` con HTML estático en español y cambio instantáneo ES ↔ EN en cliente mediante el diccionario tipado `src/data/i18n.ts`, atributos `data-i18n` / `data-i18n-attr`, un script síncrono en `<head>` y delegación de clics en `[data-set-lang]`. La preferencia se guarda en `localStorage` y la primera visita usa `navigator.language`; se actualizan `html[lang]`, título, meta descripciones, textos, fechas, `aria-pressed`, CV (ES/EN), `og:image`/`twitter:image` en `/`, `og:locale` y alternativas. El conmutador es un grupo accesible con separador visual y botones con `aria-pressed`, duplicado en el menú móvil con área táctil de 40 px. `pnpm build` pasa a ejecutar `astro build` y después `scripts/generate-og.mjs`, que escribe las OG 1200×630 directamente en `dist/client/` (y en `public/`) para que `upload-pages-artifact` las empaquete siempre; el workflow verifica su existencia antes de subir. Se añade CTA visual a la tarjeta general y las descripciones ES/EN se limitan a ≤120 caracteres.
 - **Contexto:** el conmutador anterior navegaba a `/en/` incompleto y se renderizaba pegado (`ESEN`); mantener dos árboles de páginas duplicaba contenido y rompía la experiencia. En producción se reportó `og:image` rota porque el prebuild escribía solo en `public/` y dependía de la copia de `astro build`; además `og:description` medía 137 caracteres y se truncaba en móviles. La auditoría de copy detectó títulos/roles inconsistentes (`QA Automatizado`), tags sin tilde y términos técnicos sin capitalización (`NextJS`, `Express JS`, `git`).
-- **Evidencia:** `src/data/i18n.ts` (diccionario ES/EN tipado con `Record<I18nKey, string>`), `src/layouts/Layout.astro` (script inline en `<head>`, conmutador y metadatos), `src/styles/global.css` (`.lang-picker`, `.lang-btn`), `scripts/generate-og.mjs` (salida doble y CTA), `package.json` (`build`: `astro build && node scripts/generate-og.mjs`), `.github/workflows/deploy-pages.yml` (verificación de OG en `dist/client/`), `tests/artifacts.test.mjs` (8 pruebas con descripciones ≤120, sin `/en/`/`hreflang`, OG físicas en `dist/client/`) y `tests/i18n-og.spec.ts` (5 pruebas de cambio instantáneo, persistencia, `navigator.language`, `/en/` 404 y OG 200 `image/png`).
+- **Evidencia:** `src/data/i18n.ts` (diccionario ES/EN tipado con `Record<I18nKey, string>`), `src/layouts/Layout.astro` (script inline en `<head>`, conmutador y metadatos), `src/styles/global.css` (`.lang-picker`, `.lang-btn`), `scripts/generate-og.mjs` (salida doble y CTA), `package.json` (`build`: `astro build && node scripts/generate-og.mjs`), `.github/workflows/deploy-pages.yml` (verificación de OG en `dist/client/`), `tests/artifacts.test.mjs` (8 pruebas con descripciones ≤120, sin `/en/`/`hreflang`, OG físicas en `dist/client/`) y `tests/i18n-og.spec.ts` (6 pruebas: cambio instantáneo, persistencia, `navigator.language`, `/en/` 404, OG 200 `image/png` y 7 tarjetas de proyectos).
 - **Consecuencias:** una sola URL indexable por contenido, sin parpadeo ni recarga al cambiar de idioma; el HTML sin JavaScript sigue siendo español y legible; el diccionario debe mantener paridad ES/EN (la valida TypeScript). Las tarjetas OG quedan garantizadas en el artefacto de Pages independientemente del orden de copia de `public/`.
 - **Estado:** Aceptada.
+
+---
+
+## D-42 — Placeholders SVG locales para Lumen y MoneyTrack y demo sin duplicar
+
+- **Decisión:** añadir Lumen y MoneyTrack con placeholders SVG 800×450 en `public/assets/projects/` (`lumen-placeholder.svg` y `moneytrack-placeholder.svg`) usando la paleta `#0d1412`, `#10b981` y `#e2e8f0` y la etiqueta temporal «Preview pendiente / Preview pending». `Projects.astro` renderiza `<Image>` solo para URLs de Cloudinary y `<img>` para rutas locales; `optimizedCloudinary` deja intactas las rutas locales. Si `link` coincide con `github`, no se muestra el botón «ver demo» para evitar duplicar el repositorio.
+- **Contexto:** las capturas reales de Lumen y MoneyTrack aún no están subidas; se necesitaban tarjetas bilingües inmediatas sin romper la CSP, `check:links` ni el procesado de imágenes remotas. MoneyTrack no tiene demo desplegada aparte de su repositorio.
+- **Evidencia:** `public/assets/projects/*.svg` (2 archivos, 800×450; 4.7 KB y 6.1 KB), `src/data/projects.ts` (7 proyectos y `link` de MoneyTrack igual a `github`), `src/components/Projects.astro` (render condicional y `demoUrl`), `src/data/i18n.ts` (`projects.5.*` y `projects.6.*` ES/EN), `tests/i18n-og.spec.ts` (7 tarjetas, placeholders locales, SVG 200 `image/svg+xml`, sin demo duplicada y traducción al cambiar a EN); `pnpm check:links`: 116 referencias en 7 HTML sin roturas.
+- **Consecuencias:** las tarjetas de Lumen y MoneyTrack cargan sin red y se traducen al instante; al subir las capturas reales basta cambiar `image` a la URL de Cloudinary y retirar los SVG. La CSP `img-src 'self' ... https://res.cloudinary.com` ya admite ambos orígenes.
+- **Estado:** Aceptada (temporal hasta contar con capturas reales).
 
 ---
 

@@ -206,6 +206,12 @@ export const es = {
   "projects.4.title": "Proyecto musical con Java",
   "projects.4.desc":
     "Proyecto musical que utiliza autómatas finitos, expresiones regulares y gramáticas para generar melodías y ritmos de forma programática.",
+  "projects.5.title": "Lumen",
+  "projects.5.desc":
+    "Reproductor multimedia multipropósito con interfaz moderna y fluida, enfocado en rendimiento y experiencia de usuario.",
+  "projects.6.title": "MoneyTrack",
+  "projects.6.desc":
+    "Rastreador de gastos personales offline-first con gestión de metas de ahorro, gráficas interactivas, importación/exportación de datos y persistencia en LocalStorage.",
 
   // Skills
   "skills.tag": "mi stack profesional",
@@ -593,6 +599,12 @@ export const en: Record<I18nKey, string> = {
   "projects.4.title": "Music Project with Java",
   "projects.4.desc":
     "Music project that uses finite automata, regular expressions and grammars to generate melodies and rhythms programmatically.",
+  "projects.5.title": "Lumen",
+  "projects.5.desc":
+    "Multipurpose media player with a modern, fluid interface focused on performance and user experience.",
+  "projects.6.title": "MoneyTrack",
+  "projects.6.desc":
+    "Offline-first personal expense tracker featuring savings goals, interactive charts, data import/export, and LocalStorage persistence.",
 
   "skills.tag": "my professional stack",
   "skills.title": "How I build quality",

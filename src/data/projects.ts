@@ -60,4 +60,36 @@ export const projectsData: Project[] = [
     tags: [{ text: "Java" }, { text: "Swing" }],
     github: "https://github.com/JuanSamayoa/Proyecto-Final-Automatas",
   },
+  {
+    title: "Lumen",
+    description:
+      "Reproductor multimedia multipropósito con interfaz moderna y fluida, enfocado en rendimiento y experiencia de usuario.",
+    image: "/assets/projects/lumen-placeholder.svg",
+    tags: [
+      { text: "Svelte" },
+      { text: "JavaScript" },
+      { text: "HTML5" },
+      { text: "CSS3" },
+    ],
+    github: "https://github.com/JuanSamayoa/Lumen",
+    link: "https://lumen-tawny-theta.vercel.app/",
+  },
+  {
+    title: "MoneyTrack",
+    description:
+      "Rastreador de gastos personales offline-first con gestión de metas de ahorro, gráficas interactivas, importación/exportación de datos y persistencia en LocalStorage.",
+    image: "/assets/projects/moneytrack-placeholder.svg",
+    tags: [
+      { text: "JavaScript ES" },
+      { text: "HTML5" },
+      { text: "CSS3" },
+      { text: "Chart.js" },
+      { text: "LocalStorage" },
+      { text: "Vite" },
+      { text: "GitHub Actions" },
+    ],
+    github: "https://github.com/JuanSamayoa/MoneyTrack",
+    // Sin demo desplegada aparte: la UI evita duplicar el botón de repositorio.
+    link: "https://github.com/JuanSamayoa/MoneyTrack",
+  },
 ];

@@ -24,7 +24,7 @@ Dar a **Juan Samayoa**, QA Automation Engineer en Ciudad de Guatemala, una prese
 | Objetivo | Implementación observada |
 |---|---|
 | Perfil integral | Hero con posicionamiento de calidad; blog con titular "Ingeniería de software, arquitectura y sistemas en producción" (`blog/index.astro`); secciones de servicios, proyectos y stack |
-| Evidencia | 2 casos de éxito, 5 proyectos, 22 certificaciones, 5 ejemplos SQL (`Cases.astro`, `projects.ts`, `certifications.ts`, `toolkit/sql.astro`) |
+| Evidencia | 2 casos de éxito, 7 proyectos, 22 certificaciones, 5 ejemplos SQL (`Cases.astro`, `projects.ts`, `certifications.ts`, `toolkit/sql.astro`) |
 | Conversión | Formulario FormSubmit con redirect a `/thanks`, `mailto:`, LinkedIn, GitHub y 2 CVs (`Contact.astro`, `personal.ts`) |
 | Blog | Colección `blog` + índice con filtro por tags + artículo con `BlogPosting` + `/rss.xml` + `/sitemap.xml` (`src/content.config.ts`, `src/pages/blog/*`, `src/pages/rss.xml.ts`, `src/pages/sitemap.xml.ts`) |
 | Descubribilidad | Metadatos completos por página, JSON-LD `Person`/`Blog`/`BlogPosting`/`WebPage`, sitemap dinámico, `robots.txt` y autodiscovery RSS (`Layout.astro`, `src/pages/*`) |
@@ -44,7 +44,7 @@ Dar a **Juan Samayoa**, QA Automation Engineer en Ciudad de Guatemala, una prese
 Los criterios que el código **permite verificar**:
 
 - Las 11 páginas HTML (ES/EN) y los 2 endpoints construyen sin errores (`pnpm build`).
-- `pnpm ai:check` termina con exit code 0: audit sin vulnerabilidades, `astro check` con 0 errores/warnings/hints, `tsc --noEmit` OK, build correcto, referencias locales sin roturas, pruebas de artefactos (XML, rutas, metadatos, OG) y 47 E2E en verde.
+- `pnpm ai:check` termina con exit code 0: audit sin vulnerabilidades, `astro check` con 0 errores/warnings/hints, `tsc --noEmit` OK, build correcto, referencias locales sin roturas, pruebas de artefactos (XML, rutas, metadatos, OG) y 48 E2E en verde.
 - El sitemap contiene home ES/EN, índices de blog ES/EN y cada artículo publicado en ambos idiomas; el RSS contiene los artículos publicados.
 - Cada artículo tiene una tarjeta OpenGraph 1200×630 servida desde el dominio propio.
 - El visitante puede contactar por al menos 3 vías independientes (formulario, email, LinkedIn) y descargar CV en 2 idiomas.

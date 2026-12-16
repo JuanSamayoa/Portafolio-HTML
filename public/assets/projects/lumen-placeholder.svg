@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-labelledby="lumen-title lumen-desc">
+  <title id="lumen-title">Lumen — vista previa pendiente</title>
+  <desc id="lumen-desc">Ilustración minimalista de un reproductor multimedia: portada, controles de reproducción y lista de pistas.</desc>
+  <defs>
+    <linearGradient id="lumen-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1412"/>
+      <stop offset="1" stop-color="#10231d"/>
+    </linearGradient>
+    <linearGradient id="lumen-cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#0f6e56"/>
+    </linearGradient>
+    <radialGradient id="lumen-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#lumen-bg)"/>
+  <circle cx="650" cy="86" r="180" fill="url(#lumen-glow)"/>
+
+  <g opacity="0.22" stroke="#10b981" stroke-width="1">
+    <path d="M0 90h800M0 180h800M0 270h800M0 360h800"/>
+    <path d="M100 0v450M200 0v450M300 0v450M400 0v450M500 0v450M600 0v450M700 0v450"/>
+  </g>
+
+  <!-- Ventana del reproductor -->
+  <rect x="112" y="62" width="576" height="326" rx="18" fill="#0d1412" stroke="#26352f" stroke-width="2"/>
+  <rect x="112" y="62" width="576" height="44" rx="18" fill="#111d19"/>
+  <rect x="112" y="88" width="576" height="18" fill="#111d19"/>
+  <circle cx="140" cy="84" r="5" fill="#ef4444" opacity="0.8"/>
+  <circle cx="158" cy="84" r="5" fill="#f59e0b" opacity="0.8"/>
+  <circle cx="176" cy="84" r="5" fill="#10b981" opacity="0.9"/>
+  <text x="640" y="89" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="2" opacity="0.45" text-anchor="end">LUMEN</text>
+
+  <!-- Portada -->
+  <rect x="146" y="130" width="152" height="152" rx="14" fill="url(#lumen-cover)"/>
+  <circle cx="222" cy="206" r="48" fill="#0d1412" opacity="0.72"/>
+  <circle cx="222" cy="206" r="30" fill="#e2e8f0" opacity="0.92"/>
+  <circle cx="222" cy="206" r="11" fill="#0d1412"/>
+  <path d="M252 164v42a14 14 0 1 1-8-13v-21l24-6v38a14 14 0 1 1-8-13v-21z" fill="#0d1412" opacity="0.78"/>
+
+  <!-- Información de la pista -->
+  <text x="330" y="158" fill="#e2e8f0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Ahora suena</text>
+  <text x="330" y="184" fill="#10b981" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="1">INTERFAZ · SVELTE · HTML5</text>
+
+  <!-- Progreso -->
+  <rect x="330" y="216" width="318" height="6" rx="3" fill="#26352f"/>
+  <rect x="330" y="216" width="198" height="6" rx="3" fill="#10b981"/>
+  <circle cx="528" cy="219" r="8" fill="#e2e8f0"/>
+  <text x="330" y="242" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" opacity="0.55">02:14</text>
+  <text x="648" y="242" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" opacity="0.55" text-anchor="end">03:42</text>
+
+  <!-- Controles -->
+  <g fill="#e2e8f0">
+    <rect x="374" y="270" width="5" height="20" rx="2" opacity="0.55"/>
+    <path d="M402 270l-16 10 16 10z" opacity="0.55"/>
+    <circle cx="448" cy="280" r="23" fill="#10b981"/>
+    <path d="M441 269l19 11-19 11z" fill="#0d1412"/>
+    <path d="M494 270l16 10-16 10z" opacity="0.55"/>
+    <rect x="517" y="270" width="5" height="20" rx="2" opacity="0.55"/>
+  </g>
+
+  <!-- Lista de pistas -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#e2e8f0">
+    <rect x="578" y="260" width="70" height="20" rx="10" fill="#10b981" opacity="0.12"/>
+    <text x="613" y="273" fill="#10b981" text-anchor="middle" letter-spacing="1">LISTA</text>
+    <circle cx="590" cy="302" r="3" fill="#10b981"/>
+    <rect x="602" y="297" width="46" height="5" rx="2.5" opacity="0.72"/>
+    <rect x="602" y="307" width="30" height="4" rx="2" opacity="0.28"/>
+    <circle cx="590" cy="334" r="3" opacity="0.35"/>
+    <rect x="602" y="329" width="38" height="5" rx="2.5" opacity="0.35"/>
+    <rect x="602" y="339" width="26" height="4" rx="2" opacity="0.2"/>
+    <circle cx="590" cy="366" r="3" opacity="0.35"/>
+    <rect x="602" y="361" width="52" height="5" rx="2.5" opacity="0.35"/>
+    <rect x="602" y="371" width="34" height="4" rx="2" opacity="0.2"/>
+  </g>
+
+  <!-- Etiqueta temporal -->
+  <text x="764" y="422" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1" opacity="0.48" text-anchor="end">Preview pendiente / Preview pending</text>
+</svg>

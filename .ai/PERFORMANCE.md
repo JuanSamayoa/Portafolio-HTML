@@ -17,7 +17,7 @@ Build estático, assets, imágenes, fuentes, CSS, JS, HTML y coste de third part
 | Salida web | `dist/client` (adaptador `@astrojs/cloudflare` en modo estático) |
 | Imágenes OG | PNG 1200×630 generados en postbuild directamente en `dist/client`: `og-image.png` (ES), `og-image-en.png` (EN) y `og/<slug>.png` por artículo |
 | `astro check` | 0 errores, 0 warnings, 0 hints |
-| `pnpm ai:check` | Gate obligatorio: audit, check, tsc, build, referencias, artefactos y 47 E2E |
+| `pnpm ai:check` | Gate obligatorio: audit, check, tsc, build, referencias, artefactos y 48 E2E |
 
 Los pesos exactos de HTML/CSS/JS cambian con cada build; se consultan en `dist/client/` y no se fijan aquí para evitar cifras obsoletas.
 

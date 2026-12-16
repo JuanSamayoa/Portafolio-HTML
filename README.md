@@ -8,7 +8,7 @@ Portafolio estático y blog técnico desarrollado con Astro para el perfil profe
 
 ## Descripción
 
-Sitio estático de alto rendimiento con una home de 12 secciones (hero, impacto, servicios, casos de éxito, sobre mí, experiencia, proyectos, stack tecnológico, toolkit, FAQ, certificaciones y contacto), cambio instantáneo de idioma ES ↔ EN en cliente sobre `/` (sin subrutas `/en/`), blog editorial con colección de contenido, feed RSS, sitemap y tarjetas OpenGraph 1200×630 generadas en el postbuild directamente en `dist/client` con retrato, CTA, eslogan de calidad y títulos con wrapping dinámico.
+Sitio estático de alto rendimiento con una home de 12 secciones (hero, impacto, servicios, casos de éxito, sobre mí, experiencia, 7 proyectos (incluidos Lumen y MoneyTrack con placeholders SVG locales), stack tecnológico, toolkit, FAQ, certificaciones y contacto), cambio instantáneo de idioma ES ↔ EN en cliente sobre `/` (sin subrutas `/en/`), blog editorial con colección de contenido, feed RSS, sitemap y tarjetas OpenGraph 1200×630 generadas en el postbuild directamente en `dist/client` con retrato, CTA, eslogan de calidad y títulos con wrapping dinámico.
 
 El contenido vive en TypeScript tipado (`src/data`) y en una colección Markdown (`src/content/blog`), editable desde Pages CMS a través de `.pages.yml`. No hay backend, base de datos ni usuarios autenticados: todo se resuelve en compilación y se publica en GitHub Pages.
 
@@ -29,7 +29,7 @@ La documentación canónica para personas y agentes está en [`.ai/`](./.ai/); e
 | `@astrojs/rss` | 4.0.20 | Generación del feed `/rss.xml` |
 | `@astrojs/cloudflare` | 14.4.11 | Adaptador de Astro en modo estático (salida `dist/client` y `dist/server`) |
 | Sharp | 0.35.6 | Generación de imágenes OG en PNG |
-| Playwright | 1.65.0 | Suite E2E de 47 pruebas en Chromium/Chrome |
+| Playwright | 1.65.0 | Suite E2E de 48 pruebas en Chromium/Chrome |
 | Cloudinary | — | Hosting y transformación de imágenes (`f_auto,q_auto`) |
 | FormSubmit | — | Servicio del formulario de contacto |
 | Pages CMS | — | Edición del blog desde el panel, definida en `.pages.yml` |
@@ -50,7 +50,9 @@ Gestor de paquetes: **pnpm 12.18.0** (`packageManager`). CI usa Node.js 22.
 │   ├── .nojekyll            # Desactiva Jekyll en GitHub Pages
 │   ├── .well-known/
 │   │   └── security.txt     # RFC 9116 (idéntico a public/security.txt)
-│   ├── assets/cv/           # CVs en PDF (ES/EN)
+│   ├── assets/
+│   │   ├── cv/              # CVs en PDF (ES/EN)
+│   │   └── projects/        # Placeholders SVG 800×450 de Lumen y MoneyTrack
 │   ├── CNAME                # juan-samayoa.is-a.dev
 │   ├── _headers             # CSP, HSTS, Permissions-Policy y caché (hosts compatibles)
 │   ├── apple-touch-icon.png # 180×180
@@ -83,7 +85,7 @@ Gestor de paquetes: **pnpm 12.18.0** (`packageManager`). CI usa Node.js 22.
 │   ├── utils/cloudinary.ts  # Inserción de transformaciones f_auto,q_auto
 │   ├── content.config.ts    # Esquema de la colección `blog`
 │   └── env.d.ts
-├── tests/                   # 47 E2E + 6 pruebas Node de referencias + 8 de artefactos dist/client (OG, i18n, metadatos)
+├── tests/                   # 48 E2E + 6 pruebas Node de referencias + 8 de artefactos dist/client (OG, i18n, metadatos)
 ├── tools/check-local-references.mjs # Verifica referencias locales del HTML en dist/client
 ├── .pages.yml               # Configuración de Pages CMS para el blog
 ├── AGENTS.md                # Punto de entrada documental + Regla de Oro
@@ -124,7 +126,7 @@ El sitemap se genera desde la colección `blog`: home, índice del blog y una UR
 - **Responsive:** mobile-first con breakpoints en 940 px, 640 px, 380 px y 360 px.
 - **i18n instantáneo:** HTML estático en español con atributos `data-i18n` / `data-i18n-attr` (funciona sin JavaScript y es indexable); un diccionario tipado ES/EN en `src/data/i18n.ts` y un script síncrono en `<head>` leen `localStorage` o `navigator.language`, actualizan `<html lang>`, título, meta descripciones, textos visibles y el CV (ES/EN) sin recargar ni cambiar la URL.
 - **Contenido:** blog en Markdown con portada opcional, tags y borradores; edición desde Pages CMS sin tocar código.
-- **Calidad:** `pnpm ai:check` ejecuta auditoría, `astro check`, `tsc --noEmit`, build, generación OG en `dist/client`, comprobador de referencias, 6 pruebas de referencias, 8 pruebas de artefactos (incluye dimensiones OG, descripciones ≤120 y wrapping de títulos) y 47 pruebas E2E (incluye cambio instantáneo ES ↔ EN, persistencia, CV y ausencia de `/en/`) como barrera bloqueante del workflow.
+- **Calidad:** `pnpm ai:check` ejecuta auditoría, `astro check`, `tsc --noEmit`, build, generación OG en `dist/client`, comprobador de referencias, 6 pruebas de referencias, 8 pruebas de artefactos (incluye dimensiones OG, descripciones ≤120 y wrapping de títulos) y 48 pruebas E2E (incluye cambio instantáneo ES ↔ EN, persistencia, CV, ausencia de `/en/` y 7 tarjetas de proyectos con Lumen y MoneyTrack) como barrera bloqueante del workflow.
 
 ## Despliegue
 

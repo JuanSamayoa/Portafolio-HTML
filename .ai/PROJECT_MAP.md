@@ -29,7 +29,8 @@ Portafolio-HTML/
 │   ├── .well-known/
 │   │   └── security.txt              # RFC 9116 (idéntico a public/security.txt)
 │   ├── assets/
-│   │   └── cv/                       # CVs PDF ES/EN
+│   │   ├── cv/                       # CVs PDF ES/EN
+│   │   └── projects/                 # Placeholders SVG 800×450 de Lumen y MoneyTrack
 │   ├── CNAME                         # juan-samayoa.is-a.dev
 │   ├── _headers                      # CSP, HSTS y caché para hosts compatibles
 │   ├── apple-touch-icon.png          # 180×180
@@ -55,7 +56,7 @@ Portafolio-HTML/
 │   │   ├── Faq.astro                 # 7 <details> con preguntas
 │   │   ├── Hero.astro                # Portada + tarjeta terminal + métricas
 │   │   ├── Impact.astro              # 4 métricas de impacto
-│   │   ├── Projects.astro            # Grid de proyectos desde datos
+│   │   ├── Projects.astro            # Grid de 7 proyectos: Cloudinary o placeholder local
 │   │   ├── Services.astro            # 4 servicios
 │   │   ├── Skills.astro              # 4 categorías de stack
 │   │   └── Toolkit.astro             # 4 recursos
@@ -65,7 +66,7 @@ Portafolio-HTML/
 │   │   ├── certifications.ts         # 22 certificaciones + vistas derivadas
 │   │   ├── i18n.ts                   # Diccionario tipado ES/EN y helper t()
 │   │   ├── personal.ts               # Datos personales, redes, CVs
-│   │   └── projects.ts               # 5 proyectos
+│   │   └── projects.ts               # 7 proyectos (incluye Lumen y MoneyTrack)
 │   ├── layouts/
 │   │   └── Layout.astro              # Head SEO/seguridad/RSS + nav + footer + scripts
 │   ├── pages/
@@ -84,7 +85,7 @@ Portafolio-HTML/
 │   ├── types/
 │   │   └── portfolio.ts              # PersonalInfo, Badge, Project, Certification
 │   ├── utils/
-│   │   └── cloudinary.ts             # Transformaciones f_auto,q_auto
+│   │   └── cloudinary.ts             # Transforma Cloudinary; deja intactas rutas locales
 │   ├── content.config.ts             # Esquema de la colección `blog`
 │   └── env.d.ts                      # Referencias de tipos de Astro
 ├── tests/
@@ -94,7 +95,7 @@ Portafolio-HTML/
 │   ├── phase2.spec.ts                # Foco, no-JS, movimiento reducido
 │   ├── phase3.spec.ts                # Hero, anclas absolutas, menú en rutas auxiliares
 │   ├── blog.spec.ts                  # Blog, artículo, sitemap, RSS
-│   └── i18n-og.spec.ts               # Cambio instantáneo ES ↔ EN, OG, CV y copiado de código
+│   └── i18n-og.spec.ts               # Cambio instantáneo ES ↔ EN, OG, CV, copiado y 7 proyectos
 ├── tools/
 │   └── check-local-references.mjs    # Verifica referencias locales del HTML en dist/client
 ├── .gitignore
@@ -130,7 +131,7 @@ Portafolio-HTML/
 | `src/styles/` | Sistema visual único | Sí | CSS con hash |
 | `src/types/` | Contratos TypeScript | Sí | No |
 | `src/utils/` | Utilidades puras compartidas | Sí | Compilado |
-| `tests/` | Suite E2E (47) y pruebas Node (6 + 8) | Sí | No |
+| `tests/` | Suite E2E (48) y pruebas Node (6 + 8) | Sí | No |
 | `tools/` | Scripts de verificación sin dependencias | Sí | No |
 | `docs/` | Borradores locales | **No** (`.gitignore`) | No |
 | `dist/` | Artefacto de build (`dist/client` es lo publicado) | No | Es lo que se publica |

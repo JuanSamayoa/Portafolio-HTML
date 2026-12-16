@@ -24,7 +24,7 @@ Aplica a todo el repositorio y a cualquier agente (Claude Code, Codex, OpenCode,
 | **Imágenes optimizadas en entrega** | `src/utils/cloudinary.ts` inserta `f_auto,q_auto` (y `c_limit,w_*` en portadas) en las URLs de Cloudinary |
 | **Seguridad por defecto** | CSP en meta + `public/_headers`, `security.checkOrigin: true`, `robots.txt` con bloqueo de crawlers de IA; sin service worker ni caché offline |
 | **SEO explícito y automatizado** | Metadatos por página en el Layout; canónicas absolutas únicas sobre `/`; sin subrutas `/en/` ni `hreflang`; descripciones ≤120 caracteres; sitemap y RSS generados desde la colección; autodiscovery del feed |
-| **Calidad automatizada y gate** | `pnpm ai:check` (audit, `astro check`, `tsc`, build + OG postbuild en `dist/client`, referencias, 8 pruebas de artefactos, 6 de referencias y 47 E2E) es obligatorio tras cualquier cambio; bloquea CI y despliegue |
+| **Calidad automatizada y gate** | `pnpm ai:check` (audit, `astro check`, `tsc`, build + OG postbuild en `dist/client`, referencias, 8 pruebas de artefactos, 6 de referencias y 48 E2E) es obligatorio tras cualquier cambio; bloquea CI y despliegue |
 | **Idiomas** | Español por defecto en el HTML estático; cambio instantáneo ES ↔ EN en cliente sobre `/` con `localStorage` o `navigator.language` y diccionario tipado en `src/data/i18n.ts` |
 | **Marca personal** | Todo el contenido describe a Juan Samayoa (QA Automation Engineer, Guatemala); no hay contenido genérico de plantilla |
 | **Estructura limpia** | Sin `sw.js`, `manifest.json` duplicado ni scripts de despliegue manual; `scripts/generate-og.mjs` es el único script versionado; `.wrangler/`, `.freebuff/`, `dist/`, `.astro/`, `public/og/` y `public/og-image*.png` ignorados |

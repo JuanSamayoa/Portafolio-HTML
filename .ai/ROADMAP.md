@@ -166,7 +166,7 @@ Propuestas derivadas de defectos, deudas y ausencias verificadas. **Ninguna est�
 - **Evidencia:** no hay suite ni script `test`.
 - **Propuesta:** Playwright para 4 rutas, navegación por anclas, modal, copiado SQL y formulario (mock); ejecución en CI.
 - **Aceptación:** job de tests bloqueante y documentado.
-- **Estado:** Implementado y ampliado. La suite suma 47 pruebas E2E (18 en `phase1`, 6 en `phase2`, 8 en `phase3`, 10 en `blog`, 5 en `i18n-og`), 6 de referencias y 8 de artefactos (incluye dimensiones OG 1200×630 y wrapping de títulos); `pnpm ai:check` las ejecuta con Chromium administrado por Playwright y es gate obligatorio. **No se ha ejecutado todavía en GitHub Actions**; la ruta CI se validó localmente con `CI=1`.
+- **Estado:** Implementado y ampliado. La suite suma 48 pruebas E2E (18 en `phase1`, 6 en `phase2`, 8 en `phase3`, 10 en `blog`, 6 en `i18n-og`), 6 de referencias y 8 de artefactos (incluye dimensiones OG 1200×630 y wrapping de títulos); `pnpm ai:check` las ejecuta con Chromium administrado por Playwright y es gate obligatorio. **No se ha ejecutado todavía en GitHub Actions**; la ruta CI se validó localmente con `CI=1`.
 - **Riesgo:** alto (nuevas dependencias, tiempo de CI). **Requiere aprobación explícita.**
 
 ### R-20 · Verificación de enlaces y assets

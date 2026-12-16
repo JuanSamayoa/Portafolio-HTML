@@ -143,7 +143,7 @@ Alternancia de fondos: `gray-50` → `gray-100` (`#impacto`, `#proyectos`, `#cer
 ### Detalles de experiencia intencionales
 
 - Badge "disponible para colaboración" y promesa "Respondo en menos de 24h · GMT-6" repetida en hero y contacto: reduce fricción y fija expectativa.
-- Terminal del hero simula `npx playwright test` con 47 pruebas: comunica stack y madurez en un vistazo.
+- Terminal del hero simula `npx playwright test` con 48 pruebas: comunica stack y madurez en un vistazo.
 - Los CTAs usan flechas `->` y minúsculas: tono técnico, no corporativo.
 - El toolkit incluye recursos reales (Google Sheets, repositorio) y uno interactivo (SQL).
 - Las certificaciones sin URL se muestran como "sin link público" en lugar de ocultarse: transparencia.

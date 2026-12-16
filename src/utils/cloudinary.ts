@@ -11,6 +11,7 @@ export function optimizedCloudinary(
   url: string,
   transform = "f_auto,q_auto",
 ): string {
+  // Las rutas locales (p. ej. `/assets/projects/*.svg`) se devuelven intactas.
   if (!url || !url.includes("res.cloudinary.com")) return url;
 
   const [head, tail] = url.split(UPLOAD_SEGMENT);

@@ -420,3 +420,13 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 **Hallazgos no corregidos:** ninguno de los 12 tests del blog es bloqueante; se ajustaron tres aserciones (`toHaveURL`, primer `pre`, título de RSS) frente al DOM real sin modificar tests existentes.
 
 **Pendientes:** primera ejecución del workflow en GitHub Actions tras este commit.
+
+## 2026-12-16 · Sistema de motion con contadores enteros y coreografía de scroll
+
+**Agente:** Buffy (Freebuff)
+
+**Resumen:** se corrigieron los contadores numéricos del Hero e Impact para que muestren enteros limpios (`3+`, `48+`, `30%`, `25%`, `100%`) sin decimales crudos, usando atributos `data-count-target`/`data-count-suffix` y `Math.round` en `onUpdate`, con `font-variant-numeric: tabular-nums`. Se refinó la coreografía de `motion` (stagger 0.07, easing cubic-bezier(0.22,1,0.36,1), revelado de secciones con amount 0.12, tilt 3D ±3°/±4°, barra de progreso vinculada a scroll, fallback de 700 ms). Se corrigió el desbordamiento horizontal de las tarjetas de Impact (reubicación del pseudo-elemento decorativo). Las pruebas `motion-check.spec.ts` y `visibility-check.spec.ts` pasan, y `pnpm ai:check` termina con exit code 0.
+
+**Archivos:** `src/scripts/motion-engine.ts`, `src/components/Hero.astro`, `src/components/Impact.astro`, `src/styles/global.css`, `tests/visibility-check.spec.ts`, `package.json`, `pnpm-lock.yaml`.
+
+**Verificación:** `pnpm ai:check` con exit code 0 (audit, check, tsc, build, check:links, test:links, test:artifacts, test:e2e: 50 tests pasan).

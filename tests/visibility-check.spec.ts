@@ -11,7 +11,6 @@ test("revisión de motion: contenido visible y sin errores tras el scroll", asyn
   await page.waitForLoadState("networkidle");
 
   // Verificar que los elementos clave son visibles.
-  // Usar waitForSelector +toBeAttached primero, luego toBeVisible.
   const visibleSelectors = [
     "#hero",
     "h1.hero-title",
@@ -38,6 +37,48 @@ test("revisión de motion: contenido visible y sin errores tras el scroll", asyn
   await expect(cards).toHaveCount(7);
   for (let i = 0; i < 7; i++) {
     await expect(cards.nth(i)).toBeVisible();
+  }
+
+  // Esperar a que las animaciones de count-up terminen (~1.6 s)
+  await page.waitForTimeout(1600);
+
+  // Contadores exactos sin decimales crudos
+  const heroMetrics = await page.evaluate(() => {
+    return [...document.querySelectorAll(".metric-num")].map((el) => el.textContent?.trim() ?? "");
+  });
+  expect(heroMetrics).toContain("3+");
+  expect(heroMetrics).toContain("48+");
+  expect(heroMetrics).toContain("GMT-6");
+  for (const value of heroMetrics) {
+    expect(value).not.toMatch(/\./);
+  }
+
+  const impactValues = await page.evaluate(() => {
+    return [...document.querySelectorAll(".impact-value")].map((el) => el.textContent?.trim() ?? "");
+  });
+  expect(impactValues).toEqual(expect.arrayContaining(["30%", "25%", "100%", "3+"]));
+  for (const value of impactValues) {
+    expect(value).not.toMatch(/\./);
+  }
+
+  // Sin desbordamiento horizontal en tarjetas del Hero e Impact
+  const overflowOk = await page.evaluate(() => {
+    const containers = [...document.querySelectorAll(".hero-card, .impact-card")];
+    return containers.every((el) => {
+      const node = el as HTMLElement;
+      return node.scrollWidth <= node.clientWidth + 1;
+    });
+  });
+  expect(overflowOk).toBe(true);
+
+  // Las 7 tarjetas de Proyectos mantienen opacity 1
+  const projectCardStyles = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll("#proyectos .project-card")];
+    return cards.map((c) => getComputedStyle(c).opacity);
+  });
+  expect(projectCardStyles).toHaveLength(7);
+  for (const opacity of projectCardStyles) {
+    expect(opacity).toBe("1");
   }
 
   // Sin errores de consola ni violaciones de CSP ni pageerror

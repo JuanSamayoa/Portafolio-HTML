@@ -966,6 +966,7 @@ section {
   font-family: var(--display);
   font-size: 22px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-label,
@@ -1029,8 +1030,8 @@ section {
 .impact-card::after {
   content: "";
   position: absolute;
-  right: -24px;
-  bottom: -24px;
+  right: 0;
+  bottom: 0;
   width: 96px;
   height: 96px;
   border: 1px solid rgba(29, 158, 117, 0.18);
@@ -1038,9 +1039,10 @@ section {
 }
 
 .impact-value {
+  font-variant-numeric: tabular-nums;
   color: var(--teal-600);
   font-family: var(--display);
-  font-size: clamp(42px, 5vw, 58px);
+  font-size: clamp(36px, 4vw, 48px);
   font-weight: 700;
   line-height: 0.95;
 }

@@ -392,3 +392,11 @@ Estados posibles: `Aceptada` (implementada y coherente), `Implícita` (nunca for
 - Resolver las decisiones marcadas como `No decidida` con el autor y actualizar su estado.
 - Añadir una decisión por cada cambio arquitectónico futuro en el mismo commit.
 - Enlazar cada decisión con su commit cuando exista.
+
+## D-15 — Contadores con atributos data-count-target y Math.round
+
+- **Decisión:** los contadores numéricos se marcan explícitamente con `data-count-target` y `data-count-suffix`; el motor de motion solo anima elementos con esos atributos, usa `Math.round` en cada frame y fija el valor final exacto al terminar. Valores no numéricos (como `GMT-6`) no se animan.
+- **Contexto:** el animate(0, target) anterior volcaba flotantes crudos (`2.979786159003`) y rompía el layout de las tarjetas de métricas.
+- **Evidencia:** `src/components/Hero.astro`, `src/components/Impact.astro` (atributos data-count-*), `src/scripts/motion-engine.ts` (animateCounters), `src/styles/global.css` (font-variant-numeric: tabular-nums).
+- **Consecuencias:** contadores siempre enteros limpios; no se anima texto no numérico; se evitan saltos horizontales durante el conteo.
+- **Estado:** Aceptada.

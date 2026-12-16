@@ -427,10 +427,7 @@ const i18nMeta = {
     </script>
 
     <script>
-      const i18n = () =>
-        (window as unknown as {
-          __i18n?: { t: (key: string) => string };
-        }).__i18n;
+      import '../scripts/motion-engine';
 
       const io = new IntersectionObserver(
         (es) =>
@@ -444,11 +441,14 @@ const i18nMeta = {
         .querySelectorAll(".reveal")
         .forEach((el) => io.observe(el));
 
+      const __i18n = (window as any).__i18n ?? null;
+      const i18n = () => __i18n;
+
       const sections = Array.from(
         document.querySelectorAll<HTMLElement>("section[id]"),
       );
       const links = Array.from(
-        document.querySelectorAll(".nav-links a"),
+        document.querySelectorAll<HTMLAnchorElement>(".nav-links a"),
       );
       let ticking = false;
 
@@ -515,9 +515,9 @@ const i18nMeta = {
           : "";
         if (open) {
           const firstLink = menu.querySelector("a");
-          firstLink?.focus();
+          if (firstLink instanceof HTMLElement) firstLink.focus();
         } else if (returnFocus) {
-          toggle.focus();
+          if (toggle instanceof HTMLElement) toggle.focus();
         }
       }
 
@@ -526,12 +526,11 @@ const i18nMeta = {
         const item = document.createElement("li");
         item.className = "nav-blog-mobile";
         const link = document.createElement("a");
-        link.href =
-          blogLink.getAttribute("href") ?? "/blog/";
+        link.href = blogLink.getAttribute("href") ?? "/blog/";
         link.textContent = "blog";
         link.setAttribute("data-i18n", "nav.blog");
-        item.append(link);
-        menu.append(item);
+        menu.appendChild(link);
+        menu.appendChild(item);
       }
 
       toggle?.addEventListener("click", () =>
@@ -545,9 +544,7 @@ const i18nMeta = {
       });
 
       nav
-        ?.querySelectorAll<HTMLAnchorElement>(
-          ".nav-logo, .nav-cta",
-        )
+        ?.querySelectorAll(".nav-logo, .nav-cta")
         .forEach((link) => {
           link.addEventListener("click", () => {
             if (menuOpen) setMenu(false);
@@ -562,7 +559,7 @@ const i18nMeta = {
       });
 
       document.addEventListener("i18n:change", () => {
-        if (toggle) {
+        if (toggle instanceof HTMLElement) {
           toggle.setAttribute(
             "aria-label",
             i18n()?.t(menuOpen ? "nav.menuClose" : "nav.menuOpen") ?? "",

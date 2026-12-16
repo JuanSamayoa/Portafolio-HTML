@@ -94,7 +94,7 @@
 .exp-timeline::before {
   content: "";
   position: absolute;
-  left: 90px;
+  left: 200px;
   top: 8px;
   bottom: 8px;
   width: 2px;
@@ -165,7 +165,7 @@ html.js .exp-timeline::before {
     gap: 12px;
   }
   .exp-timeline::before {
-    left: 24px;
+    display: none;
   }
 }
 

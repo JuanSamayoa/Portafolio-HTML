@@ -104,6 +104,8 @@ p {
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-family: var(--display);
   font-size: 18px;
   font-weight: 700;
@@ -167,6 +169,7 @@ p {
   display: flex;
   gap: 24px;
   list-style: none;
+  min-width: 0;
 }
 
 .nav-links a,
@@ -181,6 +184,7 @@ p {
 
 .nav-links a {
   position: relative;
+  white-space: nowrap;
   color: var(--gray-600);
   font-size: 12px;
   transition: color 0.2s ease;
@@ -244,6 +248,7 @@ p {
   display: flex;
   align-items: center;
   gap: 18px;
+  flex-shrink: 0;
 }
 
 /* Conmutador de idioma: pill con separador visible y estado activo. */
@@ -330,6 +335,8 @@ html:not(.js) .nav-lang-mobile {
 }
 
 .nav-cta {
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--teal-600);
   border: 1px solid var(--teal-400);
   border-radius: 6px;
@@ -1410,9 +1417,11 @@ label span {
 
 .project-img {
   position: relative;
-  min-height: 170px;
-  display: grid;
-  place-items: center;
+  aspect-ratio: 16 / 9;
+  height: 200px;
+  width: 100%;
+  flex-shrink: 0;
+  display: block;
   overflow: hidden;
   background: var(--gray-100);
 }
@@ -1430,8 +1439,10 @@ label span {
 .project-img img {
   width: 100%;
   height: 100%;
-  min-height: 200px;
+  min-height: 0;
   object-fit: cover;
+  object-position: top center;
+  display: block;
   filter: saturate(0.92) contrast(1.02);
   transition: transform 0.35s ease;
 }
@@ -2006,7 +2017,7 @@ html.js .reveal.visible {
   }
 }
 
-@media (max-width: 940px) {
+@media (max-width: 1024px) {
   .site-nav {
     padding: 0 22px;
   }
@@ -2069,7 +2080,9 @@ html.js .reveal.visible {
   .nav-links a::after {
     display: none;
   }
+}
 
+@media (max-width: 940px) {
   .container {
     padding: 0 24px;
   }
@@ -2302,7 +2315,7 @@ html:not(.js) .cert-card {
   cursor: default;
 }
 
-@media (max-width: 940px) {
+@media (max-width: 1024px) {
   html:not(.js) nav {
     position: static;
     height: auto;
@@ -2430,4 +2443,10 @@ html.js .case-card.is-tilt-active::before {
 }
 html.js .hero-card.is-tilt-active::before {
   opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .project-img {
+    height: 180px;
+  }
 }

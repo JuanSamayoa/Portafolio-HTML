@@ -430,3 +430,11 @@ Cambios en código, contenido, configuración, documentación y decisiones. No s
 **Archivos:** `src/scripts/motion-engine.ts`, `src/components/Hero.astro`, `src/components/Impact.astro`, `src/styles/global.css`, `tests/visibility-check.spec.ts`, `package.json`, `pnpm-lock.yaml`.
 
 **Verificación:** `pnpm ai:check` con exit code 0 (audit, check, tsc, build, check:links, test:links, test:artifacts, test:e2e: 50 tests pasan).
+
+## 2026-12-16 · Pulido de UI: imágenes de proyectos, header responsive y timeline
+
+**Resumen:** se unificó la altura de las imágenes de `.project-card` (`.project-img` con `aspect-ratio: 16/9`, `height: 200px`, `object-fit: cover`, `object-position: top center`) para alinear bordes y títulos al píxel. Se reforzó el header (`white-space: nowrap` y `flex-shrink: 0` en logo y CTA, `gap` explícito en nav y acciones) y se adelantó el menú hamburguesa a 1024 px. Se movió la línea vertical de la timeline al divisor entre fechas y descripción y se oculta en layout apilado. El acordeón de FAQ anima la altura con `grid-template-rows` y rota el indicador. Se equilibró la última fila de Proyectos en 3 columnas. Se añadieron pruebas multi-viewport (360, 768, 1024, 1440) que verifican ausencia de overflow, altura uniforme de imágenes y header sin solapes. `pnpm ai:check` termina con exit code 0 (53 tests).
+
+**Archivos:** `src/styles/global.css`, `src/styles/counters.css`, `src/components/Faq.astro`, `src/layouts/Layout.astro`, `src/scripts/motion-engine.ts`, `tests/visibility-check.spec.ts`, `tests/phase1.spec.ts`.
+
+**Verificación:** `pnpm ai:check` con exit code 0 (53 tests E2E pasan).

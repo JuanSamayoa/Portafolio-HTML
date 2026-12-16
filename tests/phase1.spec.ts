@@ -6,10 +6,9 @@ const mobileViewports = [
   { width: 375, height: 812 },
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
 ];
 const desktopViewports = [
-  { width: 960, height: 900 },
-  { width: 1024, height: 900 },
   { width: 1080, height: 900 },
   { width: 1280, height: 900 },
   { width: 1440, height: 900 },

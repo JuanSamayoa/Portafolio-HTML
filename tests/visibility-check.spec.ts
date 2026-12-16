@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
 test("revisión de motion: contenido visible y sin errores tras el scroll", async ({ page }) => {
+  const notFound: string[] = [];
+  page.on("response", (res) => {
+    if (res.status() === 404) notFound.push(res.url());
+  });
+
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
 
@@ -38,6 +43,13 @@ test("revisión de motion: contenido visible y sin errores tras el scroll", asyn
   for (let i = 0; i < 7; i++) {
     await expect(cards.nth(i)).toBeVisible();
   }
+
+  // Encabezados de sección visibles con opacity 1 sin recortes
+  const headerOpacity = await page.evaluate(() => {
+    const headers = [...document.querySelectorAll(".section-title")];
+    return headers.every((h) => getComputedStyle(h).opacity === "1");
+  });
+  expect(headerOpacity).toBe(true);
 
   // Esperar a que las animaciones de count-up terminen (~1.6 s)
   await page.waitForTimeout(1600);
@@ -87,6 +99,8 @@ test("revisión de motion: contenido visible y sin errores tras el scroll", asyn
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
+
+  expect(notFound, "recursos 404 al cargar la página").toHaveLength(0);
 
   await page.reload();
   await page.waitForLoadState("networkidle");

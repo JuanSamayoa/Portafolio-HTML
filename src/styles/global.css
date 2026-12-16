@@ -669,7 +669,19 @@ section {
   transform: rotate(45deg);
 }
 
+.faq-answer-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-item[open] .faq-answer-wrap {
+  grid-template-rows: 1fr;
+}
+
 .faq-answer {
+  overflow: hidden;
+  min-height: 0;
   padding: 0 22px 20px;
   color: var(--gray-600);
   font-size: 14px;
@@ -2361,4 +2373,61 @@ html:not(.js) .cert-card {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+/* Spotlight radial en tarjetas interactivas */
+.project-card,
+.service-card,
+.case-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.project-card::before,
+.service-card::before,
+.case-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(29, 158, 117, 0.14), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 0;
+}
+
+html.js .project-card.is-tilt-active::before,
+html.js .service-card.is-tilt-active::before,
+html.js .case-card.is-tilt-active::before {
+  opacity: 1;
+}
+
+/* Equilibrio de la última fila de Proyectos (7 tarjetas en 3 columnas) */
+@media (min-width: 941px) {
+  .projects-grid > .project-card:nth-child(3n+1):last-child {
+    grid-column: 2;
+  }
+}
+
+/* Spotlight radial en tarjeta hero */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(225, 245, 238, 0.28), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 0;
+}
+html.js .hero-card.is-tilt-active::before {
+  opacity: 1;
 }

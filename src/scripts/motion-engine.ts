@@ -237,16 +237,11 @@ const revealSections = () => {
   const runSectionAnim = (el: HTMLElement) => {
     if (done.has(el)) return;
     done.add(el);
-    const isHero = el.id === 'hero';
-    if (isHero) {
-      animate(el, { opacity: [0, 1], y: [36, 0], transition: { duration: 0.7, ease: 'cubic-bezier(0.22, 1, 0.36, 1)' } });
-    } else {
-      animate(el, { opacity: [0, 1], y: [36, 0], scale: [0.96, 1], transition: { duration: 0.7, ease: 'cubic-bezier(0.22, 1, 0.36, 1)' } });
-    }
+    animate(el, { opacity: [0, 1], y: [24, 0], transition: { duration: 0.7, ease: 'cubic-bezier(0.22, 1, 0.36, 1)' } });
   };
 
   const revealSection = (el: HTMLElement) => {
-    inView(el, () => runSectionAnim(el), { amount: 0.12 });
+    inView(el, () => runSectionAnim(el), { amount: 0.15 });
     const rect = el.getBoundingClientRect();
     if (rect.top < window.innerHeight + 100) runSectionAnim(el);
   };
@@ -254,11 +249,12 @@ const revealSections = () => {
   const runCardAnim = (el: HTMLElement, delay: number) => {
     if (done.has(el)) return;
     done.add(el);
-    animate(el, { opacity: [0, 1], y: [32, 0], scale: [0.96, 1], transition: { duration: 0.6, ease: 'cubic-bezier(0.22, 1, 0.36, 1)', delay } });
+    el.style.transformOrigin = 'center center';
+    animate(el, { opacity: [0, 1], y: [30, 0], scale: [0.97, 1], transition: { duration: 0.6, ease: 'cubic-bezier(0.22, 1, 0.36, 1)', delay } });
   };
 
   const revealCard = (el: HTMLElement, delay: number) => {
-    inView(el, () => runCardAnim(el, delay), { amount: 0.12 });
+    inView(el, () => runCardAnim(el, delay), { amount: 0.15 });
     const rect = el.getBoundingClientRect();
     if (rect.top < window.innerHeight + 100) runCardAnim(el, delay);
   };
@@ -271,7 +267,7 @@ const revealSections = () => {
   for (let i = 0; i < cards.length; i++) {
     const el = cards[i];
     if (!el) continue;
-    revealCard(el, i * 0.09);
+    revealCard(el, i * 0.08);
   }
 
   // Re-evaluar en scroll para revelar elementos que entran al viewport.

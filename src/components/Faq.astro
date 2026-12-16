@@ -21,7 +21,9 @@ import { es, type I18nKey } from "../data/i18n";
                 <span class="faq-question-text" data-i18n={qKey}>{es[qKey]}</span>
                 <span class="faq-toggle">+</span>
               </summary>
-              <div class="faq-answer" data-i18n={aKey}>{es[aKey]}</div>
+              <div class="faq-answer-wrap">
+                <div class="faq-answer" data-i18n={aKey}>{es[aKey]}</div>
+              </div>
             </details>
           );
         })
